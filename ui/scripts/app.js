@@ -2,6 +2,7 @@ import { createMedia } from '../apps/media.js';
 import { appendKey, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
 import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.js';
 import { getApp, useInstalledApps } from '../core/app-registry.js';
+import { exitSession } from '../core/launcher.js';
 import { createNotifications } from '../core/notifications.js';
 import { createOverlays } from '../core/overlays.js';
 import { createSettingsStore } from '../core/settings.js';
@@ -339,6 +340,15 @@ function restartPreview() {
   notify('Control OS restarted', { detail: 'Preview session', icon: 'power', key: 'power' });
 }
 
+// Ends the device session through the launch bridge. The browser's quit shortcut also works.
+async function leaveSession() {
+  if (await exitSession()) {
+    notify('Exiting Control OS', { icon: 'power', key: 'power' });
+    return;
+  }
+  notify('Could not exit Control OS', { detail: 'Press Ctrl+Shift+Q to close it', icon: 'power', key: 'power' });
+}
+
 function adjustVolume(delta) {
   const { volume } = store.get().settings;
   const next = store.updateSettings({ volume: volume + delta }).settings;
@@ -492,6 +502,7 @@ const actions = {
   'power-action'(id) {
     if (id === 'restart') restartPreview();
     else if (id === 'sleep' || id === 'off') enterStandby(id);
+    else if (id === 'exit') leaveSession();
   },
   'profile-select': selectProfile,
   keyboard(id) {

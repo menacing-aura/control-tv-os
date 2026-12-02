@@ -1,0 +1,2 @@
+# The interface is a web app; index.html is its entry page, not documentation.
+control-os: package-contains-documentation-outside-usr-share-doc [usr/share/control-os/ui/index.html]

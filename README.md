@@ -98,18 +98,20 @@ These scripts run Control OS on a Linux device with Chromium or Google Chrome. T
 
 | File | Purpose |
 | --- | --- |
-| [scripts/control-os-session.sh](scripts/control-os-session.sh) | Starts a local web server for `ui/` on `127.0.0.1:8000`, the launch bridge on `127.0.0.1:8787`, and the interface full screen in kiosk mode. Closing the window ends the session. |
+| [scripts/control-os-session.sh](scripts/control-os-session.sh) | Starts a local web server for `ui/` on `127.0.0.1:8000`, the launch bridge on `127.0.0.1:8787`, and the interface full screen in kiosk mode. Closing the window stops everything it started. Options: `--windowed`, `--session` (restart the browser after a crash), `--no-browser`. The installed `control-os` command runs this script. |
+| [scripts/control-os-xsession.sh](scripts/control-os-xsession.sh) | The login-screen session: keeps the screen awake, starts a small window manager if one is installed (`openbox`, for example), and runs the session script with `--session`. |
 | [scripts/control-launch.sh](scripts/control-launch.sh) | `control-launch.sh <app-id>` starts one streaming app full screen. Only ids in `configs/apps.json` are accepted. |
 | [scripts/launch-bridge.py](scripts/launch-bridge.py) | A small local service the interface calls to start an app. |
 | [configs/apps.json](configs/apps.json) | The allowed apps: id, URL, launch mode (`kiosk` or `app`), optional user agent, and whether the app needs DRM. |
 
-The launcher looks for `chromium`, `chromium-browser`, `google-chrome-stable`, `google-chrome`, and then Flatpak `org.chromium.Chromium` (Google Chrome first for apps that need DRM). Each app gets its own browser profile under `~/.local/share/control-os/profiles/<app-id>`, so sign-ins persist between launches. Set these variables to adjust it:
+The launcher looks for `chromium`, `chromium-browser`, `google-chrome-stable`, `google-chrome`, and then Flatpak `org.chromium.Chromium` (Google Chrome first for apps that need DRM). Each app gets its own browser profile under `~/.local/share/control-os/profiles/<app-id>`, so sign-ins persist between launches. Snap Chromium (Ubuntu) and Flatpak Chromium keep profiles in their own folders, `~/snap/chromium/common/control-os` and `~/.var/app/org.chromium.Chromium/data/control-os`. The session log is `~/.local/share/control-os/logs/session.log`. Set these variables to adjust it:
 
 | Variable | Effect |
 | --- | --- |
 | `CONTROL_BROWSER` | Use this Chromium-based browser instead of detection. |
 | `CONTROL_BROWSER_FLAGS` | Extra browser flags, separated by spaces, such as `--ozone-platform=wayland`. |
-| `CONTROL_UI_PORT`, `CONTROL_BRIDGE_PORT` | Ports for the interface (default `8000`) and the bridge (default `8787`). |
+| `CONTROL_UI_PORT`, `CONTROL_BRIDGE_PORT` | Ports for the interface (default `8000`) and the bridge (default `8787`). A busy default port moves to the next free one; a port set here must be free. |
+| `CONTROL_NO_BROWSER=1` | Same as `--no-browser`: start the server and bridge, print the address, and wait. |
 | `CONTROL_NO_BRIDGE=1` | Run the session without the bridge. Streaming apps then open in a browser window. |
 | `CONTROL_LAUNCH_DRY_RUN=1` | Print the commands instead of running them. |
 | `CONTROL_BRIDGE_DRY_RUN=1` | Make the bridge report the browser command without starting a browser. |
@@ -121,12 +123,58 @@ The session opens the interface at `http://127.0.0.1:8000/?bridge=8787`. When th
 The bridge is deliberately narrow:
 
 - It listens on `127.0.0.1` only, and rejects requests whose `Host` or `Origin` is not this machine.
-- It accepts one request, `POST /launch` with a JSON `id`, plus `GET /health`. An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
+- It accepts one request, `POST /launch` with a JSON `id`, plus `GET /health`. Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
 - It runs `scripts/control-launch.sh` with the id as a single argument, without a shell. URLs and commands always come from `configs/apps.json`, never from the request.
 
 To add a streaming app, add it to `storeApps` in [ui/store/catalog.js](ui/store/catalog.js) with `module: 'streaming'`, `streaming: true`, and a `launch` URL, and add the same id and URL to `configs/apps.json`.
 
 When a streaming app runs full screen in kiosk mode, close it with the browser’s close shortcut (usually Alt+F4) to return to Control OS.
+
+## Install on Linux
+
+Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
+
+```sh
+packaging/build-deb.sh            # writes dist/control-os_0.2.0_all.deb
+```
+
+Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
+
+```sh
+sudo apt install ./dist/control-os_0.2.0_all.deb
+```
+
+The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, an application menu entry, and a login-screen session. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).
+
+### Launch
+
+- **From the menu:** open **Control OS** in the application menu for full screen. Right-click it and choose **Open in a Window** for a normal window.
+- **From a terminal:** `control-os` (full screen), `control-os --windowed`, or `control-os --no-browser` to start only the local server and bridge and print the address. `control-os --help` lists every option; `man control-os` has the details.
+
+Only one Control OS runs per user. It uses ports 8000 and 8787 on `127.0.0.1`, and moves to the next free port when one is busy. App data is saved per address, so it is kept as long as the ports stay the same.
+
+### Run it as a TV session
+
+1. Log out of Cinnamon.
+2. On the login screen, select your name, then choose **Control OS** from the session menu (the icon next to the password field on Linux Mint).
+3. Sign in. Control OS starts full screen. If the browser crashes, it restarts; after five crashes in a minute the session ends.
+
+To get back to Cinnamon, exit Control OS, which logs you out, then choose **Cinnamon** in the session menu and sign in again. The login screen remembers the last session you chose.
+
+### Exit Control OS
+
+- Press **Q** (or **F2** while typing) to open Control Center, then choose **Power › Exit Control OS**.
+- Or press **Ctrl+Shift+Q**, the browser's quit shortcut. In a window, Alt+F4 also works.
+
+In the TV session, exiting logs out. Streaming apps opened from Control OS run in their own windows; close them with Ctrl+Shift+Q or Alt+F4.
+
+### Uninstall
+
+```sh
+sudo apt remove control-os
+```
+
+This leaves your browser profiles and logs in `~/.local/share/control-os`; delete that folder to remove them too.
 
 ## App registry
 
@@ -146,4 +194,5 @@ Bundled media is original. Control OS reads files only after you choose them. Im
 
 - `ui/` holds the TV interface, built-in apps, shared components, services, styles, and media. `ui/store/` holds the App Store, its catalog, and the store apps.
 - `scripts/` holds the Linux session, launcher, and launch bridge. `configs/apps.json` lists the apps the launcher may start.
+- `packaging/` holds the Debian package: `build-deb.sh`, the package metadata, desktop entries, icon, and manual pages. `VERSION` holds the version, which the build checks against the interface.
 - `services/`, `system/`, `assets/`, and `docs/` hold the wider project structure.

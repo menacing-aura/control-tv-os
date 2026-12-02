@@ -1,0 +1,33 @@
+.TH CONTROL-OS-LAUNCH 1 "December 2026" "control-os 0.2.0" "User Commands"
+.SH NAME
+control-os-launch \- open a Control OS streaming app full screen
+.SH SYNOPSIS
+.B control-os-launch
+.I app-id
+.SH DESCRIPTION
+.B control-os-launch
+opens one streaming app, such as
+.B store-youtube
+or
+.BR store-netflix ,
+full screen in Chromium or Google Chrome. Only apps listed in
+.I /usr/share/control-os/configs/apps.json
+can be opened. Each app keeps its own browser profile, so sign-ins persist.
+Netflix needs Google Chrome, which includes Widevine DRM.
+.PP
+Close the app with Ctrl+Shift+Q or Alt+F4 to return to Control OS.
+.SH ENVIRONMENT
+.TP
+.B CONTROL_BROWSER
+A Chromium-based browser to use instead of detection.
+.TP
+.B CONTROL_BROWSER_FLAGS
+Extra browser flags, separated by spaces.
+.TP
+.B CONTROL_APPS_CONFIG
+Another apps.json to read.
+.TP
+.B CONTROL_LAUNCH_DRY_RUN=1
+Print the browser command instead of running it.
+.SH SEE ALSO
+.BR control-os (1)

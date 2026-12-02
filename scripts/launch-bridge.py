@@ -2,17 +2,21 @@
 """Control OS launch bridge.
 
 A tiny local HTTP service that lets the Control OS interface start streaming apps full screen
-through scripts/control-launch.sh. It listens on 127.0.0.1 only and accepts one request:
+through scripts/control-launch.sh. It listens on 127.0.0.1 only and accepts these requests:
 
     POST /launch   {"id": "store-youtube"}
+    GET  /health
+    POST /exit     {}   only with --allow-exit: asks the Control OS session that started the
+                        bridge (its parent process) to end, by sending it SIGUSR1
 
 Only app ids listed in configs/apps.json are accepted. The id is checked against that list and
 passed to the launch script as a single argument; no shell is involved, and no URL or command
 from the request is ever used.
 
-    python3 scripts/launch-bridge.py [--port 8787]
+    python3 scripts/launch-bridge.py [--port 8787] [--allow-exit]
 
-Set CONTROL_BRIDGE_DRY_RUN=1 to report the browser command without starting a browser.
+Set CONTROL_BRIDGE_DRY_RUN=1 to report the browser command without starting a browser
+(POST /exit still ends the session).
 Python 3.8+ standard library only.
 """
 
@@ -20,6 +24,7 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -72,6 +77,7 @@ def launch(app_id, dry_run):
 class Handler(BaseHTTPRequestHandler):
     server_version = "ControlOSLaunchBridge/1.0"
     dry_run = False
+    exit_pid = None  # The session to signal on POST /exit; None when exiting is not allowed.
 
     def log_message(self, format, *args):  # noqa: A002 - matches the base class signature
         sys.stderr.write("launch-bridge: %s\n" % (format % args))
@@ -129,16 +135,25 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/health":
             self.send_json(404, {"ok": False, "error": "not found"})
             return
-        self.send_json(200, {"ok": True, "apps": sorted(allowed_ids()), "dryRun": self.dry_run})
+        self.send_json(200, {
+            "ok": True,
+            "apps": sorted(allowed_ids()),
+            "dryRun": self.dry_run,
+            "canExit": self.exit_pid is not None,
+        })
 
     def do_POST(self):  # noqa: N802
         if not self.guard():
             return
-        if self.path != "/launch":
+        if self.path not in ("/launch", "/exit"):
             self.send_json(404, {"ok": False, "error": "not found"})
             return
+        # Requiring JSON also forces a CORS preflight, which guard() checks, for any cross-origin page.
         if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
             self.send_json(415, {"ok": False, "error": "expected application/json"})
+            return
+        if self.path == "/exit":
+            self.exit_session()
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -169,9 +184,25 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(200, response)
 
 
+    def exit_session(self):
+        if self.exit_pid is None:
+            self.send_json(403, {"ok": False, "error": "exit not allowed"})
+            return
+        self.send_json(200, {"ok": True})
+        try:
+            os.kill(self.exit_pid, signal.SIGUSR1)
+        except OSError as error:
+            sys.stderr.write(f"launch-bridge: could not end the session: {error}\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Control OS launch bridge (127.0.0.1 only)")
     parser.add_argument("--port", type=int, default=int(os.environ.get("CONTROL_BRIDGE_PORT", "8787")))
+    parser.add_argument(
+        "--allow-exit",
+        action="store_true",
+        help="let POST /exit end the Control OS session that started this bridge (its parent process)",
+    )
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
@@ -180,6 +211,8 @@ def main():
     allowed_ids()  # Fail early when apps.json is missing or invalid.
 
     Handler.dry_run = os.environ.get("CONTROL_BRIDGE_DRY_RUN") == "1"
+    parent = os.getppid()
+    Handler.exit_pid = parent if args.allow_exit and parent > 1 else None
     server = ThreadingHTTPServer((HOST, args.port), Handler)
     mode = " (dry run)" if Handler.dry_run else ""
     sys.stderr.write(f"launch-bridge: listening on http://{HOST}:{args.port}{mode}\n")

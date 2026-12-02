@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Control OS
+GenericName=TV Interface
+Comment=Full-screen TV interface for media, apps, and streaming
+Exec=control-os
+TryExec=control-os
+Icon=control-os
+Terminal=false
+Categories=AudioVideo;Video;Player;TV;
+Keywords=TV;Media;Kiosk;Streaming;YouTube;Netflix;
+StartupNotify=false
+StartupWMClass=control-os
+Actions=windowed;
+
+[Desktop Action windowed]
+Name=Open in a Window
+Exec=control-os --windowed

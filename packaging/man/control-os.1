@@ -1,0 +1,67 @@
+.TH CONTROL-OS 1 "December 2026" "control-os 0.2.0" "User Commands"
+.SH NAME
+control-os \- start the Control OS TV interface
+.SH SYNOPSIS
+.B control-os
+.RB [ \-\-windowed ]
+.RB [ \-\-session ]
+.RB [ \-\-no\-browser ]
+.RB [ \-\-version ]
+.SH DESCRIPTION
+.B control-os
+starts a local web server for the interface on 127.0.0.1, the launch bridge
+that opens streaming apps, and the interface in a full-screen Chromium or
+Google Chrome kiosk window. Closing the window stops everything it started.
+.PP
+Only one Control OS runs per user. When port 8000 or 8787 is busy, the next
+free port is used. Browser profiles and logs are kept in
+.IR $XDG_DATA_HOME/control-os ,
+by default
+.IR ~/.local/share/control-os .
+.SH OPTIONS
+.TP
+.B \-\-windowed
+Open the interface in a normal app window instead of kiosk full screen.
+.TP
+.B \-\-session
+Login-session mode: restart the browser if it crashes; end when it is closed.
+.TP
+.B \-\-no\-browser
+Start the server and bridge only, print the address, and wait for Ctrl+C.
+.TP
+.B \-\-version
+Print the version.
+.SH EXITING
+Open Control Center with Q (F2 while typing), choose Power, then
+.BR "Exit Control OS" .
+Ctrl+Shift+Q also closes the browser. In the Control OS login session this
+logs out and returns to the login screen.
+.SH ENVIRONMENT
+.TP
+.BR CONTROL_UI_PORT ", " CONTROL_BRIDGE_PORT
+Ports to use. A port set here must be free.
+.TP
+.B CONTROL_NO_BRIDGE=1
+Run without the launch bridge.
+.TP
+.B CONTROL_BROWSER
+A Chromium-based browser to use instead of detection.
+.TP
+.B CONTROL_BROWSER_FLAGS
+Extra browser flags, separated by spaces.
+.TP
+.B CONTROL_NO_BROWSER=1
+Same as
+.BR \-\-no\-browser .
+.TP
+.B CONTROL_LAUNCH_DRY_RUN=1
+Print the commands instead of running them.
+.SH FILES
+.TP
+.I /usr/share/control-os
+The interface, app list, and scripts.
+.TP
+.I ~/.local/share/control-os/logs/session.log
+The log of the current session.
+.SH SEE ALSO
+.BR control-os-launch (1)
