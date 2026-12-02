@@ -1,0 +1,435 @@
+.store-app .page-heading {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.9rem;
+  row-gap: 0.1rem;
+  margin-block: 0.7rem 1.1rem;
+}
+
+.store-app .page-heading .page-icon { grid-row: span 2; inline-size: 3rem; block-size: 3rem; border-radius: 0.75rem; }
+.store-app .page-heading .page-icon .icon { inline-size: 1.6rem; block-size: 1.6rem; }
+.store-app .page-heading h1 { font-size: 2.5rem; }
+.store-app .page-heading p { font-size: 0.95rem; }
+
+.store-panel {
+  inline-size: min(100%, 52rem);
+  padding: 1.4rem;
+}
+
+.store-panel .action-row { flex-wrap: wrap; }
+
+.store-panel .action-button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent), transparent 49%);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+/* Clock & Timers */
+
+.clock-body { display: grid; gap: 1rem; inline-size: 100%; }
+.clock-face { display: grid; gap: 0.2rem; padding-block: 0.4rem; }
+
+.clock-big {
+  font-size: 4.6rem;
+  font-weight: 640;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-cities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.clock-app .shelf-grid { inline-size: 100%; }
+
+.clock-city {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 0.68rem;
+}
+
+.clock-city-time { font-size: 1.6rem; font-weight: 640; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+.clock-laps {
+  display: grid;
+  gap: 0.3rem;
+  inline-size: min(100%, 22rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-laps li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0.2rem;
+  color: var(--muted);
+  border-block-end: 1px solid var(--border);
+}
+
+/* Calculator */
+
+.calc-app { inline-size: min(100%, 27rem); }
+
+.calc-display {
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
+  inline-size: 100%;
+  min-block-size: 6rem;
+  padding: 0.85rem 1rem;
+  background: #0c1018;
+  border: 1px solid var(--border);
+  border-radius: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-display strong {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: 3rem;
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-overflow: ellipsis;
+}
+
+.calc-expression { min-block-size: 1.2rem; color: var(--muted); font-size: 0.95rem; }
+
+.calc-pad { display: grid; gap: 0.55rem; inline-size: 100%; }
+.calc-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; }
+
+.calc-key {
+  min-block-size: 3.6rem;
+  padding: 0;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 0.68rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-key:hover, .calc-key.calc-pressed { background: #303d4d; }
+.calc-function { color: var(--accent); }
+.calc-operator { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
+.calc-key[data-id="="] { background: var(--accent); color: var(--accent-ink); }
+
+/* Notes */
+
+.notes-app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.notes-app .store-panel { inline-size: 100%; }
+.notes-input { inline-size: 100%; }
+
+#note-text {
+  inline-size: 100%;
+  min-block-size: 2.8rem;
+  padding: 0.5rem 0.8rem 0.5rem 2.45rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+}
+
+.notes-app .search-keyboard { inline-size: 100%; }
+
+.notes-list { display: grid; gap: 0.55rem; }
+
+.note-row { display: flex; align-items: center; gap: 0.55rem; }
+
+.note-card {
+  display: grid;
+  flex: 1;
+  gap: 0.2rem;
+  min-inline-size: 0;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: 0.22rem solid var(--tone, #f5dc8a);
+  border-radius: 0.68rem;
+  overflow-wrap: anywhere;
+}
+
+.note-card small { color: var(--muted); font-size: 0.78rem; }
+
+/* Unit Converter */
+
+.convert-app [data-convert-body] { display: grid; gap: 1.1rem; inline-size: 100%; }
+
+.convert-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  padding: 1rem 1.1rem;
+  background: #0c1018;
+  border: 1px solid var(--border);
+  border-radius: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.convert-value { font-size: 2.4rem; font-weight: 640; letter-spacing: -0.04em; }
+.convert-value small { color: var(--muted); font-size: 1.1rem; font-weight: 600; letter-spacing: 0; }
+strong.convert-value { color: var(--accent); }
+.convert-equals { color: var(--muted); font-size: 1.8rem; }
+
+.convert-units {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 1.6rem;
+}
+
+.convert-unit { display: grid; gap: 0.35rem; }
+.convert-unit-name { min-inline-size: 8.5rem; text-align: center; font-size: 1.05rem; }
+
+/* Weather */
+
+.weather-app { gap: 1.1rem; }
+.weather-cities { flex-wrap: wrap; }
+.weather-body { inline-size: 100%; display: grid; gap: 1.1rem; }
+
+.weather-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+}
+
+.weather-now-icon { inline-size: 4.5rem; block-size: 4.5rem; color: var(--accent); stroke-width: 1.3; }
+.weather-temp { font-size: 4.2rem; font-weight: 640; line-height: 1; letter-spacing: -0.05em; }
+.weather-temp span { color: var(--muted); font-size: 1.6rem; font-weight: 600; letter-spacing: 0; vertical-align: top; }
+.weather-condition { color: #dce2eb; font-size: 1.1rem; }
+.weather-facts { grid-template-columns: repeat(3, auto); margin-inline-start: auto; border: 0; padding: 0; }
+
+.weather-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; }
+
+.weather-day {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.75rem 0.4rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 0.68rem;
+}
+
+.weather-day-icon { inline-size: 1.7rem; block-size: 1.7rem; color: var(--accent); }
+.weather-day strong { font-size: 1.2rem; }
+
+.weather-message {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 0.6rem;
+}
+
+/* Games */
+
+.game-status {
+  display: flex;
+  gap: 1.6rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-status strong { color: var(--text); font-size: 1.15rem; }
+
+.game-stage-row { inline-size: 100%; }
+
+.game-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: 100%;
+}
+
+.game-board {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  padding: 0;
+  background: #0c1018;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+
+.game-board.playing:focus { outline-color: var(--accent); outline-style: dashed; }
+.snake-board canvas { display: block; inline-size: 100%; block-size: auto; }
+
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.35rem;
+  background: #0c1018c9;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.game-overlay strong { color: var(--text); font-size: 1.8rem; letter-spacing: -0.03em; }
+
+.snake-app { inline-size: min(100%, 38rem); }
+.hero-label b { font-weight: inherit; }
+.merge-app { inline-size: min(100%, 26rem); }
+.merge-app .merge-board { inline-size: min(100%, 21rem); justify-self: center; }
+.merge-app .game-stage-row { display: grid; }
+.merge-board { aspect-ratio: 1; padding: 0.7rem; }
+
+.merge-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.merge-tile {
+  display: grid;
+  place-items: center;
+  background: #ffffff0a;
+  border-radius: 0.5rem;
+  color: var(--text);
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.merge-tile[data-value="2"] { background: #26303f; }
+.merge-tile[data-value="4"] { background: #2f3b4e; }
+.merge-tile[data-value="8"] { background: #3d4f68; }
+.merge-tile[data-value="16"] { background: #4c6484; }
+.merge-tile[data-value="32"] { background: #5b7aa0; }
+.merge-tile[data-value="64"] { background: #6f93bd; color: #0c1018; }
+.merge-tile[data-value="128"] { background: #86ded1; color: #0c1018; }
+.merge-tile[data-value="256"] { background: #a8e6a1; color: #0c1018; }
+.merge-tile[data-value="512"] { background: #f5dc8a; color: #0c1018; }
+.merge-tile[data-value="1024"] { background: #fac28d; color: #0c1018; font-size: 1.3rem; }
+.merge-tile:is([data-value="2048"], [data-value="max"]) { background: var(--accent); color: var(--accent-ink); font-size: 1.3rem; }
+
+/* Ambient */
+
+.ambient-app { display: grid; gap: 0.9rem; }
+
+.ambient-stage {
+  position: relative;
+  block-size: clamp(14rem, calc(100dvh - var(--header-height) - var(--footer-height) - 13rem), 34rem);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid #b8cadd38;
+  border-radius: 1.22rem;
+}
+
+.ambient-scene {
+  position: absolute;
+  inset: 0;
+  background: var(--artwork) center / cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.6s ease, transform 12s linear;
+}
+
+.ambient-scene[data-active] { opacity: 1; transform: scale(1); }
+
+.ambient-overlay {
+  position: absolute;
+  inset: auto auto 1.6rem 1.9rem;
+  text-shadow: 0 0.1rem 1rem #0008;
+}
+
+.ambient-time { font-size: 4.4rem; font-weight: 640; line-height: 1; letter-spacing: -0.05em; }
+.ambient-date { margin-block-start: 0.35rem; color: #e7ecf2; font-size: 1.05rem; }
+
+.ambient-caption {
+  position: absolute;
+  inset: auto 1.6rem 1.7rem auto;
+  padding: 0.4rem 0.75rem;
+  color: #dce2eb;
+  background: #0b1420b3;
+  border-radius: 2rem;
+  font-size: 0.85rem;
+}
+
+.app-expanded #top-bar,
+.app-expanded .remote-bar,
+.app-expanded .store-app .page-heading { display: none; }
+
+.app-expanded #view { padding: 0.7rem; }
+.app-expanded .ambient-stage { block-size: calc(100dvh - 5rem); border-radius: 0.8rem; }
+
+/* Night Radio */
+
+.radio-app { gap: 1.1rem; }
+.radio-header { display: flex; align-items: center; gap: 1.1rem; }
+
+.radio-dial {
+  display: grid;
+  place-items: center;
+  inline-size: 4.2rem;
+  aspect-ratio: 1;
+  color: var(--tone, #c0abff);
+  background: #ffffff0e;
+  border-radius: 1rem;
+}
+
+.radio-dial .icon { inline-size: 2.2rem; block-size: 2.2rem; }
+.radio-header .hero-label { margin-block-end: 0.3rem; }
+.radio-station { font-size: 2rem; font-weight: 660; letter-spacing: -0.045em; }
+
+.radio-visualizer {
+  inline-size: 100%;
+  block-size: auto;
+  padding: 0.8rem;
+  background: #0c1018;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+}
+
+.radio-volume { margin-inline-start: auto; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+/* Breathe */
+
+.breathe-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 18rem;
+}
+
+.breathe-circle {
+  position: absolute;
+  inline-size: 16rem;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 32%, transparent), color-mix(in srgb, var(--accent) 10%, transparent) 70%);
+  border: 1px solid color-mix(in srgb, var(--accent), transparent 55%);
+  border-radius: 50%;
+  transition: transform 4s ease-in-out;
+}
+
+.breathe-copy { position: relative; display: grid; justify-items: center; gap: 0.3rem; }
+.breathe-copy strong { font-size: 1.8rem; letter-spacing: -0.03em; }
+.breathe-copy span { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 850px) {
+  .notes-app { grid-template-columns: 1fr; }
+  .clock-big, .ambient-time { font-size: 3.2rem; }
+  .weather-facts { margin-inline-start: 0; }
+}

@@ -1,0 +1,206 @@
+import { builtInApps } from '../core/app-registry.js';
+import { actionButton, actions, button, escapeHTML, panel } from '../components/markup.js';
+import { icon } from '../scripts/icons.js';
+import { renderKeyboard } from '../scripts/views.js';
+import { getStoreApp, storeApps, storeCategories } from './catalog.js';
+
+const pages = [
+  { id: 'discover', title: 'Discover' },
+  { id: 'installed', title: 'My Apps' },
+  { id: 'search', title: 'Search' },
+];
+
+const categoryTitle = (id) => storeCategories.find((item) => item.id === id)?.title ?? 'System';
+
+export function storeRecord(id) {
+  return getStoreApp(id) ?? builtInApps.find((app) => app.id === id);
+}
+
+export function statusLabel(app, state) {
+  if (app.system) return 'Included';
+  if (state.downloads.has(app.id)) return `Installing ${state.downloads.get(app.id)}%`;
+  return state.installed.includes(app.id) ? 'Installed' : 'Get';
+}
+
+function storeCard(app, state) {
+  const status = statusLabel(app, state);
+  return button('store-detail', app.id, `
+    <span class="app-icon">${icon(app.icon)}</span>
+    <span class="card-title">${escapeHTML(app.name)}</span>
+    <span class="card-meta">${escapeHTML(app.meta)}</span>
+    <span class="store-badge" data-store-status="${app.id}" data-state="${status === 'Get' ? 'get' : 'owned'}">${escapeHTML(status)}</span>`,
+  `app-card store-card tone-${app.tone}`, `aria-label="${escapeHTML(`${app.name} · ${status}`)}"`);
+}
+
+function cardRows(list, state, size = 4) {
+  const rows = [];
+  for (let start = 0; start < list.length; start += size) {
+    rows.push(`<div class="card-row store-row" data-focus-row>
+      ${list.slice(start, start + size).map((app) => storeCard(app, state)).join('')}
+    </div>`);
+  }
+  return rows.join('');
+}
+
+function shelf(id, title, list, state) {
+  return `<section class="content-block" aria-labelledby="${id}">
+    <div class="section-heading"><h2 id="${id}">${escapeHTML(title)}</h2></div>
+    <div class="shelf-grid">${cardRows(list, state)}</div>
+  </section>`;
+}
+
+// The buttons for an app change in place while it installs, so they share one container.
+export function installControls(app, state, { initial = false, details = false } = {}) {
+  const focus = initial ? 'data-initial-focus' : '';
+  let body;
+  if (app.system) {
+    body = actionButton('store-open', app.id, 'Open', 'chevron-right', true, focus)
+      + (details ? '<span class="store-note">System app · Cannot be uninstalled</span>' : '');
+  } else if (state.downloads.has(app.id)) {
+    const progress = state.downloads.get(app.id);
+    body = `<div class="store-progress" role="progressbar" aria-label="Installing ${escapeHTML(app.name)}"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
+        <span class="store-progress-label"><span>Installing</span><span data-store-percent>${progress}%</span></span>
+        <span class="store-progress-track"><span data-store-fill style="width:${progress}%"></span></span>
+      </div>
+      ${actionButton('store-cancel', app.id, 'Cancel', 'close', false, focus)}`;
+  } else if (state.installed.includes(app.id)) {
+    body = actionButton('store-open', app.id, 'Open', 'chevron-right', true, focus)
+      + (details ? actionButton('store-uninstall', app.id, 'Uninstall', 'trash') : '');
+  } else {
+    body = actionButton('store-install', app.id, details ? `Install · ${app.size}` : 'Install', 'download', true, focus);
+  }
+  if (!details) body += actionButton('store-detail', app.id, 'Details', 'info');
+  return `<div class="action-row store-actions" data-focus-row data-store-actions="${app.id}"
+    data-store-details="${details}">${body}</div>`;
+}
+
+function toolbar(page) {
+  const tabs = pages.map(({ id, title }) => button('store-page', id, title, 'media-tab',
+    `aria-pressed="${id === page}" ${id === page && page !== 'search' ? 'data-initial-focus' : ''}`)).join('');
+  return `<header class="library-heading">
+      <span class="page-icon store-page-icon">${icon('store')}</span>
+      <h1 id="store-title">App Store</h1>
+    </header>
+    <div class="library-toolbar" data-focus-row>
+      <nav class="library-tabs" aria-label="App Store sections">${tabs}</nav>
+      <span class="store-count">${storeApps.length} apps available</span>
+    </div>`;
+}
+
+function discover(state) {
+  const featured = storeApps.find((app) => app.featured) ?? storeApps[0];
+  return `<section class="hero store-hero ${featured.artwork}" aria-labelledby="store-featured-title">
+      <div class="hero-content">
+        <p class="hero-label"><span></span> Featured app</p>
+        <h1 id="store-featured-title">${escapeHTML(featured.name)}</h1>
+        <p class="hero-meta">${categoryTitle(featured.category)}<span aria-hidden="true">·</span>${escapeHTML(featured.size)}<span aria-hidden="true">·</span>Free</p>
+        <p class="hero-description">${escapeHTML(featured.description)}</p>
+        ${installControls(featured, state)}
+      </div>
+      <span class="store-hero-icon tone-${featured.tone}" aria-hidden="true">${icon(featured.icon)}</span>
+    </section>
+    ${storeCategories.map(({ id, title }) => shelf(`store-${id}-title`, title,
+      storeApps.filter((app) => app.category === id), state)).join('')}`;
+}
+
+function installed(state) {
+  const owned = state.installed.map(getStoreApp).filter(Boolean);
+  const downloading = storeApps.filter((app) => state.downloads.has(app.id) && !owned.includes(app));
+  const list = [...owned, ...downloading];
+  return `${list.length ? shelf('store-owned-title', 'Installed from App Store', list, state)
+    : `<section class="content-block" aria-labelledby="store-owned-title">
+        <div class="section-heading"><h2 id="store-owned-title">Installed from App Store</h2></div>
+        <div class="empty-shelf" data-focus-row><p>${state.guest
+          ? 'Apps you install in Guest Mode are removed when Guest Mode ends.'
+          : 'Apps you install appear here and in the launcher.'}</p>
+          ${actionButton('store-page', 'discover', 'Discover apps', 'store')}</div>
+      </section>`}
+    ${shelf('store-system-title', 'Included with Control OS', builtInApps, state)}`;
+}
+
+export function storeSearchResults(query, state) {
+  const phrase = query.trim().toLocaleLowerCase();
+  const matches = phrase
+    ? storeApps.filter(({ name, description, meta, category }) =>
+      `${name} ${description} ${meta} ${categoryTitle(category)}`.toLocaleLowerCase().includes(phrase))
+    : storeApps;
+  if (!matches.length) return '<p class="empty-results" role="status">No matching apps.</p>';
+  return `<h2 class="results-heading">${phrase ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'}` : 'All apps'}</h2>
+    <div class="shelf-grid">${cardRows(matches, state)}</div>`;
+}
+
+function search(state, { query = '', keyboardOpen = false }) {
+  return `<form id="store-search-form" class="store-search" role="search">
+      <div class="search-field store-search-field" data-focus-row>
+        <div class="search-input-wrap">${icon('search')}
+          <input type="search" id="store-query" aria-label="Search the App Store" placeholder="Search apps"
+            aria-controls="store-results" autocomplete="off" spellcheck="false" value="${escapeHTML(query)}"
+            data-focus data-empty-back data-initial-focus>
+        </div>
+        ${button('store-keyboard', 'toggle', icon('keyboard'), 'icon-button',
+          `aria-label="On-screen keyboard" title="On-screen keyboard" aria-expanded="${keyboardOpen}" aria-controls="store-keyboard"`)}
+      </div>
+      <div id="store-keyboard" class="search-keyboard store-keyboard" aria-label="On-screen keyboard" ${keyboardOpen ? '' : 'hidden'}>
+        ${renderKeyboard('store-key', 'store-keyboard')}
+      </div>
+    </form>
+    <section id="store-results" class="store-results" aria-live="polite">${storeSearchResults(query, state)}</section>`;
+}
+
+function facts(app, state) {
+  const rows = [
+    ['Version', app.version],
+    ['Size', app.system ? 'Included' : app.size],
+    ['Category', categoryTitle(app.category)],
+    ['Developer', app.developer ?? 'Control OS'],
+    ['Status', statusLabel(app, state) === 'Get' ? 'Not installed' : statusLabel(app, state)],
+  ];
+  return `<dl class="store-facts">${rows.map(([term, value]) => `<div><dt>${term}</dt>
+    <dd${term === 'Status' ? ` data-store-fact="${app.id}"` : ''}>${escapeHTML(value)}</dd></div>`).join('')}</dl>`;
+}
+
+function detail(app, state) {
+  if (!app) return `<p class="library-empty">This app is no longer available.</p>
+    <div class="action-row" data-focus-row>${actionButton('store-page', 'discover', 'Discover apps', 'store', true)}</div>`;
+  const related = app.system ? [] : storeApps.filter((item) => item.category === app.category && item.id !== app.id);
+  return `<section class="store-detail" aria-labelledby="store-detail-title">
+      <div class="store-detail-art ${app.artwork ?? 'art-night'} tone-${app.tone}" aria-hidden="true">
+        <span class="store-detail-icon">${icon(app.icon)}</span>
+      </div>
+      <div class="store-detail-copy">
+        <p class="hero-label"><span></span> ${categoryTitle(app.category)}</p>
+        <h1 id="store-detail-title">${escapeHTML(app.name)}</h1>
+        <p class="store-developer">${escapeHTML(app.developer ?? 'Control OS')}${app.system ? ' · Built-in' : ' · Free'}</p>
+        <p class="store-description">${escapeHTML(app.details ?? app.description)}</p>
+        ${installControls(app, state, { initial: true, details: true })}
+        ${facts(app, state)}
+      </div>
+    </section>
+    ${related.length ? shelf('store-related-title', `More in ${categoryTitle(app.category)}`, related, state) : ''}`;
+}
+
+export function storeView(route, state) {
+  const [page, id] = (route.category ?? 'discover').split(':');
+  const known = pages.some((item) => item.id === page) || page === 'detail';
+  const current = known ? page : 'discover';
+  const body = {
+    discover: () => discover(state),
+    installed: () => installed(state),
+    search: () => search(state, route),
+    detail: () => detail(storeRecord(id), state),
+  }[current]();
+  return `<section class="media-library app-store" aria-labelledby="store-title">
+    ${toolbar(current === 'detail' ? '' : current)}
+    <div class="store-body">${body}</div>
+  </section>`;
+}
+
+export function uninstallPanel(id) {
+  const app = getStoreApp(id);
+  if (!app) return panel('App Store', actions(actionButton('close', 'done', 'Done', 'check', true)), { glyph: 'store' });
+  return panel(`Uninstall ${app.name}?`, `
+    <p class="panel-copy">${escapeHTML(app.name)} and its saved data will be removed from this profile.</p>
+    ${actions(actionButton('store-uninstall-confirm', id, 'Uninstall', 'trash', true),
+      actionButton('close', 'cancel', 'Cancel'))}`, { glyph: 'trash' });
+}

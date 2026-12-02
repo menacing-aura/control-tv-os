@@ -70,6 +70,7 @@ function normalizeActivity(values, durable = false) {
     recentApps: list(values?.recentApps, 12),
     recentMedia: list(values?.recentMedia, 32),
     favorites: list(values?.favorites, 100),
+    installedApps: list(values?.installedApps, 50),
     playback: Object.freeze(playback),
   });
 }
@@ -166,6 +167,18 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
     recordApp(id) {
       const { recentApps } = getActivity();
       return updateActivity({ recentApps: [id, ...recentApps] });
+    },
+    installApp(id) {
+      const { installedApps } = getActivity();
+      if (installedApps.includes(id)) return current;
+      return updateActivity({ installedApps: [...installedApps, id] });
+    },
+    uninstallApp(id) {
+      const { installedApps, recentApps } = getActivity();
+      return updateActivity({
+        installedApps: installedApps.filter((saved) => saved !== id),
+        recentApps: recentApps.filter((saved) => saved !== id),
+      });
     },
     clearActivity() {
       return updateActivity({ ...emptyActivity, lastSection: getActivity().lastSection });

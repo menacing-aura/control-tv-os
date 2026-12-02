@@ -1,3 +1,5 @@
+import { getStoreApp } from '../store/catalog.js';
+
 const builtIns = [
   {
     id: 'app-media',
@@ -60,6 +62,17 @@ const builtIns = [
     meta: 'Gaming sources',
   },
   {
+    id: 'app-store',
+    name: 'App Store',
+    icon: 'store',
+    category: 'system',
+    entry: 'store',
+    description: 'Find, install, and manage apps for Control OS.',
+    tone: 'green',
+    meta: 'Get apps',
+    version: '0.2',
+  },
+  {
     id: 'app-settings',
     name: 'Settings',
     icon: 'settings',
@@ -71,12 +84,32 @@ const builtIns = [
   },
 ];
 
-export const apps = Object.freeze(builtIns.map((record) => Object.freeze({
+export const builtInApps = Object.freeze(builtIns.map((record) => Object.freeze({
+  version: '0.1',
   ...record,
   title: record.name,
-  version: '0.1',
+  system: true,
 })));
 
+let installedIds = () => [];
+
+// The shell supplies the active profile's installed store apps.
+export function useInstalledApps(provider) {
+  installedIds = provider;
+}
+
+export function installedApps() {
+  return installedIds().map(getStoreApp).filter(Boolean);
+}
+
+export function listApps() {
+  return [...builtInApps, ...installedApps()];
+}
+
+export function isInstalled(id) {
+  return builtInApps.some((app) => app.id === id) || installedIds().includes(id);
+}
+
 export function getApp(id) {
-  return apps.find((app) => app.id === id);
+  return listApps().find((app) => app.id === id);
 }

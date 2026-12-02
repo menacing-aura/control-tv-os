@@ -156,7 +156,7 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="brand-mark">${icon('brand')}</span>
-        <strong>Control OS</strong><p>Version 0.1 Development Preview</p>
+        <strong>Control OS</strong><p>Version 0.2 Development Preview</p>
       </div>`);
   }
 
@@ -169,8 +169,8 @@ function settings(id, state, values) {
       buttons: [actionButton('quick', 'quick', 'Open Control Center', 'quick')],
     },
     'app-management': {
-      message: 'The launcher lists the apps included with Control OS.',
-      buttons: [actionButton('section', 'apps', 'Browse apps', 'apps')],
+      message: 'The launcher lists the apps included with Control OS and apps you install from the App Store.',
+      buttons: [actionButton('section', 'apps', 'Browse apps', 'apps'), actionButton('app', 'app-store', 'Open App Store', 'store')],
     },
     storage: {
       message: 'Media you choose stays on your device. Imported files remain available during this session.',

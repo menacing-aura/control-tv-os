@@ -1,4 +1,5 @@
-import { apps } from '../core/app-registry.js';
+import { getApp, isInstalled, listApps } from '../core/app-registry.js';
+import { storeApps } from '../store/catalog.js';
 import { actionButton, actions, button, escapeHTML, iconButton, panel } from '../components/markup.js';
 import { featured, inputs, quickControls, sections, settingsCategories } from './catalog.js';
 import { icon } from './icons.js';
@@ -118,6 +119,19 @@ function block(id, title, cards, classes) {
     </section>`;
 }
 
+// App rows hold seven cards each so arrow keys move between visible rows.
+function appBlock(id, title, list) {
+  const rows = [];
+  for (let start = 0; start < list.length; start += 7) {
+    rows.push(`<div class="card-row app-row" data-focus-row>${list.slice(start, start + 7).map(appCard).join('')}</div>`);
+  }
+  return `
+    <section class="content-block" aria-labelledby="${id}">
+      <div class="section-heading"><h2 id="${id}">${title}</h2></div>
+      <div class="shelf-grid">${rows.join('')}</div>
+    </section>`;
+}
+
 export function pageHeading({ title, icon: glyph, description }) {
   return `<div class="page-heading">
     <span class="page-icon">${icon(glyph)}</span>
@@ -132,8 +146,9 @@ function emptyRow(message, action, id, title, glyph) {
 
 export function renderPage(sectionId, state, media) {
   const section = sections.find(({ id }) => id === sectionId);
-  const recentApps = state.activity.recentApps.map((id) => apps.find((app) => app.id === id)).filter(Boolean);
-  const launcher = () => block('apps-title', sectionId === 'apps' ? 'All apps' : 'Installed apps', apps.map(appCard), 'app-row');
+  const apps = listApps();
+  const recentApps = state.activity.recentApps.map(getApp).filter(Boolean);
+  const launcher = () => appBlock('apps-title', sectionId === 'apps' ? 'All apps' : 'Installed apps', apps);
   const sources = () => block('inputs-title', sectionId === 'inputs' ? 'Available sources' : 'Inputs',
     inputs.map((input) => inputCard(input, state.selectedInput === input.id)), 'input-row');
 
@@ -150,8 +165,9 @@ export function renderPage(sectionId, state, media) {
       ${shelf.length && !recent.length ? block('featured-media-title', 'Explore Media', shelf.map(mediaCard), 'media-row') : ''}
       ${!recent.length ? block('continue-title', 'Continue Watching',
         [emptyRow('Start a movie or TV title to pick up where you left off.', 'app', 'app-media', 'Browse Media', 'media')], '') : ''}
-      ${block('recent-apps-title', 'Recently opened apps', recentApps.length ? recentApps.map(appCard)
-        : [emptyRow('Apps you open will appear here.', 'section', 'apps', 'Open Apps', 'apps')], recentApps.length ? 'app-row' : '')}
+      ${recentApps.length ? appBlock('recent-apps-title', 'Recently opened apps', recentApps)
+        : block('recent-apps-title', 'Recently opened apps',
+          [emptyRow('Apps you open will appear here.', 'section', 'apps', 'Open Apps', 'apps')], '')}
       ${launcher()}${sources()}
       ${block('recommended-title', 'Recommended Control OS features', recommendations, 'feature-row')}
       <section class="content-block" aria-labelledby="quick-title">
@@ -167,7 +183,11 @@ export function renderPage(sectionId, state, media) {
   const renderSection = {
     apps: launcher,
     inputs: sources,
-    gaming: () => block('gaming-title', 'Game Hub', apps.filter(({ entry }) => entry === 'games').map(appCard), 'app-row') + sources(),
+    gaming: () => {
+      const games = apps.filter(({ category, store }) => store && category === 'gaming');
+      return block('gaming-title', 'Game Hub', apps.filter(({ entry }) => entry === 'games').map(appCard), 'app-row')
+        + (games.length ? appBlock('installed-games-title', 'Installed games', games) : '') + sources();
+    },
     settings: () => `<div class="settings-grid" aria-label="Settings categories">
       ${[0, 3, 6, 9].map((start) => `<div class="card-row settings-row" data-focus-row>
         ${settingsCategories.slice(start, start + 3).map(settingCard).join('')}
@@ -182,14 +202,15 @@ export function searchResults(query, mediaItems) {
   const phrase = query.trim().toLocaleLowerCase();
   const searchItems = [
     ...mediaItems,
-    ...apps.map((app) => ({ ...app, title: app.name, kind: 'app' })),
+    ...listApps().map((app) => ({ ...app, title: app.name, kind: 'app' })),
+    ...storeApps.filter(({ id }) => !isInstalled(id)).map((app) => ({ ...app, title: app.name, kind: 'store-detail' })),
     ...inputs.map((item) => ({ ...item, kind: 'input' })),
     ...settingsCategories.map((item) => ({ ...item, kind: 'setting' })),
   ];
   const matches = phrase
     ? searchItems.filter(({ title, description }) => `${title} ${description}`.toLocaleLowerCase().includes(phrase))
     : searchItems.slice(0, 4);
-  const kinds = { 'media-play': 'Media', app: 'App', input: 'Input', setting: 'Setting' };
+  const kinds = { 'media-play': 'Media', app: 'App', 'store-detail': 'App Store', input: 'Input', setting: 'Setting' };
 
   if (!matches.length) return '<p class="empty-results" role="status">No matching titles, apps, inputs, or settings.</p>';
 
