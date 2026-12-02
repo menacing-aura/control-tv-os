@@ -1,47 +1,57 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience.
-
-## Status
-
-Control OS v0.1 is available as a browser-based TV interface development preview. It includes the home screen, remote navigation, app launcher, search, input selection, and settings.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.1 Development Preview runs in a browser and includes the launcher, Media Center, settings, profiles, Control Center, and notifications.
 
 ## Run the preview
 
-From the repository root, start a static server:
+From the repository root, start the static server:
 
 ```sh
 python3 -m http.server 8000 --directory ui
 ```
 
-In GitHub Codespaces, open forwarded port **8000** from the **Ports** panel. Locally, open `http://localhost:8000/`. The preview runs without a build step or package installation.
+Open forwarded port **8000** from the **Ports** panel in GitHub Codespaces. Locally, open `http://localhost:8000/`. There is no package installation or build step.
 
-Use **↑ ↓ ← →** to move, **Enter** to select, and **Escape** or **Backspace** to go back. In the search field, Backspace edits a query and goes back when the field is empty. Use the on-screen keyboard button to enter a search with directional controls.
+## Keyboard and remote controls
 
-The preview uses sample titles, guest and app placeholders, and simulated source selection. Sleep and power actions affect the preview session only.
+| Control | Action |
+| --- | --- |
+| Arrow keys | Move focus between controls. Left and Right adjust a focused player slider or move a text cursor. |
+| Enter | Activate the focused control. |
+| Escape or Backspace | Close an overlay or go to the previous screen. In Search and Browser, Backspace edits text and goes back when the field is empty. |
+| Q or F2 | Open or close Control Center. Use F2 while editing text. |
+| + or − | Adjust media volume outside text fields. |
+| M | Toggle mute outside text fields. |
 
-## Goals
+Search and Browser also offer an on-screen keyboard. Add media through **Add local media** in Media Center or **Choose files** in Files. The browser provides the file picker. Open any title to use the on-screen playback, seek, volume, and full-screen controls.
 
-- Fast, responsive TV interface
-- Remote-first navigation
-- Media playback
-- Gaming support
-- Smart device controls
-- Simple settings and updates
-- Clean, distraction-free home experience
+## Built-in apps
 
-## Initial Project Structure
+| App | What you can do |
+| --- | --- |
+| Media | Browse Movies, TV, Music, Photos, Recent, and Favorites. Play original bundled samples or choose local files. |
+| Browser | Enter an HTTP or HTTPS address to open it in a browser tab. |
+| Music | Open the music library directly. |
+| Photos | Open the photo library directly. |
+| Files | Choose local video, audio, and image files for Media. |
+| Game Hub | Practice remote navigation or open the simulated input selector. |
+| Settings | Manage display, audio, accessibility, and preview device preferences. |
 
-- `ui/` — TV interface and navigation
-- `services/` — background services and app-facing functionality
-- `system/` — core Control OS system components
-- `configs/` — system and build configuration
-- `assets/` — branding and interface assets
-- `scripts/` — development and build scripts
-- `docs/` — architecture and project documentation
+## App registry
 
-## First interface milestone
+The launcher, search, and recent-app row read the built-in registry at [ui/core/app-registry.js](ui/core/app-registry.js). Each record has a stable `id`, display `name`, `icon`, grouping `category`, route `entry`, and `version`. Its `description`, `tone`, and `meta` fields supply launcher presentation. Add a record to list another built-in app. Implement a matching entry handler for a new destination.
 
-- Featured titles, recent activity, and an app launcher
-- Remote navigation across Home, Apps, Live & Media, Inputs, Gaming, and Settings
-- Search, source selection, quick controls, and preview standby and restart
+## Settings and profiles
+
+The centralized settings store saves volume, mute, theme, display mode, accessibility, simulated wireless and input preferences, and the sleep timer deadline in browser storage. The Main Profile saves recent apps and media, Favorites, resume positions, and the last navigation section. Guest activity is temporary and isolated from the Main Profile. The chosen profile stays selected on reload.
+
+## Preview limits
+
+Wi-Fi, Bluetooth, and source changes are simulated. The network indicator also reports the browser’s own online status. Sleep, Restart, and Power off affect the preview session. Volume and mute affect playback inside Control OS.
+
+Bundled media is original. Control OS reads files only after you choose them. Imported files are available to the profile that chose them until the preview reloads or restarts. Guest imports also clear when leaving Guest Mode. Media format support depends on the browser. Full screen uses the browser’s full-screen mode where available and expands the player inside the preview otherwise.
+
+## Repository structure
+
+- `ui/` holds the TV interface, built-in apps, shared components, services, styles, and media.
+- `services/`, `system/`, `configs/`, `assets/`, `scripts/`, and `docs/` hold the wider project structure.

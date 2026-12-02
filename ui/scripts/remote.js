@@ -60,7 +60,7 @@ function focus(element, { scroll = true } = {}) {
   return true;
 }
 
-export function createRemote({ getScope, onBack }) {
+export function createRemote({ getScope, onBack, onShortcut }) {
   function focusFirst(scope = getScope(), options) {
     return scope ? focus(focusableItems(scope)[0], options) : false;
   }
@@ -79,9 +79,14 @@ export function createRemote({ getScope, onBack }) {
     const current = document.activeElement;
     const editingText = current instanceof HTMLElement &&
       (current.matches(textField) || current.isContentEditable);
-    const emptySearch = current instanceof HTMLInputElement && current.type === "search" && !current.value;
+    const emptyBack = current instanceof HTMLInputElement && current.hasAttribute("data-empty-back") && !current.value;
 
-    if (event.key === "Escape" || (event.key === "Backspace" && (!editingText || emptySearch))) {
+    if (onShortcut?.(event, editingText)) {
+      event.preventDefault();
+      return;
+    }
+
+    if (event.key === "Escape" || (event.key === "Backspace" && (!editingText || emptyBack))) {
       event.preventDefault();
       if (!event.repeat) onBack();
       return;
@@ -101,7 +106,8 @@ export function createRemote({ getScope, onBack }) {
 
     const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
     const vertical = event.key === "ArrowUp" || event.key === "ArrowDown";
-    if ((!horizontal && !vertical) || (horizontal && editingText)) return;
+    if ((!horizontal && !vertical) ||
+        (horizontal && (editingText || current?.hasAttribute("data-horizontal-native")))) return;
 
     event.preventDefault();
     const items = focusableItems(scope);

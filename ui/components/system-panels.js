@@ -1,0 +1,270 @@
+import { inputs, settingsCategories } from '../scripts/catalog.js';
+import { icon } from '../scripts/icons.js';
+import { actionButton, actions, button, escapeHTML, panel } from './markup.js';
+
+const controls = [
+  { id: 'wifi', title: 'Wi-Fi', icon: 'wifi' },
+  { id: 'bluetooth', title: 'Bluetooth', icon: 'bluetooth' },
+  { id: 'audio', title: 'Audio', icon: 'audio' },
+  { id: 'display', title: 'Display', icon: 'display' },
+  { id: 'sleep', title: 'Sleep timer', icon: 'clock' },
+  { id: 'inputs', title: 'Inputs', icon: 'input' },
+  { id: 'settings', title: 'Settings', icon: 'settings' },
+  { id: 'power', title: 'Power', icon: 'power' },
+];
+
+function selectedInput(state) {
+  return state.selectedInput ?? state.settings.selectedInput;
+}
+
+function labelsFor(state) {
+  const { settings, profile } = state;
+  const source = inputs.find(({ id }) => id === selectedInput(state));
+  const volume = settings.muted ? `Muted · ${settings.volume}%` : `${settings.volume}%`;
+  const themes = { midnight: 'Midnight', dusk: 'Dusk' };
+  const modes = { standard: 'Standard', cinema: 'Cinema' };
+  return {
+    'control-wifi': `${settings.wifiEnabled ? 'On' : 'Off'} · Simulated`,
+    'control-bluetooth': `${settings.bluetoothEnabled ? 'On' : 'Off'} · Simulated`,
+    'control-audio': volume,
+    'control-display': `${themes[settings.theme]} · ${modes[settings.displayMode]}`,
+    'control-sleep': state.sleepLabel || 'Off',
+    'control-inputs': source ? `${source.title} · Simulated` : 'Choose a source',
+    'control-settings': 'Open Settings',
+    'control-power': 'Sleep, restart, or power off',
+    network: `Browser connection is ${state.online ? 'online' : 'offline'}.`,
+    volume,
+    timer: state.sleepLabel ? `${state.sleepLabel}.` : 'Timer is off.',
+    'profile-main': profile === 'main' ? 'Active · History saved' : 'History saved in this browser',
+    'profile-guest': profile === 'guest' ? 'Active · Guest Mode' : 'Temporary activity',
+    ...Object.fromEntries(inputs.map(({ id, meta }) => [
+      `source-${id}`, source?.id === id ? 'Selected in preview' : meta,
+    ])),
+  };
+}
+
+function boundText(values, key, classes = '') {
+  return `<span class="${classes}" data-system-value="${key}">${escapeHTML(values[key])}</span>`;
+}
+
+function isPressed(state, key) {
+  const [name, value] = key.split(':');
+  if (name === 'profile') return state.profile === value;
+  if (name === 'input') return selectedInput(state) === value;
+  return value === undefined ? state.settings[name] === true : state.settings[name] === value;
+}
+
+function pressed(state, key) {
+  return `data-system-pressed="${key}" aria-pressed="${isPressed(state, key)}"`;
+}
+
+function detail(title, glyph, body, options = {}) {
+  const kind = options.kind ? `system-panel ${options.kind}` : 'system-panel';
+  return panel(title, body, { ...options, glyph, kind });
+}
+
+function twoColumns(items, render) {
+  const rows = [];
+  for (let index = 0; index < items.length; index += 2) {
+    rows.push(`<div class="quick-panel-row" data-focus-row>${items.slice(index, index + 2).map(render).join('')}</div>`);
+  }
+  return `<div class="quick-panel-grid">${rows.join('')}</div>`;
+}
+
+function center(values) {
+  return detail('Control Center', 'quick', twoColumns(controls, ({ id, title, icon: glyph }) => button(
+    'control', id, `${icon(glyph)}
+      <span><strong class="card-title">${title}</strong>${boundText(values, `control-${id}`, 'card-meta')}</span>`,
+    'quick-card', id === 'wifi' ? 'data-initial-focus' : '',
+  )), { kind: 'quick-panel system-center' });
+}
+
+function account(state, values) {
+  return detail('Profiles', 'profile', twoColumns([
+    { id: 'main', title: 'Main Profile' },
+    { id: 'guest', title: 'Guest' },
+  ], ({ id, title }) => button(
+    'profile-select', id, `${icon('profile', 'setting-icon')}
+      <span><strong class="card-title">${title}</strong>${boundText(values, `profile-${id}`, 'card-meta')}</span>`,
+    'setting-card system-profile', `${pressed(state, `profile:${id}`)} ${state.profile === id ? 'data-initial-focus' : ''}`,
+  )) + '<p class="panel-note">Guest activity clears when the session ends or the preview reloads.</p>',
+  { width: 'wide-panel' });
+}
+
+function toggle(state, key, title, glyph) {
+  return actionButton('setting-toggle', key, title, glyph, false, pressed(state, key));
+}
+
+function choice(state, field, value, title) {
+  const key = `${field}:${value}`;
+  return actionButton('setting-choice', key, title, '', false, pressed(state, key));
+}
+
+function optionGroup(title, ...buttons) {
+  return `<section class="system-option-group" aria-label="${title}">
+    <h3>${title}</h3>${actions(...buttons)}
+  </section>`;
+}
+
+function volumeControls(state, values, focusVolume = false) {
+  return `<div class="system-level">
+    <strong>Media volume</strong>
+    ${boundText(values, 'volume', 'volume-readout')}
+    <meter min="0" max="100" value="${state.settings.volume}" aria-label="Media volume" data-system-meter></meter>
+  </div>
+  ${actions(
+    actionButton('adjust-volume', '-10', 'Volume −', '', false, 'aria-label="Volume down"'),
+    actionButton('adjust-volume', '10', 'Volume +', '', false,
+      `aria-label="Volume up" ${focusVolume ? 'data-initial-focus' : ''}`),
+    toggle(state, 'muted', 'Mute', 'audio'),
+  )}`;
+}
+
+function audio(state, values) {
+  return detail('Audio', 'audio', volumeControls(state, values, true));
+}
+
+function display(state, values, includeAudio) {
+  return detail(includeAudio ? 'Display & Sound' : 'Display', 'display',
+    optionGroup('Theme', choice(state, 'theme', 'midnight', 'Midnight'), choice(state, 'theme', 'dusk', 'Dusk'))
+    + optionGroup('Display mode', choice(state, 'displayMode', 'standard', 'Standard'), choice(state, 'displayMode', 'cinema', 'Cinema'))
+    + (includeAudio ? volumeControls(state, values) : ''), { width: 'wide-panel' });
+}
+
+function wireless(id, state, values) {
+  const wifi = id === 'network';
+  return detail(wifi ? 'Network' : 'Bluetooth', wifi ? 'wifi' : 'bluetooth', `
+    <p class="panel-copy">${wifi
+      ? 'Wi-Fi is a simulated preference. The browser connection is reported separately.'
+      : 'Bluetooth is a simulated preference that sets the indicator in Control OS.'}</p>
+    ${wifi ? `<p class="panel-note">${boundText(values, 'network')}</p>` : ''}
+    ${actions(wifi ? toggle(state, 'wifiEnabled', 'Wi-Fi', 'wifi')
+      : toggle(state, 'bluetoothEnabled', 'Bluetooth', 'bluetooth'))}`);
+}
+
+function settings(id, state, values) {
+  if (id === 'network' || id === 'bluetooth') return wireless(id, state, values);
+  if (id === 'display' || id === 'display-sound') return display(state, values, id === 'display-sound');
+
+  if (id === 'accessibility') {
+    return detail('Accessibility', 'accessibility', `
+      <p class="panel-copy">Apply text, motion, and contrast preferences across the preview.</p>
+      ${actions(toggle(state, 'largeText', 'Larger text', ''),
+        toggle(state, 'reducedMotion', 'Reduced motion', ''),
+        toggle(state, 'highContrast', 'High contrast', ''))}`, { width: 'wide-panel' });
+  }
+  if (id === 'about') {
+    return detail('About Control OS', 'info', `
+      <div class="about"><span class="brand-mark">${icon('brand')}</span>
+        <strong>Control OS</strong><p>Version 0.1 Development Preview</p>
+      </div>`);
+  }
+
+  const item = settingsCategories.find(({ id: key }) => key === id);
+  if (!item) return detail('Settings', 'settings', actions(actionButton('section', 'settings', 'Open Settings', 'chevron-right')));
+
+  const help = {
+    controllers: {
+      message: 'Use the arrow keys to move, Enter to select, and Escape or Backspace to go back.',
+      buttons: [actionButton('quick', 'quick', 'Open Control Center', 'quick')],
+    },
+    'app-management': {
+      message: 'The launcher lists the apps included with Control OS.',
+      buttons: [actionButton('section', 'apps', 'Browse apps', 'apps')],
+    },
+    storage: {
+      message: 'Media you choose stays on your device. Imported files remain available during this session.',
+      buttons: [actionButton('app', 'app-files', 'Open Files', 'folder')],
+    },
+    privacy: {
+      message: 'Main Profile activity is saved in this browser. Guest activity resets with the session.',
+      buttons: [actionButton('profile', 'profile', 'Open profiles', 'profile')],
+    },
+    system: {
+      message: 'The clock follows your device’s local time.',
+      buttons: [actionButton('control', 'sleep', 'Sleep timer', 'clock'), actionButton('control', 'power', 'Power', 'power')],
+    },
+  }[id];
+  return detail(item.title, item.icon, `<p class="panel-copy">${help?.message ?? item.description}</p>
+    ${actions(...(help?.buttons ?? []), actionButton('close', 'done', 'Done', 'check'))}`);
+}
+
+function sleep(values) {
+  return detail('Sleep timer', 'clock', `<p class="panel-copy">The preview enters standby when the timer ends.</p>
+    <p class="panel-note">${boundText(values, 'timer')}</p>
+    ${actions(...[15, 30, 60].map((minutes) => actionButton('set-sleep', minutes, `${minutes} min`, 'clock')),
+      actionButton('set-sleep', 'off', 'Turn off'))}`, { width: 'wide-panel' });
+}
+
+function power() {
+  return detail('Power', 'power', `<p class="panel-copy">These actions affect this preview session only.</p>
+    ${actions(
+      actionButton('power-action', 'sleep', 'Sleep', 'clock', true),
+      actionButton('power-action', 'restart', 'Restart', ''),
+      actionButton('power-action', 'off', 'Power off', 'power'),
+      actionButton('close', 'cancel', 'Cancel'),
+    )}`, { width: 'wide-panel' });
+}
+
+function standby(id) {
+  const off = id === 'off';
+  return `<section class="panel standby-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+    <span class="brand-mark">${icon('brand')}</span>
+    <h2 id="panel-title">${off ? 'Powered off' : 'Standby'}</h2>
+    <p>${off ? 'Control OS is powered off in this preview.' : 'The preview is sleeping.'} Press Enter or Back to ${off ? 'turn it on' : 'wake it'}.</p>
+    ${actions(actionButton('close', 'wake', off ? 'Turn on' : 'Wake', 'power', true))}
+  </section>`;
+}
+
+function sourcePicker(state, values) {
+  return detail('Inputs', 'input', `<p class="panel-note">Source selection is simulated.</p>
+    ${twoColumns(inputs, (item) => button('input', item.id, `
+      <span class="input-icon">${icon(item.icon)}</span>
+      <span><strong class="card-title">${item.title}</strong>${boundText(values, `source-${item.id}`, 'card-meta')}</span>
+      ${icon('chevron-right', 'card-end')}`, 'input-card system-source',
+      `${pressed(state, `input:${item.id}`)} ${item.id === (selectedInput(state) ?? inputs[0].id) ? 'data-initial-focus' : ''}`,
+    ))}`, { width: 'wide-panel' });
+}
+
+function sourceConfirmation(id, state, values) {
+  const item = inputs.find((source) => source.id === id);
+  if (!item) return sourcePicker(state, values);
+  return detail(item.title, item.icon, `<p class="panel-copy">${item.description}</p>
+    <p class="panel-note">Source selection is simulated.</p>
+    ${actions(actionButton('select-input', id, 'Select input', 'check', true),
+      actionButton('close', 'cancel', 'Cancel'))}`);
+}
+
+export function renderSystemPanel(entry, state) {
+  const values = labelsFor(state);
+  const { type, id } = entry;
+  const render = {
+    quick: () => center(values),
+    profile: () => account(state, values),
+    setting: () => settings(id, state, values),
+    sleep: () => sleep(values),
+    power,
+    standby: () => standby(id),
+    input: () => sourceConfirmation(id, state, values),
+    'input-switcher': () => sourcePicker(state, values),
+    control: () => id === 'display' ? display(state, values, false) : audio(state, values),
+  }[type];
+  return render?.();
+}
+
+export function syncSystemPanel(panelNode, _entry, state) {
+  if (!panelNode) return;
+  const values = labelsFor(state);
+
+  for (const label of panelNode.querySelectorAll('[data-system-value]')) {
+    const value = values[label.dataset.systemValue];
+    if (label.textContent !== value) label.textContent = value;
+  }
+  for (const control of panelNode.querySelectorAll('[data-system-pressed]')) {
+    const value = String(isPressed(state, control.dataset.systemPressed));
+    if (control.getAttribute('aria-pressed') !== value) control.setAttribute('aria-pressed', value);
+  }
+  for (const meter of panelNode.querySelectorAll('[data-system-meter]')) {
+    if (meter.value !== state.settings.volume) meter.value = state.settings.volume;
+  }
+}

@@ -53,7 +53,7 @@ button {
   transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
-[data-focus]:focus-visible {
+[data-focus]:focus {
   outline: 0.15rem solid var(--accent);
   outline-offset: 0.18rem;
 }

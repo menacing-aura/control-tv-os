@@ -1,50 +1,98 @@
-import { sections } from './catalog.js';
+import { createMedia } from '../apps/media.js';
+import { appendKey, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
+import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.js';
+import { getApp } from '../core/app-registry.js';
+import { createNotifications } from '../core/notifications.js';
+import { createOverlays } from '../core/overlays.js';
+import { createSettingsStore } from '../core/settings.js';
+import { inputs, sections } from './catalog.js';
 import { createRemote } from './remote.js';
-import { renderHeader, renderPage, renderPanel, searchResults } from './views.js';
+import { renderContentPanel, renderHeader, renderPage, renderSettingsMenu, searchResults, syncHomeControls } from './views.js';
 
 const shell = document.querySelector('#shell');
 const topBar = document.querySelector('#top-bar');
 const view = document.querySelector('#view');
 const overlay = document.querySelector('#overlay');
 const sleepStatus = document.querySelector('#sleep-status');
+const clockFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
-const state = {
-  section: 'home',
-  selectedInput: null,
-  online: navigator.onLine,
-  sleepUntil: 0,
-  sleepLabel: '',
-};
-
-const panels = [];
-const remote = createRemote({
-  getScope: () => panels.length ? overlay.firstElementChild : shell,
-  onBack: goBack,
+const store = createSettingsStore();
+const { notify, showVolume, clear: clearNotifications } = createNotifications({
+  container: document.querySelector('#notifications'),
+  volumeIndicator: document.querySelector('#volume-indicator'),
 });
+
+const history = [];
+let route = { type: 'section', id: store.get().activity.lastSection };
+let sleepTimeout;
+let lastSleepLabel = '';
+const libraryEntries = { media: 'movies', music: 'music', photos: 'photos' };
+const sectionForEntry = { media: 'media', music: 'media', photos: 'media', games: 'gaming', settings: 'settings' };
+const systemToggles = {
+  wifiEnabled: ['Wi-Fi', 'wifi'],
+  bluetoothEnabled: ['Bluetooth', 'bluetooth'],
+  muted: ['Mute', 'audio'],
+  largeText: ['Larger text', 'accessibility'],
+  reducedMotion: ['Reduced motion', 'accessibility'],
+  highContrast: ['High contrast', 'accessibility'],
+};
+const settingChoices = {
+  theme: { midnight: 'Midnight', dusk: 'Dusk' },
+  displayMode: { standard: 'Standard', cinema: 'Cinema' },
+};
 
 topBar.innerHTML = renderHeader();
 const clock = document.querySelector('#clock');
-const connection = document.querySelector('#connection');
-const clockFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const navButtons = [...topBar.querySelectorAll('[data-action="section"]')];
 
-function setPage(section) {
-  if (!sections.some(({ id }) => id === section)) return;
+const remote = createRemote({
+  getScope: () => overlays.current()?.node ?? shell,
+  onBack: goBack,
+  onShortcut: handleShortcut,
+});
+const media = createMedia({ store, notify, focus: remote.focus, onBack: goBack });
+const overlays = createOverlays({
+  host: overlay,
+  background: shell,
+  render: (entry) => {
+    if (entry.type === 'search' || entry.type === 'details') return renderContentPanel(entry, media);
+    if (entry.type === 'settings-menu') return renderSettingsMenu();
+    return renderSystemPanel(entry, viewState());
+  },
+  remember: rememberFocus,
+  find: rememberedElement,
+  focus: remote.focus,
+  focusFirst: remote.focusFirst,
+  mounted: (entry) => {
+    if (entry.type === 'search') updateSearch(entry.node.querySelector('#search-query'));
+  },
+});
 
-  closeAllPanels();
-  state.section = section;
-  view.innerHTML = renderPage(section, state);
-  for (const button of navButtons) {
-    if (button.dataset.id === section) button.setAttribute('aria-current', 'page');
-    else button.removeAttribute('aria-current');
-  }
-  window.scrollTo(0, 0);
-  remote.focus(navButtons.find(({ dataset }) => dataset.id === section));
+function viewState() {
+  const snapshot = store.get();
+  return {
+    ...snapshot,
+    selectedInput: snapshot.settings.selectedInput,
+    sleepLabel: getSleepLabel(),
+    online: navigator.onLine,
+  };
 }
 
-function rememberFocus() {
-  const element = document.activeElement;
-  return { element, action: element.dataset.action, id: element.dataset.id, elementId: element.id };
+function currentSection() {
+  if (route.type === 'section') return route.id;
+  if (route.type === 'player') return 'media';
+  return sectionForEntry[getApp(route.id).entry] ?? 'apps';
+}
+
+function rememberFocus(element = document.activeElement) {
+  if (!(element instanceof HTMLElement) || !element.matches('[data-focus]')) return null;
+  return {
+    element,
+    action: element.dataset.action,
+    id: element.dataset.id,
+    elementId: element.id,
+    region: element.closest('[aria-labelledby]')?.getAttribute('aria-labelledby'),
+  };
 }
 
 function rememberedElement(scope, target) {
@@ -54,197 +102,438 @@ function rememberedElement(scope, target) {
     const element = document.getElementById(target.elementId);
     if (scope.contains(element)) return element;
   }
-  return [...scope.querySelectorAll('[data-focus][data-action]')]
-    .find(({ dataset }) => dataset.action === target.action && dataset.id === target.id);
+  const matches = [...scope.querySelectorAll('[data-focus][data-action]')].filter(({ dataset }) =>
+    dataset.action === target.action && dataset.id === target.id);
+  return matches.find((element) => element.closest('[aria-labelledby]')?.getAttribute('aria-labelledby') === target.region)
+    ?? matches[0];
 }
 
-function openPanel(type, id) {
-  panels.push({ type, id, opener: rememberFocus(), query: '', keyboardOpen: false });
-  showPanel();
+function focusCurrentView({ nav = false, anchor } = {}) {
+  if (remote.focus(rememberedElement(shell, anchor))) return;
+  const navButton = navButtons.find(({ dataset }) => dataset.id === currentSection());
+  if (nav || !remote.focus(view.querySelector('[data-initial-focus]')) && !remote.focusFirst(view)) {
+    remote.focus(navButton);
+  }
 }
 
-function showPanel(restoreTo) {
-  const entry = panels.at(-1);
-  shell.inert = true;
-  document.body.classList.toggle('standby', entry.type === 'standby');
-  document.body.classList.add('modal-open');
-  overlay.hidden = false;
-  overlay.innerHTML = renderPanel(entry, state);
-  const panel = overlay.firstElementChild;
-  panel.scrollTop = 0;
-
-  if (entry.type === 'search') {
-    panel.querySelector('#search-query').value = entry.query;
-    panel.querySelector('#search-results').innerHTML = searchResults(entry.query);
-    updateKeyboard(entry);
+function renderRoute() {
+  const state = viewState();
+  if (route.type === 'player') {
+    view.innerHTML = media.renderPlayer(route.id);
+    media.mountPlayer(view, route.id);
+  } else if (route.type === 'section' && route.id !== 'media') {
+    view.innerHTML = renderPage(route.id, state, media);
+  } else if (route.type === 'section') {
+    view.innerHTML = media.renderLibrary(route.category ?? 'movies');
+  } else {
+    const app = getApp(route.id);
+    if (app.entry === 'settings') view.innerHTML = renderPage('settings', state, media);
+    else if (libraryEntries[app.entry]) view.innerHTML = media.renderLibrary(route.category ?? libraryEntries[app.entry]);
+    else view.innerHTML = renderUtility(app, route);
   }
 
-  const preferred = {
-    search: '#search-query',
-    quick: '[data-action="control"]',
-  }[entry.type] ?? '.panel-actions [data-focus]';
-  const focusTarget = rememberedElement(panel, restoreTo) ?? panel.querySelector(preferred);
-  if (!remote.focus(focusTarget)) remote.focusFirst(panel);
+  for (const button of navButtons) {
+    if (button.dataset.id === currentSection()) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
 }
 
-function closeAllPanels() {
-  panels.length = 0;
-  overlay.hidden = true;
-  overlay.replaceChildren();
-  shell.inert = false;
-  document.body.classList.remove('modal-open', 'standby');
-}
-
-function closePanel() {
-  const entry = panels.pop();
-  if (!entry) return;
-  if (panels.length) {
-    showPanel(entry.opener);
+function navigate(next, { trigger, nav = false } = {}) {
+  if (route.type === next.type && route.id === next.id && route.category === next.category && !overlays.current()) {
+    if (nav) focusCurrentView({ nav: true });
     return;
   }
-  closeAllPanels();
-  if (!remote.focus(rememberedElement(shell, entry.opener))) {
-    remote.focus(navButtons.find(({ dataset }) => dataset.id === state.section));
+
+  const anchor = rememberFocus(trigger);
+  if (route.id === 'app-browser') {
+    route.address = view.querySelector('#browser-address')?.value;
+    route.keyboardOpen = Boolean(view.querySelector('#browser-keyboard:not([hidden])'));
+  }
+  const previous = { route, anchor, scroll: scrollY, frames: overlays.take() };
+  if (history.length === 24) history.shift();
+  history.push(previous);
+  if (route.type === 'player') media.unmountPlayer();
+  route = next;
+  if (route.type === 'section') store.updateActivity({ lastSection: route.id });
+  renderRoute();
+  window.scrollTo(0, 0);
+  focusCurrentView({ nav });
+}
+
+function selectSection(id, trigger) {
+  if (sections.some((section) => section.id === id)) {
+    navigate({ type: 'section', id }, { trigger, nav: true });
   }
 }
 
 function goBack() {
-  if (panels.length) closePanel();
-  else if (state.section !== 'home') setPage('home');
-  else {
-    window.scrollTo(0, 0);
-    remote.focus(navButtons[0]);
+  if (overlays.current()) {
+    const { opener } = overlays.close();
+    if (!overlays.current() && document.activeElement === document.body) focusCurrentView({ anchor: opener });
+    return;
   }
+  if (route.type === 'player' && media.exitFullscreen?.()) return;
+  if (route.type === 'player') media.unmountPlayer();
+
+  const previous = history.pop();
+  route = previous?.route ?? { type: 'section', id: 'home' };
+  store.updateActivity({ lastSection: currentSection() });
+  renderRoute();
+  window.scrollTo(0, previous?.scroll ?? 0);
+  if (previous?.frames.length) {
+    overlays.restore(previous.frames, previous.anchor);
+    syncPanels();
+  } else focusCurrentView({ anchor: previous?.anchor, nav: !previous });
 }
 
-function updateConnection() {
-  state.online = navigator.onLine;
-  const label = state.online ? 'Browser connection online' : 'Browser connection offline';
-  connection.setAttribute('aria-label', label);
-  connection.title = label;
-  connection.classList.toggle('offline', !state.online);
+function launchApp(id, trigger) {
+  const app = getApp(id);
+  if (!app) return;
+  store.recordApp(id);
+  navigate({ type: 'app', id, category: libraryEntries[app.entry] }, { trigger });
+  notify(`${app.name} opened`, { icon: app.icon, key: 'app' });
 }
 
-let sleepTimeout;
+function isLibraryRoute() {
+  if (route.type === 'section') return route.id === 'media';
+  return route.type === 'app' && Object.hasOwn(libraryEntries, getApp(route.id).entry);
+}
 
-function refreshStatus() {
+function openMedia(id, trigger) {
+  if (!media.getItem(id)) return;
+  if (!isLibraryRoute() && route.type !== 'player') store.recordApp('app-media');
+  navigate({ type: 'player', id }, { trigger });
+  if (trigger?.closest('.hero, [aria-labelledby="continue-title"]')) media.play();
+}
+
+function changeCategory(category, trigger, { refresh = false } = {}) {
+  const alreadyInLibrary = isLibraryRoute();
+  if (!alreadyInLibrary) store.recordApp('app-media');
+  const next = alreadyInLibrary
+    ? { ...route, category }
+    : { type: 'app', id: 'app-media', category };
+  if (refresh && route.type === next.type && route.id === next.id && route.category === next.category) renderRoute();
+  else navigate(next, { trigger });
+  remote.focus(view.querySelector(`[data-action="media-category"][data-id="${CSS.escape(category)}"]`));
+}
+
+function syncPanels() {
+  const state = viewState();
+  for (const frame of overlays.all()) syncSystemPanel(frame.node, frame, state);
+}
+
+function syncIndicators() {
+  const { settings, profile } = store.get();
+  const status = {
+    connection: [`Wi-Fi simulation ${settings.wifiEnabled ? 'on' : 'off'}. Browser ${navigator.onLine ? 'online' : 'offline'}.`, !settings.wifiEnabled || !navigator.onLine],
+    'bluetooth-status': [`Bluetooth simulation ${settings.bluetoothEnabled ? 'on' : 'off'}`, !settings.bluetoothEnabled],
+    'audio-status': [settings.muted ? 'Audio muted' : `Audio ${settings.volume}%`, settings.muted],
+  };
+  for (const [id, [label, muted]] of Object.entries(status)) {
+    const element = document.getElementById(id);
+    element.title = label;
+    element.setAttribute('aria-label', label);
+    element.classList.toggle('status-off', muted);
+  }
+  const name = profile === 'guest' ? 'Guest Mode' : 'Main Profile';
+  const profileName = document.querySelector('#profile-name');
+  profileName.textContent = name;
+  profileName.parentElement.setAttribute('aria-label', `Profiles · ${name}`);
+  profileName.parentElement.classList.toggle('guest-active', profile === 'guest');
+  const root = document.documentElement;
+  root.dataset.theme = settings.theme;
+  root.dataset.display = settings.displayMode;
+  root.toggleAttribute('data-large-text', settings.largeText);
+  root.toggleAttribute('data-reduced-motion', settings.reducedMotion);
+  root.toggleAttribute('data-high-contrast', settings.highContrast);
+}
+
+function getSleepLabel() {
+  const minutes = Math.max(0, Math.ceil((store.get().settings.sleepUntil - Date.now()) / 60_000));
+  return minutes ? `Standby in ${minutes} min` : '';
+}
+
+function refreshClock() {
   const now = new Date();
   const time = clockFormat.format(now);
   if (clock.textContent !== time) {
     clock.textContent = time;
     clock.dateTime = now.toTimeString().slice(0, 5);
   }
-
-  const minutes = Math.max(0, Math.ceil((state.sleepUntil - Date.now()) / 60_000));
-  const label = minutes ? `Standby in ${minutes} min` : '';
-  if (label !== state.sleepLabel) {
-    state.sleepLabel = label;
-    sleepStatus.hidden = !label;
-    sleepStatus.textContent = label;
-    for (const summary of document.querySelectorAll('[data-action="control"][data-id="sleep"] .card-meta')) {
-      summary.textContent = label || 'Set a timer';
-    }
-    const note = overlay.querySelector('[data-sleep-note]');
-    if (note) note.textContent = label ? `${label}.` : '';
-  }
+  const label = getSleepLabel();
+  if (label === lastSleepLabel) return;
+  lastSleepLabel = label;
+  sleepStatus.hidden = !label;
+  sleepStatus.textContent = label;
+  syncHomeControls(view, viewState());
+  syncPanels();
 }
 
-function setSleep(minutes) {
+function scheduleSleep() {
   clearTimeout(sleepTimeout);
-  state.sleepUntil = minutes ? Date.now() + minutes * 60_000 : 0;
-  if (minutes) sleepTimeout = setTimeout(enterStandby, minutes * 60_000);
-  refreshStatus();
+  const deadline = store.get().settings.sleepUntil;
+  if (!deadline) return;
+  sleepTimeout = setTimeout(() => {
+    if (deadline <= Date.now()) enterStandby('sleep');
+    else scheduleSleep();
+  }, Math.min(2 ** 31 - 1, Math.max(0, deadline - Date.now())));
 }
 
-function enterStandby() {
-  setSleep(0);
-  const current = panels.at(-1);
-  if (current?.type === 'standby') return;
-  if (current?.type === 'power') {
-    current.type = 'standby';
-    showPanel();
-  } else openPanel('standby', 'standby');
+function setSleep(id) {
+  const minutes = Number(id);
+  if (id !== 'off' && ![15, 30, 60].includes(minutes)) return;
+  store.updateSettings({ sleepUntil: minutes ? Date.now() + minutes * 60_000 : 0 });
+  notify(minutes ? 'Sleep timer enabled' : 'Sleep timer turned off', {
+    detail: minutes ? `${minutes} minutes` : '', icon: 'clock', key: 'sleep',
+  });
+  goBack();
 }
 
-function updateKeyboard(entry) {
-  const keyboard = overlay.querySelector('#search-keyboard');
-  keyboard.hidden = !entry.keyboardOpen;
-  overlay.querySelector('[data-id="keyboard"]').setAttribute('aria-expanded', String(entry.keyboardOpen));
-  return keyboard;
+function enterStandby(id) {
+  store.updateSettings({ sleepUntil: 0 });
+  media.pause();
+  clearNotifications();
+  if (overlays.current()?.type === 'power') overlays.replace('standby', id);
+  else if (overlays.current()?.type !== 'standby') overlays.open('standby', id);
 }
 
-function toggleKeyboard(id) {
-  const entry = panels.at(-1);
-  entry.keyboardOpen = id !== 'done' && !entry.keyboardOpen;
-  const keyboard = updateKeyboard(entry);
-  if (entry.keyboardOpen) remote.focusFirst(keyboard);
-  else remote.focus(overlay.querySelector('#search-query'));
+function restartPreview() {
+  if (route.type === 'player') media.unmountPlayer();
+  media.clearImports();
+  clearNotifications();
+  history.length = 0;
+  overlays.take();
+  if (store.get().profile === 'guest') store.clearActivity();
+  store.updateActivity({ lastSection: 'home' });
+  route = { type: 'section', id: 'home' };
+  renderRoute();
+  window.scrollTo(0, 0);
+  focusCurrentView({ nav: true });
+  notify('Control OS restarted', { detail: 'Preview session', icon: 'power', key: 'power' });
+}
+
+function adjustVolume(delta) {
+  const { volume } = store.get().settings;
+  const next = store.updateSettings({ volume: volume + delta }).settings;
+  if (next.volume === volume) showVolume(next.volume, next.muted);
+}
+
+function toggleSetting(id) {
+  const item = systemToggles[id];
+  if (!item) return;
+  const enabled = !store.get().settings[id];
+  store.updateSettings({ [id]: enabled });
+  if (id !== 'muted') notify(`${item[0]} ${enabled ? 'enabled' : 'disabled'}`, {
+    detail: ['wifiEnabled', 'bluetoothEnabled'].includes(id) ? 'Simulated setting' : '',
+    icon: item[1], key: id,
+  });
+}
+
+function chooseSetting(id) {
+  const [key, value] = id.split(':');
+  const label = Object.hasOwn(settingChoices, key) && settingChoices[key][value];
+  if (!label || store.get().settings[key] === value) return;
+  store.updateSettings({ [key]: value });
+  notify(key === 'theme' ? 'Theme changed' : 'Display mode changed',
+    { detail: label, icon: 'display', key: 'display' });
 }
 
 function updateSearch(input) {
-  panels.at(-1).query = input.value;
-  overlay.querySelector('#search-results').innerHTML = searchResults(input.value);
+  const panel = input.closest('[role="dialog"]');
+  panel.querySelector('#search-results').innerHTML = searchResults(input.value, media.searchItems());
 }
 
-function searchKey(id) {
-  const input = overlay.querySelector('#search-query');
-  if (id === 'delete') input.value = [...input.value].slice(0, -1).join('');
-  else input.value += id === 'space' ? ' ' : id;
-  updateSearch(input);
+function toggleKeyboard(container, selector, action, id, input) {
+  const keyboard = container.querySelector(selector);
+  keyboard.hidden = id === 'done' || !keyboard.hidden;
+  const button = container.querySelector(`[data-action="${action}"][aria-expanded]`);
+  button.setAttribute('aria-expanded', String(!keyboard.hidden));
+  if (keyboard.hidden) remote.focus(container.querySelector(input));
+  else remote.focusFirst(keyboard);
 }
 
-const openActions = ['search', 'quick', 'profile', 'details', 'content', 'app', 'input', 'setting'];
-const controlTarget = { wifi: 'network', bluetooth: 'bluetooth', display: 'display-sound' };
-
-const actions = {
-  section: setPage,
-  close: closePanel,
-  control(id) {
-    if (controlTarget[id]) openPanel('setting', controlTarget[id]);
-    else openPanel(['sleep', 'power'].includes(id) ? id : 'control', id);
-  },
-  'select-input'(id) {
-    state.selectedInput = id;
-    view.innerHTML = renderPage(state.section, state);
-    closePanel();
-  },
-  'set-sleep'(id) {
-    setSleep(id === 'off' ? 0 : Number(id));
-    closePanel();
-  },
-  standby: enterStandby,
-  restart() {
-    setSleep(0);
-    state.selectedInput = null;
-    setPage('home');
-  },
-  keyboard: toggleKeyboard,
-  'search-key': searchKey,
+const controlPanels = {
+  wifi: ['setting', 'network'],
+  bluetooth: ['setting', 'bluetooth'],
+  audio: ['control', 'audio'],
+  display: ['control', 'display'],
+  sleep: ['sleep', 'sleep'],
+  inputs: ['input-switcher', 'inputs'],
+  settings: ['settings-menu', 'settings'],
+  power: ['power', 'power'],
 };
 
-document.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-action]');
+function openQuick(trigger) {
+  if (overlays.all().some(({ type }) => type === 'quick')) {
+    while (overlays.current()?.type !== 'quick') goBack();
+    if (!trigger) goBack();
+  } else if (overlays.current()?.type !== 'standby') overlays.open('quick', 'quick', trigger);
+}
+
+function handleShortcut(event, editing) {
+  if (overlays.current()?.type === 'standby') return false;
+  if ((event.key.toLowerCase() === 'q' && !editing) || event.key === 'F2') {
+    if (!event.repeat) openQuick();
+  }
+  else if (!editing && ['+', '=', '-', '_'].includes(event.key)) adjustVolume(['+', '='].includes(event.key) ? 10 : -10);
+  else if (!editing && event.key.toLowerCase() === 'm') {
+    if (!event.repeat) toggleSetting('muted');
+  }
+  else return false;
+  return true;
+}
+
+function toggleFavorite(id) {
+  const item = media.getItem(id);
+  if (!item) return;
+  const { favorites } = store.get().activity;
+  const active = !favorites.includes(id);
+  store.updateActivity({ favorites: active ? [id, ...favorites] : favorites.filter((saved) => saved !== id) });
+  if (route.type !== 'player' && route.category === 'favorites') {
+    const anchor = rememberFocus();
+    renderRoute();
+    focusCurrentView({ anchor });
+  } else {
+    for (const button of view.querySelectorAll(`[data-action="media-favorite"][data-id="${CSS.escape(id)}"]`)) {
+      button.setAttribute('aria-pressed', String(active));
+      const label = button.querySelector('[data-favorite-label]');
+      if (label) label.textContent = active ? 'Remove favorite' : 'Add favorite';
+      if (button.hasAttribute('aria-label')) button.setAttribute('aria-label',
+        `${active ? 'Remove favorite' : 'Add favorite'} · ${item.title}`);
+    }
+  }
+  notify(active ? 'Added to Favorites' : 'Removed from Favorites', { detail: item.title, icon: 'check', key: 'favorites' });
+}
+
+function selectProfile(id) {
+  if (!['main', 'guest'].includes(id)) return;
+  if (id === store.get().profile) return goBack();
+
+  if (route.type === 'player') media.unmountPlayer();
+  if (store.get().profile === 'guest') media.clearImports('guest');
+  clearNotifications();
+  overlays.take();
+  history.length = 0;
+  store.selectProfile(id);
+  route = { type: 'section', id: store.get().activity.lastSection };
+  renderRoute();
+  window.scrollTo(0, 0);
+  remote.focus(topBar.querySelector('[data-action="profile"]'));
+  notify(id === 'guest' ? 'Guest Mode' : 'Main Profile active', { icon: 'profile', key: 'profile' });
+}
+
+const actions = {
+  section: selectSection,
+  app: launchApp,
+  'media-play': openMedia,
+  'media-category': changeCategory,
+  'media-favorite': toggleFavorite,
+  'media-picker': () => view.querySelector('[data-media-file]')?.click(),
+  'media-back': goBack,
+  close: goBack,
+  quick: (_, trigger) => openQuick(trigger),
+  control(id, trigger) {
+    if (controlPanels[id]) overlays.open(...controlPanels[id], trigger);
+  },
+  'setting-toggle': toggleSetting,
+  'setting-choice': chooseSetting,
+  'adjust-volume': (id) => adjustVolume(Number(id)),
+  'select-input'(id) {
+    const input = inputs.find((item) => item.id === id);
+    if (!input) return;
+    store.updateSettings({ selectedInput: id });
+    notify(`${input.title} selected`, { detail: 'Simulated input', icon: 'input', key: 'input' });
+    goBack();
+  },
+  'set-sleep': setSleep,
+  'power-action'(id) {
+    if (id === 'restart') restartPreview();
+    else if (id === 'sleep' || id === 'off') enterStandby(id);
+  },
+  'profile-select': selectProfile,
+  keyboard(id) {
+    toggleKeyboard(overlays.current().node, '#search-keyboard', 'keyboard', id, '#search-query');
+  },
+  'search-key'(id) {
+    const input = overlays.current().node.querySelector('#search-query');
+    appendKey(input, id);
+    updateSearch(input);
+  },
+  'browser-keyboard': (id) => toggleKeyboard(view, '#browser-keyboard', 'browser-keyboard', id, '#browser-address'),
+  'browser-key': (id) => appendKey(view.querySelector('#browser-address'), id),
+  practice: (id) => updatePractice(view, route, id),
+};
+for (const type of ['search', 'profile', 'details', 'input', 'setting']) {
+  actions[type] = (id, trigger) => overlays.open(type, id, trigger);
+}
+
+document.addEventListener('click', ({ target }) => {
+  const button = target.closest('[data-action]');
   if (button) {
     const { action, id } = button.dataset;
-    if (openActions.includes(action)) openPanel(action, id);
-    else actions[action]?.(id);
-  } else if (event.target === overlay) closePanel();
+    if (Object.hasOwn(actions, action)) actions[action](id, button);
+  } else if (target === overlay) goBack();
 });
 
-overlay.addEventListener('input', ({ target }) => {
+document.addEventListener('input', ({ target }) => {
   if (target.id === 'search-query') updateSearch(target);
 });
 
-overlay.addEventListener('submit', (event) => {
-  if (event.target.id !== 'search-form') return;
-  event.preventDefault();
-  const firstResult = overlay.querySelector('.search-result');
-  if (firstResult) remote.focus(firstResult);
+document.addEventListener('submit', (event) => {
+  if (event.target.id === 'search-form') {
+    event.preventDefault();
+    remote.focus(event.target.closest('[role="dialog"]').querySelector('.search-result'));
+  } else if (event.target.id === 'browser-form') {
+    event.preventDefault();
+    submitAddress(event.target);
+  }
 });
 
+view.addEventListener('change', ({ target }) => {
+  if (!target.matches('[data-media-file]')) return;
+  if (!target.files.length) return;
+  const imported = media.importFiles(target.files);
+  target.value = '';
+  if (!imported?.length) {
+    remote.focus(view.querySelector('[data-action="media-picker"]'));
+    notify('No supported files were added', { detail: 'Choose video, audio, or images.', icon: 'folder', key: 'import' });
+    return;
+  }
+
+  const first = imported[0];
+  const category = first.category ?? { video: 'movies', audio: 'music', image: 'photos' }[first.type] ?? 'movies';
+  changeCategory(category, view.querySelector('[data-action="media-picker"]'), { refresh: true });
+  remote.focus(view.querySelector(`[data-action="media-play"][data-id="${CSS.escape(first.id)}"]`));
+  notify(imported.length === 1 ? 'Media file added' : `${imported.length} media files added`,
+    { detail: 'Available for this session', icon: 'folder', key: 'import' });
+});
+
+function updateConnection() {
+  syncIndicators();
+  syncPanels();
+}
 window.addEventListener('online', updateConnection);
 window.addEventListener('offline', updateConnection);
-updateConnection();
-refreshStatus();
-setInterval(refreshStatus, 1000);
-setPage('home');
+
+store.subscribe((next, previous) => {
+  if (next.settings !== previous.settings || next.profile !== previous.profile) {
+    syncIndicators();
+    syncHomeControls(view, viewState());
+    syncPanels();
+    media.syncSettings();
+  }
+  if (next.settings.sleepUntil !== previous.settings.sleepUntil) {
+    scheduleSleep();
+    refreshClock();
+  }
+  if (next.settings.volume !== previous.settings.volume || next.settings.muted !== previous.settings.muted) {
+    showVolume(next.settings.volume, next.settings.muted);
+  }
+});
+
+syncIndicators();
+refreshClock();
+setInterval(refreshClock, 1000);
+renderRoute();
+focusCurrentView({ nav: true });
+scheduleSleep();

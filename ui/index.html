@@ -10,6 +10,9 @@
   <link rel="preload" href="./assets/coast.webp" as="image">
   <link rel="stylesheet" href="./styles/main.css">
   <link rel="stylesheet" href="./styles/panels.css">
+  <link rel="stylesheet" href="./styles/system.css">
+  <link rel="stylesheet" href="./styles/media.css">
+  <link rel="stylesheet" href="./styles/phase-two.css">
   <script type="module" src="./scripts/app.js"></script>
 </head>
 <body>
@@ -21,11 +24,14 @@
         <span class="remote-hint"><kbd aria-label="Arrow keys">↑ ↓ ← →</kbd> Move</span>
         <span class="remote-hint"><kbd>Enter</kbd> Select</span>
         <span class="remote-hint"><kbd>Esc</kbd> Back</span>
+        <span class="remote-hint control-hint"><kbd>Q</kbd> Control Center</span>
       </div>
       <span id="sleep-status" class="sleep-status" hidden></span>
       <span class="version"><span aria-hidden="true"></span> v0.1 Development Preview</span>
     </footer>
   </div>
   <div id="overlay" class="overlay" hidden></div>
+  <div id="notifications" class="notifications"></div>
+  <div id="volume-indicator" class="volume-indicator" hidden></div>
 </body>
 </html>

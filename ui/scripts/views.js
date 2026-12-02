@@ -1,17 +1,7 @@
-import { apps, continueItems, featured, inputs, quickControls, searchItems, sections, settingsCategories } from './catalog.js';
+import { apps } from '../core/app-registry.js';
+import { actionButton, actions, button, escapeHTML, iconButton, panel } from '../components/markup.js';
+import { featured, inputs, quickControls, sections, settingsCategories } from './catalog.js';
 import { icon } from './icons.js';
-
-function button(action, id, body, className, attributes = '') {
-  return `<button type="button" class="${className}" data-focus data-action="${action}" data-id="${id}" ${attributes}>${body}</button>`;
-}
-
-function actionButton(action, id, title, glyph, primary = false) {
-  return button(action, id, `${glyph ? icon(glyph) : ''}<span>${title}</span>`, `action-button${primary ? ' primary' : ''}`);
-}
-
-function iconButton(action, id, title, glyph, attributes = '') {
-  return button(action, id, icon(glyph), 'icon-button', `aria-label="${title}" title="${title}" ${attributes}`);
-}
 
 export function renderHeader() {
   return `
@@ -24,12 +14,14 @@ export function renderHeader() {
     </nav>
     <div class="toolbar">
       ${iconButton('search', 'search', 'Search', 'search')}
-      ${iconButton('quick', 'quick', 'Quick controls', 'quick')}
+      ${iconButton('quick', 'quick', 'Control Center', 'quick')}
       <div class="system-status">
-        <span id="connection" class="connection" role="img">${icon('wifi')}</span>
+        <span id="connection" class="status-icon" role="img">${icon('wifi')}</span>
+        <span id="bluetooth-status" class="status-icon" role="img">${icon('bluetooth')}</span>
+        <span id="audio-status" class="status-icon" role="img">${icon('audio')}</span>
         <time id="clock"></time>
       </div>
-      ${iconButton('profile', 'profile', 'Profile', 'profile')}
+      ${button('profile', 'profile', `${icon('profile')}<span id="profile-name">Main Profile</span>`, 'profile-button')}
     </div>`;
 }
 
@@ -42,7 +34,7 @@ function hero() {
         <p class="hero-meta">${featured.category}<span aria-hidden="true">·</span>${featured.meta}</p>
         <p class="hero-description">${featured.description}</p>
         <div class="action-row" data-focus-row>
-          ${actionButton('content', featured.id, 'Open preview', 'play', true)}
+          ${actionButton('media-play', featured.id, 'Play', 'play', true)}
           ${actionButton('details', featured.id, 'Details', 'info')}
         </div>
       </div>
@@ -50,18 +42,20 @@ function hero() {
 }
 
 function mediaCard(item) {
-  return button('content', item.id, `
-    <span class="media-image ${item.artwork}">
-      <span class="media-glyph">${icon(item.icon)}</span>
-      <span class="progress" aria-hidden="true"><span style="width:${item.progress}%"></span></span>
+  const progress = Number.isFinite(item.progress) ? Math.max(0, Math.min(100, item.progress)) : null;
+  const photo = item.type === 'image' || item.type === 'photo';
+  return button('media-play', item.id, `
+    <span class="media-image ${escapeHTML(item.artwork || '')}">
+      <span class="media-glyph">${icon(photo ? 'photos' : item.icon || 'play')}</span>
+      ${progress === null ? '' : `<span class="progress" aria-hidden="true"><span style="width:${progress}%"></span></span>`}
     </span>
-    <span class="media-caption"><strong>${item.title}</strong><span>${item.meta}</span></span>`, 'media-card');
+    <span class="media-caption"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.meta)}</span></span>`, 'media-card');
 }
 
 function appCard(item) {
   return button('app', item.id, `
     <span class="app-icon">${icon(item.icon)}</span>
-    <span class="card-title">${item.title}</span>
+    <span class="card-title">${item.name}</span>
     <span class="card-meta">${item.meta}</span>`, `app-card tone-${item.tone}`);
 }
 
@@ -69,16 +63,44 @@ function inputCard(item, selected) {
   return button('input', item.id, `
     <span class="input-icon">${icon(item.icon)}</span>
     <span><strong class="card-title">${item.title}</strong>
-      <span class="card-meta">${selected ? 'Selected in preview' : item.meta}</span></span>
-    ${icon(selected ? 'check' : 'chevron-right', 'card-end')}`, 'input-card', `aria-pressed="${selected}"`);
+      <span class="card-meta" data-source-label>${selected ? 'Selected in preview' : item.meta}</span></span>
+    <span class="card-end" data-source-icon>${icon(selected ? 'check' : 'chevron-right')}</span>`, 'input-card', `aria-pressed="${selected}"`);
 }
 
-function quickCard(item, sleepLabel) {
-  const summary = item.id === 'sleep' && sleepLabel ? sleepLabel : item.meta;
+function quickLabel(item, { settings, sleepLabel }) {
+  return ({
+    wifi: settings.wifiEnabled ? 'On · simulation' : 'Off · simulation',
+    bluetooth: settings.bluetoothEnabled ? 'On · simulation' : 'Off · simulation',
+    audio: settings.muted ? 'Muted' : `${settings.volume}%`,
+    display: settings.displayMode === 'cinema' ? 'Cinema' : 'Standard',
+    sleep: sleepLabel,
+  }[item.id]) || item.meta;
+}
+
+function quickCard(item, state) {
   return button('control', item.id, `
     ${icon(item.icon)}
-    <span><strong class="card-title">${item.title}</strong><span class="card-meta">${summary}</span></span>`,
+    <span><strong class="card-title">${item.title}</strong><span class="card-meta" data-quick-label>${quickLabel(item, state)}</span></span>`,
   'quick-card');
+}
+
+export function syncHomeControls(root, state) {
+  for (const input of inputs) {
+    const card = root.querySelector(`[data-action="input"][data-id="${input.id}"]`);
+    if (!card) continue;
+    const selected = String(state.selectedInput === input.id);
+    if (card.getAttribute('aria-pressed') !== selected) {
+      card.setAttribute('aria-pressed', selected);
+      card.querySelector('[data-source-label]').textContent = selected === 'true' ? 'Selected in preview' : input.meta;
+      card.querySelector('[data-source-icon]').innerHTML = icon(selected === 'true' ? 'check' : 'chevron-right');
+    }
+  }
+  for (const control of quickControls) {
+    const label = root.querySelector(`[data-action="control"][data-id="${control.id}"] [data-quick-label]`);
+    if (!label) continue;
+    const text = quickLabel(control, state);
+    if (label.textContent !== text) label.textContent = text;
+  }
 }
 
 function settingCard(item) {
@@ -88,37 +110,64 @@ function settingCard(item) {
     ${icon('chevron-right', 'card-end')}`, 'setting-card');
 }
 
-function block(id, title, cards, classes, trailing = '') {
+function block(id, title, cards, classes) {
   return `
     <section class="content-block" aria-labelledby="${id}">
-      <div class="section-heading"><h2 id="${id}">${title}</h2>${trailing}</div>
+      <div class="section-heading"><h2 id="${id}">${title}</h2></div>
       <div class="card-row ${classes}" data-focus-row>${cards.join('')}</div>
     </section>`;
 }
 
-function pageHeading(section) {
+export function pageHeading({ title, icon: glyph, description }) {
   return `<div class="page-heading">
-    <span class="page-icon">${icon(section.icon)}</span>
-    <h1>${section.title}</h1>
-    <p>${section.description}</p>
+    <span class="page-icon">${icon(glyph)}</span>
+    <h1>${escapeHTML(title)}</h1>
+    ${description ? `<p>${escapeHTML(description)}</p>` : ''}
   </div>`;
 }
 
-export function renderPage(sectionId, { selectedInput, sleepLabel }) {
+function emptyRow(message, action, id, title, glyph) {
+  return `<div class="empty-shelf"><p>${message}</p>${actionButton(action, id, title, glyph)}</div>`;
+}
+
+export function renderPage(sectionId, state, media) {
   const section = sections.find(({ id }) => id === sectionId);
-  const recent = () => block('continue-title', 'Continue', continueItems.map(mediaCard), 'media-row');
-  const launcher = () => block('apps-title', sectionId === 'apps' ? 'All apps' : 'Apps', apps.map(appCard), 'app-row');
+  const recentApps = state.activity.recentApps.map((id) => apps.find((app) => app.id === id)).filter(Boolean);
+  const launcher = () => block('apps-title', sectionId === 'apps' ? 'All apps' : 'Installed apps', apps.map(appCard), 'app-row');
   const sources = () => block('inputs-title', sectionId === 'inputs' ? 'Available sources' : 'Inputs',
-    inputs.map((item) => inputCard(item, selectedInput === item.id)), 'input-row');
+    inputs.map((input) => inputCard(input, state.selectedInput === input.id)), 'input-row');
+
+  if (sectionId === 'home') {
+    const recent = media.getContinue();
+    const shelf = media.searchItems().filter(({ id, artwork }) => artwork && !id.startsWith('local-')).slice(0, 4);
+    const recommendations = [
+      button('quick', 'quick', `${icon('quick')}<strong>Control Center</strong>`, 'feature-card'),
+      button('search', 'search', `${icon('search')}<strong>Search</strong>`, 'feature-card'),
+      button('profile', 'profile', `${icon('profile')}<strong>Profiles</strong>`, 'feature-card'),
+    ];
+    return `${hero()}
+      ${recent.length ? block('continue-title', 'Continue Watching', recent.map(mediaCard), 'media-row') : ''}
+      ${shelf.length && !recent.length ? block('featured-media-title', 'Explore Media', shelf.map(mediaCard), 'media-row') : ''}
+      ${!recent.length ? block('continue-title', 'Continue Watching',
+        [emptyRow('Start a movie or TV title to pick up where you left off.', 'app', 'app-media', 'Browse Media', 'media')], '') : ''}
+      ${block('recent-apps-title', 'Recently opened apps', recentApps.length ? recentApps.map(appCard)
+        : [emptyRow('Apps you open will appear here.', 'section', 'apps', 'Open Apps', 'apps')], recentApps.length ? 'app-row' : '')}
+      ${launcher()}${sources()}
+      ${block('recommended-title', 'Recommended Control OS features', recommendations, 'feature-row')}
+      <section class="content-block" aria-labelledby="quick-title">
+        <div class="section-heading"><h2 id="quick-title">Quick controls</h2></div>
+        <div class="shelf-grid">
+          ${[0, 4].map((start) => `<div class="card-row home-quick-row" data-focus-row>
+            ${quickControls.slice(start, start + 4).map((item) => quickCard(item, state)).join('')}
+          </div>`).join('')}
+        </div>
+      </section>`;
+  }
 
   const renderSection = {
-    home: () => `${hero()}${recent()}${launcher()}${sources()}${block(
-      'quick-title', 'Quick controls', quickControls.map((item) => quickCard(item, sleepLabel)), 'quick-row'
-    )}`,
     apps: launcher,
-    media: recent,
     inputs: sources,
-    gaming: () => block('gaming-title', 'Game Hub', apps.filter(({ id }) => id === 'app-game-hub').map(appCard), 'app-row') + sources(),
+    gaming: () => block('gaming-title', 'Game Hub', apps.filter(({ entry }) => entry === 'games').map(appCard), 'app-row') + sources(),
     settings: () => `<div class="settings-grid" aria-label="Settings categories">
       ${[0, 3, 6, 9].map((start) => `<div class="card-row settings-row" data-focus-row>
         ${settingsCategories.slice(start, start + 3).map(settingCard).join('')}
@@ -126,61 +175,54 @@ export function renderPage(sectionId, { selectedInput, sleepLabel }) {
     </div>`,
   };
 
-  return `${sectionId === 'home' ? '' : pageHeading(section)}${renderSection[sectionId]()}`;
+  return `${pageHeading(section)}${renderSection[sectionId]()}`;
 }
 
-function panel(title, body, { kind = '', glyph = '', width = '', headerTools = '' } = {}) {
-  return `
-    <section class="panel ${kind} ${width}" role="dialog" aria-modal="true" aria-labelledby="panel-title">
-      <div class="panel-header" data-focus-row>
-        <h2 id="panel-title">${glyph ? icon(glyph) : ''}${title}</h2>
-        <div class="panel-header-tools">${headerTools}${iconButton('close', 'close', 'Close', 'close')}</div>
-      </div>
-      ${body}
-    </section>`;
-}
-
-function actions(...buttons) {
-  return `<div class="action-row panel-actions" data-focus-row>${buttons.join('')}</div>`;
-}
-
-export function searchResults(query) {
+export function searchResults(query, mediaItems) {
   const phrase = query.trim().toLocaleLowerCase();
+  const searchItems = [
+    ...mediaItems,
+    ...apps.map((app) => ({ ...app, title: app.name, kind: 'app' })),
+    ...inputs.map((item) => ({ ...item, kind: 'input' })),
+    ...settingsCategories.map((item) => ({ ...item, kind: 'setting' })),
+  ];
   const matches = phrase
     ? searchItems.filter(({ title, description }) => `${title} ${description}`.toLocaleLowerCase().includes(phrase))
     : searchItems.slice(0, 4);
-  const kinds = { content: 'Sample title', app: 'App', input: 'Input', setting: 'Setting' };
+  const kinds = { 'media-play': 'Media', app: 'App', input: 'Input', setting: 'Setting' };
 
   if (!matches.length) return '<p class="empty-results" role="status">No matching titles, apps, inputs, or settings.</p>';
 
   return `<h3 class="results-heading">${phrase ? 'Results' : 'Suggestions'}</h3>
     ${matches.map((item) => `<div data-focus-row>${button(item.kind, item.id,
-      `${icon(item.icon)} <span>${item.title}</span> <small>${kinds[item.kind]}</small> ${icon('chevron-right')}`,
+      `${icon(item.icon)} <span>${escapeHTML(item.title)}</span> <small>${kinds[item.kind]}</small> ${icon('chevron-right')}`,
       'search-result')}</div>`).join('')}`;
 }
 
-const keyboardRows = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-
-function searchPanel() {
-  const keyboard = keyboardRows.map((row) => `<div class="keyboard-row" data-focus-row>
-    ${[...row].map((key) => button('search-key', key.toLowerCase(), key, 'keyboard-key')).join('')}
+export function renderKeyboard(action, doneAction, rows = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']) {
+  const keys = rows.map((row) => `<div class="keyboard-row" data-focus-row>
+    ${[...row].map((key) => button(action, key.toLowerCase(), escapeHTML(key), 'keyboard-key')).join('')}
   </div>`).join('');
 
+  return `${keys}
+    <div class="keyboard-row" data-focus-row>
+      ${button(action, 'space', 'Space', 'keyboard-key wide-key')}
+      ${button(action, 'delete', 'Delete', 'keyboard-key wide-key')}
+      ${button(doneAction, 'done', 'Done', 'keyboard-key wide-key')}
+    </div>`;
+}
+
+function searchPanel() {
   return panel('Search', `
     <form id="search-form" class="search-field" role="search" data-focus-row>
       <div class="search-input-wrap">${icon('search')}
         <input type="search" id="search-query" aria-label="Search titles, apps, inputs, and settings"
           placeholder="Search titles, apps, inputs, and settings" aria-controls="search-results"
-          autocomplete="off" spellcheck="false" data-focus>
+          autocomplete="off" spellcheck="false" data-focus data-empty-back>
       </div>
     </form>
     <div id="search-keyboard" class="search-keyboard" aria-label="On-screen keyboard" hidden>
-      ${keyboard}
-      <div class="keyboard-row" data-focus-row>
-        ${button('search-key', 'space', 'Space', 'keyboard-key wide-key')}
-        ${button('search-key', 'delete', 'Delete', 'keyboard-key wide-key')}
-        ${button('keyboard', 'done', 'Done', 'keyboard-key wide-key')}
-      </div>
+      ${renderKeyboard('search-key', 'keyboard')}
     </div>
     <div id="search-results" class="search-results"></div>`, {
     kind: 'search-panel',
@@ -189,90 +231,19 @@ function searchPanel() {
   });
 }
 
-const settingNotes = {
-  network: ({ online }) => `Browser connection: ${online ? 'online' : 'offline'}. Wireless network selection is available as a preview category.`,
-  bluetooth: () => 'Device pairing is a preview option.',
-  'display-sound': () => 'Picture and sound controls are preview options.',
-  controllers: () => 'Use the arrow keys to move, Enter to select, and Escape or Backspace to go back.',
-  'app-management': () => 'Explore the sample apps in the launcher.',
-  storage: () => 'Storage preferences are a preview option.',
-  accessibility: () => 'The preview follows your reduced-motion preference and highlights keyboard focus.',
-  privacy: () => 'Searches and selections are handled locally in this page.',
-  system: () => 'The clock follows your device time. Preview power and sleep controls are available in Quick controls.',
-};
+export function renderContentPanel(entry, media) {
+  if (entry.type === 'search') return searchPanel();
+  const item = media.getItem(entry.id);
+  return panel(item.title, `
+    <div class="panel-art ${escapeHTML(item.artwork || '')}" aria-hidden="true"></div>
+    <p class="panel-copy">${escapeHTML(item.description)}</p>
+    <p class="panel-note">${escapeHTML(item.meta)}</p>
+    ${actions(actionButton('media-play', item.id, 'Open in Media', item.icon, true))}`, { width: 'media-panel' });
+}
 
-export function renderPanel(entry, state) {
-  const { type, id } = entry;
-  if (type === 'search') return searchPanel();
-  if (type === 'quick') {
-    return panel('Quick controls', `<div class="quick-panel-grid">
-      ${[0, 2, 4].map((start) => `<div class="quick-panel-row" data-focus-row>
-        ${quickControls.slice(start, start + 2).map((item) => quickCard(item, state.sleepLabel)).join('')}
-      </div>`).join('')}
-    </div>`, { kind: 'quick-panel', glyph: 'quick' });
-  }
-  if (type === 'profile') {
-    return panel('Profile', '<div class="guest-profile"><strong>Guest</strong><p>Guest profile for the development preview.</p></div>',
-      { glyph: 'profile' });
-  }
-  if (type === 'details' || type === 'content') {
-    const item = id === featured.id ? featured : continueItems.find((record) => record.id === id);
-    const details = type === 'details';
-    const note = details ? (item === featured ? `${item.category} · ${item.meta}` : item.meta)
-      : 'Sample title for the interface preview. Playback is unavailable.';
-    return panel(item.title, `
-      <div class="panel-art ${item.artwork}" aria-hidden="true"></div>
-      <p class="panel-copy">${item.description}</p><p class="panel-note">${note}</p>
-      ${actions(details
-        ? actionButton('content', id, 'Open preview', 'play', true)
-        : actionButton('close', 'done', 'Done', 'check', true))}`, { width: 'media-panel' });
-  }
-  if (type === 'app') {
-    const item = apps.find((record) => record.id === id);
-    const target = { 'app-media': 'media', 'app-game-hub': 'gaming' }[id];
-    return panel(item.title, `<p class="panel-copy">${item.description}</p>
-      <p class="panel-note">App launcher preview</p>
-      ${actions(target
-        ? actionButton('section', target, target === 'media' ? 'Open Live & Media' : 'Open Gaming', 'chevron-right', true)
-        : actionButton('close', 'done', 'Done', 'check', true))}`, { glyph: item.icon });
-  }
-  if (type === 'input') {
-    const item = inputs.find((record) => record.id === id);
-    return panel(item.title, `<p class="panel-copy">${item.description}</p>
-      <p class="panel-note">${state.selectedInput === id ? 'Selected in preview.' : 'Source selection is preview-only.'}</p>
-      ${actions(actionButton('select-input', id, 'Select input', 'check', true),
-        actionButton('close', 'cancel', 'Cancel'))}`, { glyph: item.icon });
-  }
-  if (type === 'setting') {
-    const item = settingsCategories.find((record) => record.id === id);
-    const copy = id === 'about'
-      ? '<div class="about"><span class="brand-mark">' + icon('brand') + '</span><strong>Control OS</strong><p>Version 0.1 Development Preview</p></div>'
-      : `<p class="panel-copy">${item.description}</p><p class="panel-note">${settingNotes[id](state)}</p>`;
-    return panel(item.title, copy + actions(actionButton('close', 'done', 'Done', 'check', true)), { glyph: item.icon });
-  }
-  if (type === 'sleep') {
-    const choices = [15, 30, 60].map((minutes) => actionButton('set-sleep', minutes, `${minutes} min`, 'clock'));
-    if (state.sleepLabel) choices.push(actionButton('set-sleep', 'off', 'Turn off'));
-    return panel('Sleep timer', `<p class="panel-copy">The preview enters standby when the timer ends.</p>
-      <p class="panel-note" data-sleep-note>${state.sleepLabel ? `${state.sleepLabel}.` : ''}</p>${actions(...choices)}`,
-    { glyph: 'clock', width: 'wide-panel' });
-  }
-  if (type === 'power') {
-    return panel('Power', `<p class="panel-copy">Power controls affect this preview only.</p>
-      ${actions(actionButton('standby', 'standby', 'Stand by', 'power', true),
-        actionButton('restart', 'restart', 'Restart preview'), actionButton('close', 'cancel', 'Cancel'))}`,
-    { glyph: 'power', width: 'wide-panel' });
-  }
-  if (type === 'standby') {
-    return `<section class="panel standby-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
-      <span class="brand-mark">${icon('brand')}</span>
-      <h2 id="panel-title">Standby</h2><p>Press Enter or Back to wake the preview.</p>
-      ${actions(actionButton('close', 'wake', 'Wake', 'power', true))}
-    </section>`;
-  }
-
-  const item = quickControls.find((record) => record.id === id);
-  return panel(item.title, `<p class="panel-copy">${item.description}</p>
-    <p class="panel-note">This panel is a preview of the TV controls.</p>
-    ${actions(actionButton('close', 'done', 'Done', 'check', true))}`, { glyph: item.icon });
+export function renderSettingsMenu() {
+  const rows = [0, 2, 4, 6, 8].map((start) => `<div class="card-row settings-panel-row" data-focus-row>
+    ${settingsCategories.slice(start, start + 2).map(settingCard).join('')}
+  </div>`).join('');
+  return panel('Settings', `<div class="settings-grid">${rows}</div>`, { glyph: 'settings', width: 'wide-panel' });
 }
