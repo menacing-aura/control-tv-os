@@ -7,6 +7,39 @@ export const storeCategories = [
 
 const records = [
   {
+    id: 'store-youtube',
+    name: 'YouTube',
+    icon: 'stream-play',
+    category: 'entertainment',
+    module: 'streaming',
+    description: 'Watch videos, channels, and live streams in the TV interface made for remotes.',
+    details: 'Opens YouTube’s TV interface at youtube.com/tv, which you can browse with the arrow keys. Sign in with your own Google account. Needs an internet connection. On a Control OS device it opens full screen; in the browser preview it opens in a new window.',
+    tone: 'red',
+    meta: 'Streaming · Video',
+    version: '1.0',
+    size: '0.1 MB',
+    artwork: 'art-night',
+    featured: true,
+    streaming: true,
+    launch: { url: 'https://www.youtube.com/tv', label: 'youtube.com/tv' },
+  },
+  {
+    id: 'store-netflix',
+    name: 'Netflix',
+    icon: 'stream-letter',
+    category: 'entertainment',
+    module: 'streaming',
+    description: 'Stream series and films from your Netflix membership.',
+    details: 'Opens Netflix at netflix.com/browse. Sign in with your own Netflix account; a membership is required. Needs an internet connection and a browser with Widevine DRM, such as Google Chrome. On a Control OS device it opens full screen; in the browser preview it opens in a new window.',
+    tone: 'rose',
+    meta: 'Streaming · Series & films',
+    version: '1.0',
+    size: '0.1 MB',
+    artwork: 'art-desert',
+    streaming: true,
+    launch: { url: 'https://www.netflix.com/browse', label: 'netflix.com' },
+  },
+  {
     id: 'store-radio',
     name: 'Night Radio',
     icon: 'radio',
@@ -19,7 +52,6 @@ const records = [
     version: '1.0',
     size: '2.4 MB',
     artwork: 'art-night',
-    featured: true,
   },
   {
     id: 'store-ambient',
@@ -151,9 +183,10 @@ const records = [
 
 export const storeApps = Object.freeze(records.map((record) => Object.freeze({
   ...record,
+  launch: record.launch ? Object.freeze({ ...record.launch }) : undefined,
   title: record.name,
   entry: 'store-app',
-  developer: 'Control OS Labs',
+  developer: record.streaming ? 'Launcher by Control OS Labs' : 'Control OS Labs',
   store: true,
 })));
 

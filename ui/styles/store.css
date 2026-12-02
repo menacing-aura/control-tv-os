@@ -1,5 +1,7 @@
 .tone-green { --tone: #a8e6a1; }
 .tone-yellow { --tone: #f5dc8a; }
+.tone-red { --tone: #ff8f86; }
+.tone-rose { --tone: #ff9ab4; }
 
 .app-store { margin-block: 1rem; }
 
@@ -185,6 +187,8 @@
   padding-block-start: 0.85rem;
   border-block-start: 1px solid var(--border);
 }
+
+.store-facts-wide { grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; }
 
 .store-facts dt {
   color: var(--muted);

@@ -54,6 +54,8 @@ const drawings = {
   fog: '<path d="M4 10h16M6 14h12M4 18h16M7 6h10"/>',
   breathe: '<path d="M12 20c-4.5-2-7-5.5-7-10a7 7 0 0 1 7-6.5 7 7 0 0 1 7 6.5c0 4.5-2.5 8-7 10Z"/><path d="M12 20V9"/>',
   pause: '<path d="M9 5v14m6-14v14" stroke-width="2.5"/>',
+  'stream-play': '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
+  'stream-letter': '<rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M9 16.5v-9l6 9v-9"/>',
   refresh: '<path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/>',
 };
 

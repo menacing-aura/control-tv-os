@@ -7,7 +7,8 @@ import * as merge from './merge.js';
 import * as notes from './notes.js';
 import * as radio from './radio.js';
 import * as snake from './snake.js';
+import * as streaming from './streaming.js';
 import * as weather from './weather.js';
 
 // Each store app module exports render(context) for its markup and mount(context) for its behavior.
-export const appModules = { ambient, breathe, calculator, clock, converter, merge, notes, radio, snake, weather };
+export const appModules = { ambient, breathe, calculator, clock, converter, merge, notes, radio, snake, streaming, weather };

@@ -94,14 +94,17 @@ function discover(state) {
       <div class="hero-content">
         <p class="hero-label"><span></span> Featured app</p>
         <h1 id="store-featured-title">${escapeHTML(featured.name)}</h1>
-        <p class="hero-meta">${categoryTitle(featured.category)}<span aria-hidden="true">·</span>${escapeHTML(featured.size)}<span aria-hidden="true">·</span>Free</p>
+        <p class="hero-meta">${featured.streaming
+          ? 'Streaming<span aria-hidden="true">·</span>Free app<span aria-hidden="true">·</span>Needs internet'
+          : `${categoryTitle(featured.category)}<span aria-hidden="true">·</span>${escapeHTML(featured.size)}<span aria-hidden="true">·</span>Free`}</p>
         <p class="hero-description">${escapeHTML(featured.description)}</p>
         ${installControls(featured, state)}
       </div>
       <span class="store-hero-icon tone-${featured.tone}" aria-hidden="true">${icon(featured.icon)}</span>
     </section>
+    ${shelf('store-streaming-title', 'Streaming', storeApps.filter((app) => app.streaming), state)}
     ${storeCategories.map(({ id, title }) => shelf(`store-${id}-title`, title,
-      storeApps.filter((app) => app.category === id), state)).join('')}`;
+      storeApps.filter((app) => app.category === id && !app.streaming), state)).join('')}`;
 }
 
 function installed(state) {
@@ -153,10 +156,11 @@ function facts(app, state) {
     ['Version', app.version],
     ['Size', app.system ? 'Included' : app.size],
     ['Category', categoryTitle(app.category)],
+    ...(app.launch ? [['Opens', app.launch.label]] : []),
     ['Developer', app.developer ?? 'Control OS'],
     ['Status', statusLabel(app, state) === 'Get' ? 'Not installed' : statusLabel(app, state)],
   ];
-  return `<dl class="store-facts">${rows.map(([term, value]) => `<div><dt>${term}</dt>
+  return `<dl class="store-facts${rows.length > 5 ? ' store-facts-wide' : ''}">${rows.map(([term, value]) => `<div><dt>${term}</dt>
     <dd${term === 'Status' ? ` data-store-fact="${app.id}"` : ''}>${escapeHTML(value)}</dd></div>`).join('')}</dl>`;
 }
 

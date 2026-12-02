@@ -433,3 +433,79 @@ strong.convert-value { color: var(--accent); }
   .clock-big, .ambient-time { font-size: 3.2rem; }
   .weather-facts { margin-inline-start: 0; }
 }
+
+/* Streaming launch screen */
+
+.streaming-app { inline-size: min(100%, 60rem); gap: 1.1rem; }
+
+.streaming-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.6rem;
+  inline-size: 100%;
+  min-block-size: 15rem;
+  padding: 2rem;
+  overflow: hidden;
+  background:
+    linear-gradient(100deg, #070b12f2 30%, #070b12a8 70%, #070b1260),
+    var(--artwork) center / cover;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.streaming-tile {
+  display: grid;
+  place-items: center;
+  inline-size: 8rem;
+  aspect-ratio: 1;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, #0b1420);
+  border: 1px solid color-mix(in srgb, var(--tone), transparent 60%);
+  border-radius: 1.8rem;
+  box-shadow: 0 1rem 2.6rem #03060b8c;
+}
+
+.streaming-tile .icon { inline-size: 4rem; block-size: 4rem; stroke-width: 1.35; }
+
+.streaming-copy { display: grid; gap: 0.45rem; min-inline-size: 0; }
+.streaming-title { margin: 0; font-size: 2.2rem; line-height: 1.1; letter-spacing: -0.03em; }
+
+.streaming-progress {
+  display: block;
+  inline-size: min(100%, 18rem);
+  block-size: 0.3rem;
+  margin-block-start: 0.4rem;
+  overflow: hidden;
+  background: #ffffff1a;
+  border-radius: 1rem;
+}
+
+.streaming-progress > span {
+  display: block;
+  inline-size: 35%;
+  block-size: 100%;
+  background: var(--tone);
+  border-radius: inherit;
+  animation: streaming-progress 1.2s ease-in-out infinite;
+}
+
+.streaming-app:not([data-stream-state="opening"]) .streaming-progress { visibility: hidden; }
+.streaming-app[data-stream-state="blocked"] .hero-label { color: var(--tone); }
+.streaming-fineprint { font-size: 0.85rem; }
+
+@keyframes streaming-progress {
+  from { translate: -100% 0; }
+  to { translate: 300% 0; }
+}
+
+[data-reduced-motion] .streaming-progress > span { animation: none; inline-size: 100%; opacity: 0.6; }
+
+@media (max-width: 760px) {
+  .streaming-stage { grid-template-columns: 1fr; padding: 1.4rem; }
+  .streaming-tile { inline-size: 5.5rem; border-radius: 1.3rem; }
+  .streaming-tile .icon { inline-size: 2.8rem; block-size: 2.8rem; }
+  .streaming-title { font-size: 1.7rem; }
+}
+.streaming-app .action-button:disabled { opacity: 0.45; }

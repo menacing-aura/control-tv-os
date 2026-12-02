@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "apps": {
+    "store-youtube": {
+      "name": "YouTube",
+      "url": "https://www.youtube.com/tv",
+      "mode": "kiosk",
+      "userAgent": "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/6.0 TV Safari/537.36",
+      "notes": "youtube.com/tv redirects desktop browsers to the regular site, so a TV user agent keeps the remote-friendly interface."
+    },
+    "store-netflix": {
+      "name": "Netflix",
+      "url": "https://www.netflix.com/browse",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    }
+  }
+}

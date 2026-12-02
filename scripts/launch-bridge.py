@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Control OS launch bridge.
+
+A tiny local HTTP service that lets the Control OS interface start streaming apps full screen
+through scripts/control-launch.sh. It listens on 127.0.0.1 only and accepts one request:
+
+    POST /launch   {"id": "store-youtube"}
+
+Only app ids listed in configs/apps.json are accepted. The id is checked against that list and
+passed to the launch script as a single argument; no shell is involved, and no URL or command
+from the request is ever used.
+
+    python3 scripts/launch-bridge.py [--port 8787]
+
+Set CONTROL_BRIDGE_DRY_RUN=1 to report the browser command without starting a browser.
+Python 3.8+ standard library only.
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+HOST = "127.0.0.1"  # Fixed on purpose: the bridge must never be reachable from the network.
+ROOT = Path(__file__).resolve().parent.parent
+LAUNCHER = ROOT / "scripts" / "control-launch.sh"
+CONFIG = Path(os.environ.get("CONTROL_APPS_CONFIG", ROOT / "configs" / "apps.json"))
+LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+MAX_BODY = 1024
+
+
+def allowed_ids():
+    """Read the whitelist fresh on each request so edits to apps.json apply without a restart."""
+    with open(CONFIG, encoding="utf-8") as handle:
+        apps = json.load(handle).get("apps", {})
+    return {key for key in apps if isinstance(key, str) and ID_PATTERN.match(key)}
+
+
+def is_loopback_origin(origin):
+    try:
+        parts = urlsplit(origin)
+    except ValueError:
+        return False
+    return parts.scheme in ("http", "https") and parts.hostname in LOOPBACK
+
+
+def launch(app_id, dry_run):
+    command = [str(LAUNCHER), app_id]
+    env = dict(os.environ)
+    if dry_run:
+        env["CONTROL_LAUNCH_DRY_RUN"] = "1"
+        result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=10, check=False)
+        return result.returncode == 0, result.stdout.strip() or result.stderr.strip()
+    subprocess.Popen(  # noqa: S603 - fixed executable, whitelisted single argument, no shell
+        command,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+        close_fds=True,
+    )
+    return True, ""
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "ControlOSLaunchBridge/1.0"
+    dry_run = False
+
+    def log_message(self, format, *args):  # noqa: A002 - matches the base class signature
+        sys.stderr.write("launch-bridge: %s\n" % (format % args))
+
+    # Reject requests whose Host is not this machine, which blocks DNS rebinding.
+    def host_ok(self):
+        host = self.headers.get("Host", "")
+        name = urlsplit("//" + host).hostname
+        return name in LOOPBACK
+
+    def origin(self):
+        return self.headers.get("Origin")
+
+    def send_json(self, status, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        origin = self.origin()
+        if origin and is_loopback_origin(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def guard(self):
+        if not self.host_ok():
+            self.send_json(403, {"ok": False, "error": "host not allowed"})
+            return False
+        origin = self.origin()
+        if origin is not None and not is_loopback_origin(origin):
+            self.send_json(403, {"ok": False, "error": "origin not allowed"})
+            return False
+        return True
+
+    def do_OPTIONS(self):  # noqa: N802
+        if not self.guard():
+            return
+        self.send_response(204)
+        origin = self.origin()
+        if origin:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Methods", "POST, GET")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_GET(self):  # noqa: N802
+        if not self.guard():
+            return
+        if self.path != "/health":
+            self.send_json(404, {"ok": False, "error": "not found"})
+            return
+        self.send_json(200, {"ok": True, "apps": sorted(allowed_ids()), "dryRun": self.dry_run})
+
+    def do_POST(self):  # noqa: N802
+        if not self.guard():
+            return
+        if self.path != "/launch":
+            self.send_json(404, {"ok": False, "error": "not found"})
+            return
+        if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
+            self.send_json(415, {"ok": False, "error": "expected application/json"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = -1
+        if length <= 0 or length > MAX_BODY:
+            self.send_json(400, {"ok": False, "error": "invalid body"})
+            return
+        try:
+            payload = json.loads(self.rfile.read(length))
+        except (ValueError, UnicodeDecodeError):
+            self.send_json(400, {"ok": False, "error": "invalid json"})
+            return
+        app_id = payload.get("id") if isinstance(payload, dict) else None
+        if not isinstance(app_id, str) or not ID_PATTERN.match(app_id):
+            self.send_json(400, {"ok": False, "error": "invalid id"})
+            return
+        if app_id not in allowed_ids():
+            self.send_json(403, {"ok": False, "error": "app not allowed"})
+            return
+        ok, output = launch(app_id, self.dry_run)
+        if not ok:
+            self.send_json(500, {"ok": False, "error": "launch failed"})
+            return
+        response = {"ok": True, "id": app_id, "dryRun": self.dry_run}
+        if self.dry_run:
+            response["command"] = output
+        self.send_json(200, response)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Control OS launch bridge (127.0.0.1 only)")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("CONTROL_BRIDGE_PORT", "8787")))
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("port must be between 1 and 65535")
+    if not LAUNCHER.exists():
+        parser.error(f"launcher not found: {LAUNCHER}")
+    allowed_ids()  # Fail early when apps.json is missing or invalid.
+
+    Handler.dry_run = os.environ.get("CONTROL_BRIDGE_DRY_RUN") == "1"
+    server = ThreadingHTTPServer((HOST, args.port), Handler)
+    mode = " (dry run)" if Handler.dry_run else ""
+    sys.stderr.write(f"launch-bridge: listening on http://{HOST}:{args.port}{mode}\n")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
