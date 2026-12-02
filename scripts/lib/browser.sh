@@ -2,7 +2,8 @@
 # Shared helpers for the Control OS launch scripts. Source this file; it defines functions only.
 
 # find_browser [drm]
-# Sets BROWSER_CMD (array) and BROWSER_KIND (chrome | chromium | flatpak-chromium | custom).
+# Sets BROWSER_CMD (array) and BROWSER_KIND (chrome | chromium | snap-chromium | flatpak-chromium | custom).
+# Ubuntu's chromium and chromium-browser are snap launchers; Linux Mint ships a real chromium deb.
 # CONTROL_BROWSER overrides detection with the path or name of a Chromium-based browser.
 # With "drm", Google Chrome is preferred because it ships Widevine.
 find_browser() {
@@ -30,7 +31,10 @@ find_browser() {
   for name in "${order[@]}"; do
     if command -v -- "$name" >/dev/null 2>&1; then
       BROWSER_CMD=("$name")
-      case $name in google-chrome*) BROWSER_KIND=chrome ;; *) BROWSER_KIND=chromium ;; esac
+      case $name in
+        google-chrome*) BROWSER_KIND=chrome ;;
+        *) if is_snap_command "$name"; then BROWSER_KIND=snap-chromium; else BROWSER_KIND=chromium; fi ;;
+      esac
       return 0
     fi
   done
@@ -42,16 +46,31 @@ find_browser() {
   return 1
 }
 
+# is_snap_command <name>: true when the command is a snap, or a wrapper script that starts one
+# (Ubuntu's /usr/bin/chromium-browser). Snaps cannot write hidden folders in the home directory.
+is_snap_command() {
+  local path real
+  path=$(command -v -- "$1" 2>/dev/null) || return 1
+  real=$(readlink -f -- "$path" 2>/dev/null || printf '%s' "$path")
+  [[ $path == /snap/* || $real == /snap/* || $real == */snap ]] && return 0
+  [[ -f $real && $(head -c 2 -- "$real" 2>/dev/null) == '#!' ]] && grep -q '/snap/bin/' -- "$real" 2>/dev/null
+}
+
+# data_dir: per-user state (browser profiles, logs). Never inside the installation.
+data_dir() {
+  printf '%s/control-os\n' "${XDG_DATA_HOME:-$HOME/.local/share}"
+}
+
 # profile_dir <name>
 # Prints a persistent browser profile directory, so each app keeps its own sign-in.
-# Flatpak Chromium can always write inside its own data directory.
+# Flatpak and snap Chromium can always write inside their own data directories.
 profile_dir() {
   local base
-  if [[ $BROWSER_KIND == flatpak-chromium ]]; then
-    base="$HOME/.var/app/org.chromium.Chromium/data/control-os/profiles"
-  else
-    base="${XDG_DATA_HOME:-$HOME/.local/share}/control-os/profiles"
-  fi
+  case $BROWSER_KIND in
+    flatpak-chromium) base="$HOME/.var/app/org.chromium.Chromium/data/control-os/profiles" ;;
+    snap-chromium) base="$HOME/snap/chromium/common/control-os/profiles" ;;
+    *) base="$(data_dir)/profiles" ;;
+  esac
   printf '%s/%s\n' "$base" "$1"
 }
 

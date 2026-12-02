@@ -7,11 +7,34 @@ const loopbackHosts = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
 // The bridge is used only when the page itself is served from this device and names the bridge port,
 // for example http://127.0.0.1:8000/?bridge=8787, which scripts/control-os-session.sh opens.
-export function bridgeEndpoint(location = globalThis.location) {
+export function bridgeEndpoint(location = globalThis.location, path = '/launch') {
   if (!location || !loopbackHosts.has(location.hostname)) return null;
   const port = new URLSearchParams(location.search).get('bridge');
   if (!/^\d{2,5}$/.test(port ?? '') || Number(port) > 65535) return null;
-  return `http://127.0.0.1:${Number(port)}/launch`;
+  return `http://127.0.0.1:${Number(port)}${path}`;
+}
+
+// True when Control OS runs as a device session (started by control-os or control-os-session.sh),
+// which can be ended from Control Center › Power.
+export function canExitSession() {
+  return bridgeEndpoint() !== null;
+}
+
+// Asks the launch bridge to end the Control OS session. Resolves to true when it accepted.
+export async function exitSession() {
+  const endpoint = bridgeEndpoint(globalThis.location, '/exit');
+  if (!endpoint) return false;
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(bridgeTimeout),
+    });
+    return response.ok && (await response.json())?.ok === true;
+  } catch {
+    return false;
+  }
 }
 
 async function launchNative(app, signal) {

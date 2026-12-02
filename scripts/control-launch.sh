@@ -11,7 +11,7 @@
 #   CONTROL_LAUNCH_DRY_RUN  1 prints the browser command instead of starting it
 set -euo pipefail
 
-here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+here=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
 root=$(dirname -- "$here")
 config=${CONTROL_APPS_CONFIG:-$root/configs/apps.json}
 # shellcheck source-path=SCRIPTDIR source=lib/browser.sh

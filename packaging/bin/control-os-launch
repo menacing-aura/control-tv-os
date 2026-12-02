@@ -1,0 +1,3 @@
+#!/bin/sh
+# Start one Control OS streaming app full screen. See control-os-launch(1).
+exec /usr/share/control-os/scripts/control-launch.sh "$@"

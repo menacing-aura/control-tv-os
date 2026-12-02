@@ -1,0 +1,21 @@
+Package: control-os
+Version: @VERSION@
+Architecture: all
+Maintainer: menacing-aura <320008532+menacing-aura@users.noreply.github.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: python3
+Recommends: google-chrome-stable | chromium | chromium-browser
+Suggests: openbox, libnotify-bin
+Section: video
+Priority: optional
+Homepage: https://github.com/menacing-aura/control-tv-os
+Description: remote-first TV interface for media, apps, and streaming
+ Control OS is a full-screen TV interface with a launcher, Media Center,
+ App Store, settings, profiles, Control Center, and notifications. It is
+ driven by the arrow keys, Enter, and Escape, like a TV remote.
+ .
+ The package runs the interface from a local web server on 127.0.0.1 in a
+ Chromium or Google Chrome kiosk window, with a small local launch bridge
+ that opens YouTube and Netflix full screen. It adds an application menu
+ entry and a "Control OS" session that can be chosen at the login screen.
+ Netflix needs Google Chrome, which includes Widevine DRM.

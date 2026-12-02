@@ -1,0 +1,3 @@
+#!/bin/sh
+# Start Control OS. See control-os(1) or: control-os --help
+exec /usr/share/control-os/scripts/control-os-session.sh "$@"

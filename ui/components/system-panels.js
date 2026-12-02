@@ -1,3 +1,4 @@
+import { canExitSession } from '../core/launcher.js';
 import { inputs, settingsCategories } from '../scripts/catalog.js';
 import { icon } from '../scripts/icons.js';
 import { actionButton, actions, button, escapeHTML, panel } from './markup.js';
@@ -156,7 +157,7 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="brand-mark">${icon('brand')}</span>
-        <strong>Control OS</strong><p>Version 0.2 Development Preview</p>
+        <strong>Control OS</strong><p>Version 0.2.0 Development Preview</p>
       </div>`);
   }
 
@@ -197,13 +198,19 @@ function sleep(values) {
 }
 
 function power() {
-  return detail('Power', 'power', `<p class="panel-copy">These actions affect this preview session only.</p>
+  const session = canExitSession();
+  const copy = session
+    ? 'Sleep, restart, and power off affect Control OS only. Exit Control OS closes it.'
+    : 'These actions affect this preview session only.';
+  return detail('Power', 'power', `<p class="panel-copy">${copy}</p>
     ${actions(
       actionButton('power-action', 'sleep', 'Sleep', 'clock', true),
       actionButton('power-action', 'restart', 'Restart', ''),
       actionButton('power-action', 'off', 'Power off', 'power'),
-      actionButton('close', 'cancel', 'Cancel'),
-    )}`, { width: 'wide-panel' });
+      ...(session ? [] : [actionButton('close', 'cancel', 'Cancel')]),
+    )}
+    ${session ? actions(actionButton('power-action', 'exit', 'Exit Control OS', ''), actionButton('close', 'cancel', 'Cancel')) : ''}`,
+  { width: 'wide-panel' });
 }
 
 function standby(id) {

@@ -1,0 +1,11 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Control OS
+Upstream-Contact: menacing-aura <320008532+menacing-aura@users.noreply.github.com>
+Source: https://github.com/menacing-aura/control-tv-os
+
+Files: *
+Copyright: 2026 menacing-aura and Control OS contributors
+License: other
+ All rights reserved. No open-source license has been granted for Control OS
+ yet. YouTube and Netflix are trademarks of their owners; Control OS is not
+ affiliated with either.
