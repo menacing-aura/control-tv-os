@@ -1,0 +1,214 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 1.6rem var(--gutter);
+  overflow: hidden;
+  background: #060910c7;
+}
+
+.panel {
+  display: grid;
+  gap: 0.85rem;
+  inline-size: min(100%, 26rem);
+  max-block-size: calc(100dvh - 3.2rem);
+  min-block-size: 8rem;
+  padding: 1.35rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 0.75rem;
+  scrollbar-width: thin;
+  background: #181e28;
+  border: 1px solid #d6e4ff36;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 4rem #03060b80;
+  animation: panel-in 150ms ease-out;
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(0.3rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-header, .panel-header-tools, .panel-header h2 {
+  display: flex;
+  align-items: center;
+}
+
+.panel-header {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.panel-header-tools, .panel-header h2 { gap: 0.54rem; }
+
+.panel-header h2 {
+  color: var(--text);
+  font-size: 1.62rem;
+  font-weight: 660;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.panel-header h2 .icon { color: var(--accent); }
+
+.panel-copy, .panel-note {
+  color: #dce2eb;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.panel-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.panel-note:empty { display: none; }
+
+.panel-actions { margin-block-start: 0.16rem; }
+
+.media-panel, .wide-panel { inline-size: min(100%, 32rem); }
+
+.panel-art {
+  aspect-ratio: 2.7;
+  background: var(--surface-raised) var(--artwork) center 24% / cover;
+  border: 1px solid var(--border);
+  border-radius: 0.66rem;
+}
+
+.quick-panel {
+  align-self: start;
+  justify-self: end;
+  margin-block-start: calc(var(--header-height) - 1.1rem);
+  max-block-size: calc(100dvh - var(--header-height) - 2rem);
+}
+
+.quick-panel-grid {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.quick-panel-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.quick-panel .quick-card { min-block-size: 4.15rem; background: #202837; }
+
+.about, .guest-profile {
+  display: grid;
+  gap: 0.32rem;
+  padding: 0.85rem 0;
+  color: var(--muted);
+}
+
+.about .brand-mark { margin-block-end: 0.4rem; }
+.about strong, .guest-profile strong { color: var(--text); font-size: 1.34rem; }
+
+.search-panel { inline-size: min(100%, 39rem); }
+
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+}
+
+.search-input-wrap > .icon {
+  position: absolute;
+  inset-inline-start: 0.8rem;
+  pointer-events: none;
+}
+
+.search-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.9rem;
+  padding: 0.56rem 0.78rem 0.56rem 2.54rem;
+  color: var(--text);
+  background: #0c1018;
+  border: 1px solid #ffffff32;
+  border-radius: 0.55rem;
+}
+
+.search-field input::placeholder { color: var(--muted); }
+
+.search-results, .search-keyboard {
+  display: grid;
+  gap: 0.48rem;
+}
+
+.results-heading {
+  margin-block: 0.28rem 0.05rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  inline-size: 100%;
+  min-block-size: 2.65rem;
+  padding: 0.45rem 0.62rem;
+  background: #222a37;
+  border: 1px solid var(--border);
+  border-radius: 0.46rem;
+  text-align: start;
+}
+
+.search-result:hover, .keyboard-key:hover { background: #303b4b; }
+
+.search-result small {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.empty-results { padding: 0.7rem 0.04rem; color: var(--muted); }
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.keyboard-key {
+  flex: 0 1 3.1rem;
+  min-block-size: 1.9rem;
+  min-inline-size: 0;
+  padding: 0;
+  color: var(--text);
+  background: #242d3c;
+  border: 1px solid var(--border);
+  border-radius: 0.39rem;
+  font-size: 0.86rem;
+}
+
+.wide-key { flex-basis: 6.1rem; }
+
+body.standby .overlay { background: #080a0e; }
+
+.standby-panel {
+  justify-items: center;
+  inline-size: auto;
+  max-inline-size: 100%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-align: center;
+}
+
+.standby-panel h2 { font-size: 2.1rem; letter-spacing: -0.05em; }
+.standby-panel p { color: var(--muted); }
+
+@media (max-width: 600px) {
+  .panel { padding: 1rem; }
+  .panel-actions { flex-wrap: wrap; }
+  .quick-panel .quick-card { flex-direction: row; align-items: center; }
+  .search-field input { font-size: 0.85rem; }
+}

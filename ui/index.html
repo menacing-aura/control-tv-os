@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0f15">
+  <meta name="description" content="The Control OS remote-first TV interface development preview.">
+  <title>Control OS</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./assets/coast.webp" as="image">
+  <link rel="stylesheet" href="./styles/main.css">
+  <link rel="stylesheet" href="./styles/panels.css">
+  <script type="module" src="./scripts/app.js"></script>
+</head>
+<body>
+  <div id="shell">
+    <header id="top-bar" class="top-bar" data-focus-row></header>
+    <main id="view" class="view"></main>
+    <footer class="remote-bar">
+      <div class="remote-hints" aria-label="Remote controls">
+        <span class="remote-hint"><kbd aria-label="Arrow keys">↑ ↓ ← →</kbd> Move</span>
+        <span class="remote-hint"><kbd>Enter</kbd> Select</span>
+        <span class="remote-hint"><kbd>Esc</kbd> Back</span>
+      </div>
+      <span id="sleep-status" class="sleep-status" hidden></span>
+      <span class="version"><span aria-hidden="true"></span> v0.1 Development Preview</span>
+    </footer>
+  </div>
+  <div id="overlay" class="overlay" hidden></div>
+</body>
+</html>
