@@ -1,10 +1,12 @@
 import { createMedia } from '../apps/media.js';
 import { appendKey, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
 import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.js';
-import { getApp } from '../core/app-registry.js';
+import { getApp, useInstalledApps } from '../core/app-registry.js';
 import { createNotifications } from '../core/notifications.js';
 import { createOverlays } from '../core/overlays.js';
 import { createSettingsStore } from '../core/settings.js';
+import { createAppData } from '../store/app-data.js';
+import { createAppStore } from '../store/app-store.js';
 import { inputs, sections } from './catalog.js';
 import { createRemote } from './remote.js';
 import { renderContentPanel, renderHeader, renderPage, renderSettingsMenu, searchResults, syncHomeControls } from './views.js';
@@ -17,6 +19,8 @@ const sleepStatus = document.querySelector('#sleep-status');
 const clockFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 const store = createSettingsStore();
+useInstalledApps(() => store.get().activity.installedApps);
+const appData = createAppData({ getProfile: () => store.get().profile });
 const { notify, showVolume, clear: clearNotifications } = createNotifications({
   container: document.querySelector('#notifications'),
   volumeIndicator: document.querySelector('#volume-indicator'),
@@ -51,12 +55,14 @@ const remote = createRemote({
   onShortcut: handleShortcut,
 });
 const media = createMedia({ store, notify, focus: remote.focus, onBack: goBack });
+const appStore = createAppStore({ store, notify, appData, focus: remote.focus });
 const overlays = createOverlays({
   host: overlay,
   background: shell,
   render: (entry) => {
     if (entry.type === 'search' || entry.type === 'details') return renderContentPanel(entry, media);
     if (entry.type === 'settings-menu') return renderSettingsMenu();
+    if (entry.type === 'store-uninstall') return appStore.renderUninstall(entry.id);
     return renderSystemPanel(entry, viewState());
   },
   remember: rememberFocus,
@@ -81,7 +87,7 @@ function viewState() {
 function currentSection() {
   if (route.type === 'section') return route.id;
   if (route.type === 'player') return 'media';
-  return sectionForEntry[getApp(route.id).entry] ?? 'apps';
+  return sectionForEntry[getApp(route.id)?.entry] ?? 'apps';
 }
 
 function rememberFocus(element = document.activeElement) {
@@ -117,6 +123,8 @@ function focusCurrentView({ nav = false, anchor } = {}) {
 }
 
 function renderRoute() {
+  appStore.unmount();
+  if (route.type === 'app' && !getApp(route.id)) route = { type: 'section', id: 'apps' };
   const state = viewState();
   if (route.type === 'player') {
     view.innerHTML = media.renderPlayer(route.id);
@@ -128,6 +136,13 @@ function renderRoute() {
   } else {
     const app = getApp(route.id);
     if (app.entry === 'settings') view.innerHTML = renderPage('settings', state, media);
+    else if (app.entry === 'store') {
+      view.innerHTML = appStore.renderStore(route);
+      appStore.mountStore(view, route);
+    } else if (app.store) {
+      view.innerHTML = appStore.renderApp(app);
+      appStore.mountApp(view, app);
+    }
     else if (libraryEntries[app.entry]) view.innerHTML = media.renderLibrary(route.category ?? libraryEntries[app.entry]);
     else view.innerHTML = renderUtility(app, route);
   }
@@ -148,6 +163,10 @@ function navigate(next, { trigger, nav = false } = {}) {
   if (route.id === 'app-browser') {
     route.address = view.querySelector('#browser-address')?.value;
     route.keyboardOpen = Boolean(view.querySelector('#browser-keyboard:not([hidden])'));
+  }
+  if (route.id === 'app-store' && view.querySelector('#store-query')) {
+    route.query = view.querySelector('#store-query').value;
+    route.keyboardOpen = Boolean(view.querySelector('#store-keyboard:not([hidden])'));
   }
   const previous = { route, anchor, scroll: scrollY, frames: overlays.take() };
   if (history.length === 24) history.shift();
@@ -173,9 +192,12 @@ function goBack() {
     return;
   }
   if (route.type === 'player' && media.exitFullscreen?.()) return;
+  if (route.type === 'app' && appStore.back()) return;
   if (route.type === 'player') media.unmountPlayer();
 
-  const previous = history.pop();
+  let previous = history.pop();
+  // Skip screens for apps that were uninstalled since they were visited.
+  while (previous?.route.type === 'app' && !getApp(previous.route.id)) previous = history.pop();
   route = previous?.route ?? { type: 'section', id: 'home' };
   store.updateActivity({ lastSection: currentSection() });
   renderRoute();
@@ -196,7 +218,7 @@ function launchApp(id, trigger) {
 
 function isLibraryRoute() {
   if (route.type === 'section') return route.id === 'media';
-  return route.type === 'app' && Object.hasOwn(libraryEntries, getApp(route.id).entry);
+  return route.type === 'app' && Object.hasOwn(libraryEntries, getApp(route.id)?.entry);
 }
 
 function openMedia(id, trigger) {
@@ -292,6 +314,7 @@ function setSleep(id) {
 function enterStandby(id) {
   store.updateSettings({ sleepUntil: 0 });
   media.pause();
+  appStore.pause();
   clearNotifications();
   if (overlays.current()?.type === 'power') overlays.replace('standby', id);
   else if (overlays.current()?.type !== 'standby') overlays.open('standby', id);
@@ -299,11 +322,15 @@ function enterStandby(id) {
 
 function restartPreview() {
   if (route.type === 'player') media.unmountPlayer();
+  appStore.reset();
   media.clearImports();
   clearNotifications();
   history.length = 0;
   overlays.take();
-  if (store.get().profile === 'guest') store.clearActivity();
+  if (store.get().profile === 'guest') {
+    store.clearActivity();
+    appData.clearGuest();
+  }
   store.updateActivity({ lastSection: 'home' });
   route = { type: 'section', id: 'home' };
   renderRoute();
@@ -336,6 +363,18 @@ function chooseSetting(id) {
   store.updateSettings({ [key]: value });
   notify(key === 'theme' ? 'Theme changed' : 'Display mode changed',
     { detail: label, icon: 'display', key: 'display' });
+}
+
+function openStorePage(page, trigger) {
+  navigate({ type: 'app', id: 'app-store', category: page }, { trigger });
+}
+
+function confirmUninstall(id) {
+  const removed = appStore.uninstall(id);
+  goBack();
+  if (!removed) return;
+  renderRoute();
+  if (!remote.focus(view.querySelector(`[data-action="store-install"][data-id="${CSS.escape(id)}"]`))) focusCurrentView();
 }
 
 function updateSearch(input) {
@@ -410,7 +449,11 @@ function selectProfile(id) {
   if (id === store.get().profile) return goBack();
 
   if (route.type === 'player') media.unmountPlayer();
-  if (store.get().profile === 'guest') media.clearImports('guest');
+  if (store.get().profile === 'guest') {
+    media.clearImports('guest');
+    appData.clearGuest();
+  }
+  appStore.reset();
   clearNotifications();
   overlays.take();
   history.length = 0;
@@ -462,6 +505,19 @@ const actions = {
   'browser-keyboard': (id) => toggleKeyboard(view, '#browser-keyboard', 'browser-keyboard', id, '#browser-address'),
   'browser-key': (id) => appendKey(view.querySelector('#browser-address'), id),
   practice: (id) => updatePractice(view, route, id),
+  'store-page': openStorePage,
+  'store-detail': (id, trigger) => openStorePage(`detail:${id}`, trigger),
+  'store-install': (id) => appStore.install(id),
+  'store-cancel': (id) => appStore.cancel(id),
+  'store-open': launchApp,
+  'store-uninstall': (id, trigger) => overlays.open('store-uninstall', id, trigger),
+  'store-uninstall-confirm': confirmUninstall,
+  'store-keyboard': (id) => toggleKeyboard(view, '#store-keyboard', 'store-keyboard', id, '#store-query'),
+  'store-key'(id) {
+    const input = view.querySelector('#store-query');
+    appendKey(input, id);
+    appStore.updateSearch(input);
+  },
 };
 for (const type of ['search', 'profile', 'details', 'input', 'setting']) {
   actions[type] = (id, trigger) => overlays.open(type, id, trigger);
@@ -477,12 +533,16 @@ document.addEventListener('click', ({ target }) => {
 
 document.addEventListener('input', ({ target }) => {
   if (target.id === 'search-query') updateSearch(target);
+  else if (target.id === 'store-query') appStore.updateSearch(target);
 });
 
 document.addEventListener('submit', (event) => {
   if (event.target.id === 'search-form') {
     event.preventDefault();
     remote.focus(event.target.closest('[role="dialog"]').querySelector('.search-result'));
+  } else if (event.target.id === 'store-search-form') {
+    event.preventDefault();
+    remote.focus(view.querySelector('#store-results [data-focus]'));
   } else if (event.target.id === 'browser-form') {
     event.preventDefault();
     submitAddress(event.target);
@@ -516,6 +576,12 @@ window.addEventListener('online', updateConnection);
 window.addEventListener('offline', updateConnection);
 
 store.subscribe((next, previous) => {
+  if (next.profile === previous.profile && next.activity.installedApps !== previous.activity.installedApps
+    && route.type === 'section') {
+    const anchor = rememberFocus();
+    renderRoute();
+    focusCurrentView({ anchor });
+  }
   if (next.settings !== previous.settings || next.profile !== previous.profile) {
     syncIndicators();
     syncHomeControls(view, viewState());
