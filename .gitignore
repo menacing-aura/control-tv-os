@@ -1,0 +1,22 @@
+# Build outputs
+build/
+dist/
+out/
+output/
+
+# Generated system images
+*.img
+*.iso
+*.wic
+
+# Logs and caches
+*.log
+.cache/
+tmp/
+temp/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
