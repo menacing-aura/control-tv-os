@@ -45,7 +45,7 @@ const systemToggles = {
   highContrast: ['High contrast', 'accessibility'],
 };
 const settingChoices = {
-  theme: { midnight: 'Midnight', dusk: 'Dusk' },
+  theme: { control: 'Control', midnight: 'Classic', dusk: 'Classic Dusk' },
   displayMode: { standard: 'Standard', cinema: 'Cinema' },
   animations: { full: 'Full', reduced: 'Reduced', off: 'Off' },
 };

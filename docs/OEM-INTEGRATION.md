@@ -434,9 +434,11 @@ There is no separate theme package; edit these files in your build:
 
 | What | Where |
 | --- | --- |
-| Product name in the top bar, boot screen, and About | `ui/scripts/views.js` (`renderHeader`), `ui/index.html` (boot word mark), `ui/components/system-panels.js` (About) |
-| Logo mark | `brand` in `ui/scripts/icons.js` and the boot SVG in `ui/index.html` |
-| Colors | CSS variables in `ui/styles/main.css` (`--accent`, `--background`, `--surface`, …) and the theme rules in `ui/styles/motion.css` |
+| Logo in the top bar, About, and standby | `ui/scripts/brand.js` (the Control TV logo by Conake Studio, drawn inline so its eye can follow focus); the same drawing is in `ui/assets/control-tv-logo.svg` and `docs/brand/` |
+| Boot screen | `ui/index.html` (`#boot`: core, logo, and system-check lines) and its styles at the top of `ui/styles/control-theme.css` |
+| Product name in About | `ui/components/system-panels.js` (About) |
+| Favicon | `ui/assets/control-tv-mark.svg` |
+| Colors | The default Control theme: variables at the top of `ui/styles/control-theme.css` (`--accent`, `--blue`, `--background`, `--cut`, …). The Classic themes: `ui/styles/main.css` and `ui/styles/motion.css`. The default theme is `theme` in `ui/core/settings.js` |
 | Background photos and sample media | `ui/assets/` and `ui/apps/media-catalog.js` |
 | Featured title on Home | `featured` in `ui/scripts/catalog.js` |
 | Menu icon and name | `packaging/icons/control-os.svg`, `packaging/desktop/*.desktop` |
@@ -449,7 +451,7 @@ Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the 
 
 ```sh
 packaging/build-deb.sh     # writes dist/control-os_<version>_all.deb; needs dpkg-deb and gzip, downloads nothing
-sudo apt install ./dist/control-os_0.4.1_all.deb
+sudo apt install ./dist/control-os_0.5.0_all.deb
 ```
 
 The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser, `xdotool | wmctrl`, and a terminal emulator (`xterm | x-terminal-emulator`, for the Terminal app), and suggests `openbox`. Devices that must not offer a system terminal can leave the terminal out and start the bridge with `--no-terminal` (or set `CONTROL_NO_TERMINAL=1` for the session); the Terminal app then offers only its sandboxed Control Shell. It installs:

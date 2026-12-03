@@ -33,7 +33,7 @@ TERMINAL_MARKER = "control-os-terminal"
 # exactly which terminal emulators exist.
 BASE_TOOLS = ["bash", "env", "readlink", "dirname", "basename", "sed", "cut", "id", "getent", "mkdir", "sh", "cat"]
 ALL_APPS = ["store-crunchyroll", "store-disney-plus", "store-netflix", "store-plex", "store-prime-video", "store-spotify",
-            "store-twitch", "store-youtube"]
+            "store-twitch", "store-xfinity-stream", "store-youtube"]
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 

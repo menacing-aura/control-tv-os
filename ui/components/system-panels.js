@@ -4,6 +4,7 @@ import { canExitSession } from '../core/launcher.js';
 import { getStoreApp } from '../store/catalog.js';
 import { inputs, settingsCategories } from '../scripts/catalog.js';
 import { icon } from '../scripts/icons.js';
+import { logoLockup, logoMark } from '../scripts/brand.js';
 import { actionButton, actions, button, escapeHTML, panel } from './markup.js';
 
 const controls = [
@@ -25,7 +26,7 @@ function labelsFor(state) {
   const { settings, profile } = state;
   const source = inputs.find(({ id }) => id === selectedInput(state));
   const volume = settings.muted ? `Muted · ${settings.volume}%` : `${settings.volume}%`;
-  const themes = { midnight: 'Midnight', dusk: 'Dusk' };
+  const themes = { control: 'Control', midnight: 'Classic', dusk: 'Classic Dusk' };
   const modes = { standard: 'Standard', cinema: 'Cinema' };
   return {
     'control-wifi': `${settings.wifiEnabled ? 'On' : 'Off'} · Simulated`,
@@ -137,7 +138,7 @@ function animationGroup(state) {
 
 function display(state, values, includeAudio) {
   return detail(includeAudio ? 'Display & Sound' : 'Display', 'display',
-    optionGroup('Theme', choice(state, 'theme', 'midnight', 'Midnight'), choice(state, 'theme', 'dusk', 'Dusk'))
+    optionGroup('Theme', choice(state, 'theme', 'control', 'Control'), choice(state, 'theme', 'midnight', 'Classic'), choice(state, 'theme', 'dusk', 'Classic Dusk'))
     + optionGroup('Display mode', choice(state, 'displayMode', 'standard', 'Standard'), choice(state, 'displayMode', 'cinema', 'Cinema'))
     + animationGroup(state)
     + (includeAudio ? volumeControls(state, values) : ''), { width: 'wide-panel' });
@@ -217,8 +218,9 @@ function settings(id, state, values) {
   }
   if (id === 'about') {
     return detail('About Control OS', 'info', `
-      <div class="about"><span class="brand-mark">${icon('brand')}</span>
-        <strong>Control OS</strong><p>Version 0.4.1 Development Preview</p>
+      <div class="about"><span class="about-logo" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</span>
+        <strong>Control OS</strong><p>Version 0.5.0 Development Preview</p>
+        <p class="about-credit">Control TV design by Conake Studio</p>
       </div>`);
   }
 
@@ -273,7 +275,7 @@ function power() {
 function standby(id) {
   const off = id === 'off';
   return `<section class="panel standby-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
-    <span class="brand-mark">${icon('brand')}</span>
+    <span class="brand-mark standby-mark">${logoMark()}</span>
     <h2 id="panel-title">${off ? 'Powered off' : 'Standby'}</h2>
     <p>${off ? 'Control OS is powered off in this preview.' : 'The preview is sleeping.'} Press Enter or Back to ${off ? 'turn it on' : 'wake it'}.</p>
     ${actions(actionButton('close', 'wake', off ? 'Turn on' : 'Wake', 'power', true))}

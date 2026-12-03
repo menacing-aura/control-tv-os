@@ -1,6 +1,6 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.4 Development Preview runs in a browser and includes the launcher, Media Center, App Store, settings, profiles, Control Center, notifications, and full TV-remote support.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.5 Development Preview runs in a browser and includes the launcher, Media Center, App Store, settings, profiles, Control Center, notifications, and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -15,6 +15,16 @@ python3 -m http.server 8000 --directory ui
 ```
 
 Open forwarded port **8000** from the **Ports** panel in GitHub Codespaces. Locally, open `http://localhost:8000/`. There is no package installation or build step.
+
+## Themes and the Control TV logo
+
+Control OS 0.5 opens in the **Control** theme: a robotic HUD look in dark gunmetal with electric cyan and Conake blue. Panels and tiles have angular chamfered corners, the background is a faint circuit grid with data pulses running along it, the focused control gets HUD corner brackets that lock on with a quick servo-like snap and a scan line, and section headings are numbered like a system readout. On the start screen a robot core sits in the featured banner: its visor eye follows whatever you focus, and its readout names the target. Startup is a robotic system boot: the core powers on, the visor opens, system checks report in (`SERVO ARRAY … OK`), and the Control TV logo is revealed. Any key skips it.
+
+Choose the look in **Settings › Display › Theme**: **Control** (default), **Classic** (the 0.4 midnight look with the photo background and glass), or **Classic Dusk**. Saved settings from earlier versions switch to Control once on the first start of 0.5; after that your choice is kept.
+
+Everything follows **Settings › Animations**: **Full** runs the boot, pulses, eye glide, and lock-on; **Reduced** keeps short fades only (the eye and brackets jump instead of gliding, the background holds still); **Off** is completely still and lights the focused tile's edge instead of the moving brackets. The Reduced motion toggle and the system's reduced-motion setting limit Full to Reduced. High contrast keeps solid surfaces and a thicker focus edge. The theme uses CSS, inline SVG, and one canvas only, with no images, web fonts, or network requests.
+
+The **Control TV** logo by Conake Studio is a robot TV head (a C-shaped screen with antenna ears, a visor, and a cyan eye) beside the CONTROL TV wordmark and the byline “by Conake Studio”, with “Co” in Conake blue (`#1d63f0`). It appears on the boot screen, in the top bar (the eye follows focus), in **Settings › About**, on the standby screen, and as the favicon. The files are in [docs/brand/](docs/brand/) (`control-tv-logo.svg`, `control-tv-wordmark.svg`, `control-tv-mark.svg`) and in `ui/assets/`. The product is still called Control OS; Control TV is the logo and brand mark.
 
 ## Keyboard and remote controls
 
@@ -86,7 +96,7 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 
 ### Store apps
 
-The App Store catalog has 23 apps, alongside the 8 included with Control OS.
+The App Store catalog has 24 apps, alongside the 8 included with Control OS.
 
 | App | Category | What you can do |
 | --- | --- | --- |
@@ -97,6 +107,7 @@ The App Store catalog has 23 apps, alongside the 8 included with Control OS.
 | Prime Video | Entertainment · Streaming | Opens Prime Video (`primevideo.com`). Needs DRM. |
 | Disney+ | Entertainment · Streaming | Opens Disney+ (`disneyplus.com`). Needs DRM. |
 | Crunchyroll | Entertainment · Streaming | Opens Crunchyroll (`crunchyroll.com`) for anime. Needs DRM. |
+| Xfinity Stream | Entertainment · Streaming | Opens Xfinity Stream (`xfinity.com/stream`) for live TV, On Demand, and cloud DVR with your own Xfinity ID. Needs DRM; Linux playback may be limited and some content plays only at home. |
 | Plex | Entertainment · Streaming | Opens the Plex web app (`app.plex.tv`) for your own Plex Media Server. |
 | Night Radio | Entertainment | Play the bundled late-night station with a live audio visualizer. Follows system volume and mute. |
 | Ambient | Entertainment | Show a slow landscape slideshow with a clock. Previous and Next change the scene. Full screen hides the bars; Esc exits it. |
@@ -136,7 +147,7 @@ Up and Down recall earlier commands, Tab completes commands and app names, Esc c
 
 ### Streaming apps
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, and Plex are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, and Plex are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
 
 - **On a Control OS device** (started with `scripts/control-os-session.sh`), the [launch bridge](#linux-launcher) opens the service full screen in its own Chromium or Chrome window.
 - **In the browser preview**, the service opens in a new window. If the browser blocks the pop-up, a notification appears and the launch screen focuses an **Open** button that tries again. You can also allow pop-ups for the preview.
@@ -145,7 +156,8 @@ Press **Back** on the launch screen to return to Control OS, or **Open again** t
 
 Notes:
 
-- **Netflix, Spotify, Prime Video, and Disney+ need Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or the service shows a playback error. The launcher prefers Google Chrome for these apps when it is installed (`"drm": true` in `configs/apps.json`).
+- **Netflix, Spotify, Prime Video, Disney+, Crunchyroll, and Xfinity Stream need Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or the service shows a playback error. The launcher prefers Google Chrome for these apps when it is installed (`"drm": true` in `configs/apps.json`).
+- **Xfinity Stream** needs your own Xfinity ID and an Xfinity TV plan. Xfinity officially lists Chrome, Firefox, Edge, and Safari on Windows and macOS, so playback on Linux may be limited or refused for some titles, and some channels and recordings play only at home on your Xfinity network.
 - **YouTube’s TV interface** redirects ordinary desktop browsers to the regular site. The Linux launcher sends a TV user agent for YouTube (set in `configs/apps.json`), so it stays in the remote-friendly interface. In the browser preview you may land on regular YouTube.
 
 ### Add a store app
@@ -213,13 +225,13 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.4.1_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.5.0_all.deb
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.4.1_all.deb
+sudo apt install ./dist/control-os_0.5.0_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

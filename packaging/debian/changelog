@@ -1,3 +1,22 @@
+control-os (0.5.0) unstable; urgency=medium
+
+  * New default "Control" theme: a robotic HUD look in gunmetal with
+    electric cyan and Conake blue. Chamfered panels and tiles, a circuit
+    grid background with data pulses, HUD corner brackets that lock on to
+    the focused control with servo-like motion, numbered section headings,
+    and a robot core on the start screen whose visor eye follows focus.
+  * Robotic boot sequence: the core powers on, the visor opens, system
+    checks report in, and the Control TV logo is revealed. Any key skips.
+  * The 0.4 look stays available as Classic and Classic Dusk in
+    Settings > Display > Theme. Saved settings move to Control once.
+  * Control TV logo by Conake Studio in the boot screen, top bar, About,
+    standby, and favicon; SVG files in docs/brand/ and ui/assets/.
+  * New App Store launcher: Xfinity Stream (xfinity.com/stream), 24 apps.
+  * All of it follows Animations Full / Reduced / Off and the system's
+    reduced-motion setting; Off keeps a still, lit focus edge.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Wed, 02 Dec 2026 22:11:23 -0500
+
 control-os (0.4.1) unstable; urgency=medium
 
   * New App Store app: Terminal. On a Control OS device it opens the

@@ -1,4 +1,4 @@
-/* Control OS 0.3 look: living background, glass, neon focus, and motion.
+/* Control OS Classic look (0.3): living background, glass, neon focus, and motion.
    Animations use transform, the individual translate/scale/rotate properties, and opacity only.
    <html data-motion="full | reduced | off"> is set by ui/core/motion.js. */
 
@@ -28,122 +28,7 @@ body { background: var(--background); }
   z-index: 1;
 }
 
-/* ---------- Boot ---------- */
-
-.boot {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    radial-gradient(60rem 40rem at 50% 55%, #1a2440 0%, transparent 60%),
-    radial-gradient(40rem 30rem at 30% 30%, #2a1c4a 0%, transparent 60%),
-    #07090f;
-}
-
-.boot-core {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 1.4rem;
-}
-
-.boot-logo {
-  inline-size: 9.5rem;
-  block-size: 9.5rem;
-  overflow: visible;
-}
-
-.boot-orbit, .boot-mark {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
-.boot-orbit { transform-origin: 60px 60px; }
-
-.boot-word {
-  display: flex;
-  align-items: baseline;
-  color: #f4f5f2;
-  font-size: 3rem;
-  font-weight: 650;
-  letter-spacing: -0.05em;
-}
-
-.boot-word strong {
-  display: flex;
-  margin-inline-start: 0.25em;
-  font-weight: inherit;
-  background: linear-gradient(100deg, #e3ff9a, #86ded1 55%, #c0abff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.boot-word span { display: inline-block; }
-.boot-gap { inline-size: 0.05em; }
-
-.boot-bar {
-  inline-size: 14rem;
-  block-size: 0.18rem;
-  overflow: hidden;
-  background: #ffffff14;
-  border-radius: 1rem;
-}
-
-.boot-bar > span {
-  display: block;
-  block-size: 100%;
-  background: linear-gradient(90deg, #e3ff9a, #86ded1, #c0abff);
-  border-radius: inherit;
-  transform-origin: left;
-}
-
-.boot-burst {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  inline-size: 30rem;
-  aspect-ratio: 1;
-  margin: -15rem 0 0 -15rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, #86ded155 0%, #6f5bff22 35%, transparent 65%);
-  opacity: 0;
-}
-
-:root[data-motion="full"] .boot.is-playing .boot-orbit {
-  animation: boot-draw 1.1s var(--ease-out) both, boot-spin 6s linear infinite;
-}
-:root[data-motion="full"] .boot.is-playing .boot-mark { animation: boot-draw 0.95s var(--ease-out) 0.15s both; }
-:root[data-motion="full"] .boot.is-playing .boot-mark-inner { animation-delay: 0.45s; }
-:root[data-motion="full"] .boot.is-playing .boot-logo { animation: boot-pop 0.9s var(--ease-spring) both; }
-:root[data-motion="full"] .boot.is-playing .boot-word span {
-  animation: boot-letter 0.6s var(--ease-spring) both;
-}
-:root[data-motion="full"] .boot.is-playing .boot-word > span:nth-child(1) { animation-delay: 0.35s; }
-:root[data-motion="full"] .boot.is-playing .boot-word > span:nth-child(2) { animation-delay: 0.39s; }
-:root[data-motion="full"] .boot.is-playing .boot-word > span:nth-child(3) { animation-delay: 0.43s; }
-:root[data-motion="full"] .boot.is-playing .boot-word > span:nth-child(4) { animation-delay: 0.47s; }
-:root[data-motion="full"] .boot.is-playing .boot-word > span:nth-child(5) { animation-delay: 0.51s; }
-:root[data-motion="full"] .boot.is-playing .boot-word > span:nth-child(6) { animation-delay: 0.55s; }
-:root[data-motion="full"] .boot.is-playing .boot-word > span:nth-child(7) { animation-delay: 0.59s; }
-:root[data-motion="full"] .boot.is-playing .boot-word strong span:first-child { animation-delay: 0.7s; }
-:root[data-motion="full"] .boot.is-playing .boot-word strong span:last-child { animation-delay: 0.76s; }
-:root[data-motion="full"] .boot.is-playing .boot-bar > span { animation: boot-load 1.45s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both; }
-:root[data-motion="full"] .boot.is-playing .boot-burst { animation: boot-burst 1.6s var(--ease-out) 0.2s both; }
-
-.boot.is-leaving { opacity: 0; transition: opacity 0.5s ease; }
-:root[data-motion="full"] .boot.is-leaving .boot-core { scale: 1.12; transition: scale 0.5s var(--ease-out); }
-:root[data-motion="reduced"] .boot.is-leaving { transition-duration: 0.2s !important; }
-
-@keyframes boot-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes boot-spin { to { rotate: 360deg; } }
-@keyframes boot-pop { from { opacity: 0; scale: 0.6; } to { opacity: 1; scale: 1; } }
-@keyframes boot-letter { from { opacity: 0; translate: 0 0.6em; scale: 0.7; } to { opacity: 1; translate: 0 0; scale: 1; } }
-@keyframes boot-load { from { scale: 0 1; } to { scale: 1 1; } }
-@keyframes boot-burst { 0% { opacity: 0; scale: 0.4; } 45% { opacity: 1; } 100% { opacity: 0.55; scale: 1.25; } }
+/* ---------- Boot: see control-theme.css (the robotic power-on is shared by every theme) ---------- */
 
 /* The shell rises in as the splash leaves. */
 :root[data-motion="full"] body.shell-intro .top-bar { animation: drop-in 0.7s var(--ease-out) both; }

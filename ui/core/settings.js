@@ -1,9 +1,11 @@
 const storageKey = 'control-os.settings.v1';
+// Saved settings from before 0.5.0 (no schema) move to the new Control theme once; after that the choice sticks.
+const schema = 2;
 
 const defaults = Object.freeze({
   volume: 65,
   muted: false,
-  theme: 'midnight',
+  theme: 'control',
   displayMode: 'standard',
   wifiEnabled: true,
   bluetoothEnabled: false,
@@ -16,7 +18,7 @@ const defaults = Object.freeze({
 });
 
 const choices = {
-  theme: ['midnight', 'dusk'],
+  theme: ['control', 'midnight', 'dusk'],
   displayMode: ['standard', 'cinema'],
   animations: ['full', 'reduced', 'off'],
   selectedInput: [null, 'hdmi-1', 'hdmi-2', 'hdmi-3', 'av-other'],
@@ -97,6 +99,7 @@ function read(storage) {
 
 export function createSettingsStore({ storage = defaultStorage() } = {}) {
   const saved = read(storage);
+  if (saved.settings && saved.schema !== schema) saved.settings = { ...saved.settings, theme: defaults.theme };
   let settings = normalizeSettings(saved.settings);
   let profile = saved.profile === 'guest' ? 'guest' : 'main';
   let mainActivity = normalizeActivity(saved.mainActivity, true);
@@ -112,7 +115,7 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
   }
 
   function serialize() {
-    return JSON.stringify({ settings, profile, mainActivity: normalizeActivity(mainActivity, true) });
+    return JSON.stringify({ schema, settings, profile, mainActivity: normalizeActivity(mainActivity, true) });
   }
 
   let current = snapshot();

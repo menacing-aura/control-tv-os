@@ -3,13 +3,11 @@ import { storeApps } from '../store/catalog.js';
 import { actionButton, actions, button, escapeHTML, iconButton, panel } from '../components/markup.js';
 import { featured, inputs, quickControls, sections, settingsCategories } from './catalog.js';
 import { icon } from './icons.js';
+import { logoLockup } from './brand.js';
 
 export function renderHeader() {
   return `
-    <div class="brand">
-      <span class="brand-mark">${icon('brand')}</span>
-      <span>Control <strong>OS</strong></span>
-    </div>
+    <div class="brand" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</div>
     <nav class="primary-nav" aria-label="Main navigation">
       ${sections.map(({ id, title }) => button('section', id, title, 'nav-item')).join('')}
     </nav>
@@ -26,6 +24,27 @@ export function renderHeader() {
     </div>`;
 }
 
+
+// The Control theme's robot core: a visor whose eye follows the focused control (--look-x and
+// --look-y, set by ui/core/motion.js) and a readout naming what it has locked on to.
+function robotCore() {
+  return `<div class="robot-core" aria-hidden="true">
+    <svg viewBox="0 0 200 200" fill="none">
+      <defs><linearGradient id="core-eye-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#1d63f0"/></linearGradient></defs>
+      <circle class="core-ring core-ring-a" cx="100" cy="100" r="94" stroke="#38e1ff" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="70 14 10 14"/>
+      <circle class="core-ring core-ring-b" cx="100" cy="100" r="83" stroke="#38e1ff" stroke-opacity=".28" stroke-width="7" stroke-dasharray="1.2 6.4"/>
+      <path d="M100 2v10M100 188v10M2 100h10M188 100h10" stroke="#38e1ff" stroke-opacity=".6" stroke-width="2"/>
+      <path class="core-housing" d="M72 46h56l26 26v56l-26 26H72l-26-26V72z" fill="#08101b" fill-opacity=".92" stroke="#dfe8f5" stroke-opacity=".55" stroke-width="2.5"/>
+      <path d="M87 46 76 28M113 46l11-18" stroke="url(#core-eye-gradient)" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="75.5" cy="27" r="3.5" fill="#38e1ff"/><circle cx="124.5" cy="27" r="3.5" fill="#1d63f0"/>
+      <rect x="56" y="86" width="88" height="28" rx="6" fill="#02070d" stroke="url(#core-eye-gradient)" stroke-width="2"/>
+      <g class="core-eye"><rect x="82" y="91" width="36" height="18" rx="9" fill="#38e1ff" opacity=".28"/><rect class="core-pupil" x="88" y="94.5" width="24" height="11" rx="5.5" fill="url(#core-eye-gradient)"/><rect x="92" y="96.5" width="6" height="3" rx="1.5" fill="#e9fbff"/></g>
+      <path d="M82 134h36" stroke="#dfe8f5" stroke-opacity=".4" stroke-width="2.5" stroke-dasharray="5 4"/>
+    </svg>
+    <p class="core-readout"><span>Core online</span><strong data-core-target>Standing by</strong></p>
+  </div>`;
+}
+
 function hero() {
   return `
     <section class="hero ${featured.artwork}" aria-labelledby="featured-title">
@@ -39,6 +58,7 @@ function hero() {
           ${actionButton('details', featured.id, 'Details', 'info')}
         </div>
       </div>
+      ${robotCore()}
     </section>`;
 }
 

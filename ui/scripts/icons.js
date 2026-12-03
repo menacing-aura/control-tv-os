@@ -61,6 +61,7 @@ const drawings = {
   'stream-film': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14m9-14v14M3 9.5h4.5m9 0H21M3 14.5h4.5m9 0H21"/>',
   'stream-star': '<path d="m11 3.5 1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15v5m-2.5-2.5h5"/>',
   'stream-crescent': '<circle cx="12" cy="12" r="8.5"/><path d="M15.6 8.4a4.6 4.6 0 1 0 0 7.2 3.6 3.6 0 1 1 0-7.2z" fill="currentColor" stroke="none"/>',
+  'stream-signal': '<rect x="3" y="7" width="18" height="12.5" rx="2.5"/><path d="M8.5 3.5 12 7l3.5-3.5"/><path d="M8 13.25h.01M10.5 11a3.2 3.2 0 0 1 0 4.5m2.4-6.8a6.4 6.4 0 0 1 0 9.1"/><circle cx="8" cy="13.25" r="1.1" fill="currentColor" stroke="none"/>',
   'stream-server': '<rect x="3.5" y="4" width="17" height="7" rx="1.75"/><rect x="3.5" y="13" width="17" height="7" rx="1.75"/><path d="m11 5.9 3.2 1.6-3.2 1.6z" fill="currentColor" stroke="none"/><path d="M7 7.5h.5m-.5 9h.5m4 0h6"/>',
   trivia: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M10 7.9a2 2 0 1 1 2.9 1.8c-.6.3-.9.7-.9 1.3v.3"/><circle cx="12" cy="13.4" r=".85" fill="currentColor" stroke="none"/>',
   four: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8" cy="9.25" r="1.6"/><circle cx="12" cy="9.25" r="1.6"/><circle cx="16" cy="9.25" r="1.6" fill="currentColor"/><circle cx="8" cy="14.75" r="1.6" fill="currentColor"/><circle cx="12" cy="14.75" r="1.6" fill="currentColor"/><circle cx="16" cy="14.75" r="1.6"/>',

@@ -230,7 +230,7 @@ export function mount({ app, root, on, focus, load, save, notify, store, signal,
       `Mode: ${hasBridge() ? 'Control OS device' : 'Browser preview'}`,
       `Apps: ${installed.length} (${fromStore} from App Store)`,
       `Display: ${Math.round(screen.width * (devicePixelRatio || 1))}×${Math.round(screen.height * (devicePixelRatio || 1))}`,
-      `Theme: ${settings.theme === 'dusk' ? 'Dusk' : 'Midnight'} · Animations: ${({ full: 'Full', reduced: 'Reduced', off: 'Off' })[settings.animations] ?? 'Full'}`,
+      `Theme: ${({ control: 'Control', midnight: 'Classic', dusk: 'Classic Dusk' })[settings.theme] ?? 'Control'} · Animations: ${({ full: 'Full', reduced: 'Reduced', off: 'Off' })[settings.animations] ?? 'Full'}`,
       `Uptime: ${minutes} min`,
     ];
     const rows = Math.max(logo.length, facts.length);
