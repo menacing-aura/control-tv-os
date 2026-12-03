@@ -11,10 +11,11 @@ import * as radio from './radio.js';
 import * as snake from './snake.js';
 import * as streaming from './streaming.js';
 import * as sysinfo from './sysinfo.js';
+import * as terminal from './terminal.js';
 import * as trivia from './trivia.js';
 import * as weather from './weather.js';
 
 // Each store app module exports render(context) for its markup and mount(context) for its behavior.
 export const appModules = {
-  ambient, breathe, calculator, clock, converter, four, merge, netcheck, notes, radio, snake, streaming, sysinfo, trivia, weather,
+  ambient, breathe, calculator, clock, converter, four, merge, netcheck, notes, radio, snake, streaming, sysinfo, terminal, trivia, weather,
 };

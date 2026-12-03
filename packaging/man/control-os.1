@@ -1,4 +1,4 @@
-.TH CONTROL-OS 1 "December 2026" "control-os 0.4.0" "User Commands"
+.TH CONTROL-OS 1 "December 2026" "control-os 0.4.1" "User Commands"
 .SH NAME
 control-os \- start the Control OS TV interface
 .SH SYNOPSIS
@@ -35,11 +35,19 @@ Print the version.
 Arrow keys move, Enter selects, and Escape or Backspace go back. Home (or H, F1, or a
 remote's Home button) returns to the start screen from anywhere. Settings, Controllers &
 Remotes shows the Remote guide with every button. In the login session, Home also closes
-streaming and Browser windows; see
+streaming, Browser, and Terminal windows; see
 .BR control-os-home (1).
 A TV maker can remap buttons with a keymap file; see
 .B FILES
 and docs/OEM-INTEGRATION.md in the source.
+.SH TERMINAL
+The Terminal app from the App Store opens the system's terminal emulator full screen with
+your own login shell, through the launch bridge's fixed
+.B POST /terminal
+request; no command ever comes from the interface. It needs a USB or Bluetooth keyboard. Type
+.B exit
+or press Home to come back to Control OS. Without the bridge, as in the browser preview, the
+app runs Control Shell, a sandboxed demo shell that never touches the system.
 .SH EXITING
 Open Control Center with Q (F2 while typing), choose Power, then
 .BR "Exit Control OS" .
@@ -69,6 +77,20 @@ How the Browser app opens pages:
 .B CONTROL_NO_BROWSER=1
 Same as
 .BR \-\-no\-browser .
+.TP
+.B CONTROL_TERMINAL
+The terminal the Terminal app opens instead of the first installed of
+.BR x-terminal-emulator ,
+.BR gnome-terminal ,
+.BR xfce4-terminal ,
+.BR konsole ,
+and
+.BR xterm .
+Only those five names are accepted.
+.TP
+.B CONTROL_NO_TERMINAL=1
+Turn the Terminal app's system terminal off; the launch bridge then refuses it, and the
+app offers only its sandboxed Control Shell.
 .TP
 .B CONTROL_KEYMAP
 A keymap file to use instead of the locations under

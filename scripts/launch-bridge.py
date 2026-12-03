@@ -2,11 +2,14 @@
 """Control OS launch bridge.
 
 A tiny local HTTP service that lets the Control OS interface start streaming apps full screen
-through scripts/control-launch.sh, and the Browser app open web pages through
-scripts/control-browse.sh. It listens on 127.0.0.1 only and accepts these requests:
+through scripts/control-launch.sh, the Browser app open web pages through
+scripts/control-browse.sh, and the Terminal app open the system terminal through
+scripts/control-terminal.sh. It listens on 127.0.0.1 only and accepts these requests:
 
     POST /launch   {"id": "store-youtube"}
     POST /browse   {"url": "https://example.com/"}   http and https addresses only
+    POST /terminal {}   opens the system terminal emulator full screen (fixed action; the body is
+                        ignored, nothing in it is ever run). Off with --no-terminal.
     GET  /health
     POST /home     {}   the Home hotkey was pressed (scripts/control-os-home.sh sends this); counts it
     GET  /home          {"home": <count>}: the interface compares it when it gets focus back
@@ -20,8 +23,10 @@ from a /launch request is ever used. A /browse address is parsed with urllib.par
 http or https, have a host, carry no user name or password, contain no spaces or control
 characters, and be at most 2048 characters; anything else (file:, javascript:, chrome:, data:,
 about:, ...) gets 403. The normalized address is passed to the browse script as one argument.
+POST /terminal runs scripts/control-terminal.sh with no arguments at all: the request cannot name
+a command, a terminal, or a path, and the terminal only ever starts the user's own login shell.
 
-    python3 scripts/launch-bridge.py [--port 8787] [--allow-exit]
+    python3 scripts/launch-bridge.py [--port 8787] [--allow-exit] [--no-terminal]
 
 GET /keymap reads the first of $CONTROL_KEYMAP, /etc/control-os/keymap.json,
 $XDG_CONFIG_HOME/control-os/keymap.json (~/.config), and configs/keymap.json that exists, at most
@@ -48,6 +53,7 @@ HOST = "127.0.0.1"  # Fixed on purpose: the bridge must never be reachable from 
 ROOT = Path(__file__).resolve().parent.parent
 LAUNCHER = ROOT / "scripts" / "control-launch.sh"
 BROWSER = ROOT / "scripts" / "control-browse.sh"
+TERMINAL = ROOT / "scripts" / "control-terminal.sh"
 CONFIG = Path(os.environ.get("CONTROL_APPS_CONFIG", ROOT / "configs" / "apps.json"))
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
@@ -128,8 +134,27 @@ def browse(url, dry_run):
     return run_script(BROWSER, url, dry_run)
 
 
+def terminal_available():
+    """Return the terminal control-terminal.sh would open, or None. Runs the script's --check only."""
+    if not TERMINAL.exists():
+        return None
+    try:
+        result = subprocess.run([str(TERMINAL), "--check"], capture_output=True, text=True, timeout=5, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    first = result.stdout.strip().split()
+    return os.path.basename(first[0]) if first else None
+
+
+def open_terminal(dry_run):
+    return run_script(TERMINAL, None, dry_run)
+
+
 def run_script(script, argument, dry_run):
-    command = [str(script), argument]
+    # A fixed script path and at most one validated argument; never a shell.
+    command = [str(script)] if argument is None else [str(script), argument]
     env = dict(os.environ)
     if dry_run:
         env["CONTROL_LAUNCH_DRY_RUN"] = "1"
@@ -151,6 +176,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "ControlOSLaunchBridge/1.0"
     dry_run = False
     exit_pid = None  # The session to signal on POST /exit; None when exiting is not allowed.
+    allow_terminal = True  # False with --no-terminal: POST /terminal answers 403.
     home_count = 0  # How many times the Home hotkey was pressed (POST /home).
     home_lock = threading.Lock()
 
@@ -227,12 +253,13 @@ class Handler(BaseHTTPRequestHandler):
             "dryRun": self.dry_run,
             "canExit": self.exit_pid is not None,
             "canBrowse": BROWSER.exists(),
+            "canTerminal": self.allow_terminal and terminal_available() is not None,
         })
 
     def do_POST(self):  # noqa: N802
         if not self.guard():
             return
-        if self.path not in ("/launch", "/browse", "/exit", "/home"):
+        if self.path not in ("/launch", "/browse", "/exit", "/home", "/terminal"):
             self.send_json(404, {"ok": False, "error": "not found"})
             return
         # Requiring JSON also forces a CORS preflight, which guard() checks, for any cross-origin page.
@@ -241,6 +268,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/exit":
             self.exit_session()
+            return
+        if self.path == "/terminal":
+            self.terminal()
             return
         if self.path == "/home":
             with Handler.home_lock:
@@ -297,6 +327,33 @@ class Handler(BaseHTTPRequestHandler):
             response["command"] = output
         self.send_json(200, response)
 
+    def terminal(self):
+        # The body is never used: there is nothing a request can choose about the terminal.
+        if not self.allow_terminal:
+            self.send_json(403, {"ok": False, "error": "terminal not allowed"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = -1
+        if length < 0 or length > MAX_BODY:
+            self.send_json(400, {"ok": False, "error": "invalid body"})
+            return
+        if length:
+            self.rfile.read(length)  # Read and thrown away.
+        name = terminal_available()
+        if name is None:
+            self.send_json(503, {"ok": False, "error": "no terminal emulator installed"})
+            return
+        ok, output = open_terminal(self.dry_run)
+        if not ok:
+            self.send_json(500, {"ok": False, "error": "terminal failed"})
+            return
+        response = {"ok": True, "terminal": name, "dryRun": self.dry_run, "home": Handler.home_count}
+        if self.dry_run:
+            response["command"] = output
+        self.send_json(200, response)
+
     def exit_session(self):
         if self.exit_pid is None:
             self.send_json(403, {"ok": False, "error": "exit not allowed"})
@@ -316,6 +373,11 @@ def main():
         action="store_true",
         help="let POST /exit end the Control OS session that started this bridge (its parent process)",
     )
+    parser.add_argument(
+        "--no-terminal",
+        action="store_true",
+        help="refuse POST /terminal, for devices that must not offer a system terminal",
+    )
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
@@ -325,6 +387,7 @@ def main():
     allowed_ids()  # Fail early when apps.json is missing or invalid.
 
     Handler.dry_run = os.environ.get("CONTROL_BRIDGE_DRY_RUN") == "1"
+    Handler.allow_terminal = not args.no_terminal and os.environ.get("CONTROL_NO_TERMINAL") != "1"
     parent = os.getppid()
     Handler.exit_pid = parent if args.allow_exit and parent > 1 else None
     server = ThreadingHTTPServer((HOST, args.port), Handler)

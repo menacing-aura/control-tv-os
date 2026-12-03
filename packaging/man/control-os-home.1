@@ -1,4 +1,4 @@
-.TH CONTROL-OS-HOME 1 "December 2026" "control-os 0.4.0" "User Commands"
+.TH CONTROL-OS-HOME 1 "December 2026" "control-os 0.4.1" "User Commands"
 .SH NAME
 control-os-home \- the Control OS Home button: close app windows and return to Control OS
 .SH SYNOPSIS
@@ -10,16 +10,19 @@ control-os-home \- the Control OS Home button: close app windows and return to C
 In the Control OS login session, openbox runs
 .B control-os-home
 when Home, a remote's Home button (XF86HomePage), or Super+H is pressed, from any window.
-It tells the Control OS launch bridge that Home was pressed, closes the streaming and
-Browser windows that Control OS opened, brings the Control OS window to the front, and
+It tells the Control OS launch bridge that Home was pressed, closes the streaming,
+Browser, and Terminal windows that Control OS opened, brings the Control OS window to the front, and
 presses F1 in it, which the interface maps to Home.
 .PP
 Only windows recorded in
 .I ~/.local/share/control-os/run/
 by
 .BR control-os-launch (1)
-and the Browser app are closed, and only while the recorded process still runs with the
-recorded browser profile. Other windows and your everyday browser are never closed.
+and the Browser and Terminal apps are closed, and only while the recorded process still runs
+with the recorded browser profile, or for the Terminal app as the
+.B control-os-terminal
+login shell, which is sent SIGHUP so the terminal window closes. Other windows, your
+everyday browser, and other terminals are never closed.
 .PP
 .B wmctrl
 or
@@ -41,7 +44,9 @@ Close app windows only.
 .SH FILES
 .TP
 .I ~/.local/share/control-os/run/*.pid
-One record per open app window: the browser's process id and profile.
+One record per open app window: the browser's process id and profile, or for the
+Terminal app the shell's process id and
+.BR match:control-os-terminal .
 .TP
 .I ~/.local/share/control-os/run/bridge.port
 The port of the running launch bridge.

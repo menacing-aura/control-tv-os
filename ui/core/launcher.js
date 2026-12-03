@@ -152,3 +152,26 @@ export async function openWebPage(text) {
 export function hasBridge() {
   return bridgeEndpoint() !== null;
 }
+
+// Asks the launch bridge to open the system's terminal emulator full screen (POST /terminal).
+// The request carries nothing the bridge would run: the terminal and the shell are fixed on the
+// device. Resolves to 'native' when it opened, 'unavailable' when the bridge has no terminal or
+// refuses it (--no-terminal), or 'preview' when there is no bridge, as in the browser preview.
+export async function openTerminal({ signal } = {}) {
+  const endpoint = bridgeEndpoint(globalThis.location, '/terminal');
+  if (!endpoint) return 'preview';
+  const timeout = AbortSignal.timeout(bridgeTimeout * 4);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: signal && AbortSignal.any ? AbortSignal.any([signal, timeout]) : timeout,
+    });
+    const result = await response.json().catch(() => null);
+    noteHome(result);
+    return response.ok && result?.ok === true ? 'native' : 'unavailable';
+  } catch {
+    return signal?.aborted ? 'aborted' : 'unavailable';
+  }
+}

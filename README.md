@@ -86,6 +86,8 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 
 ### Store apps
 
+The App Store catalog has 23 apps, alongside the 8 included with Control OS.
+
 | App | Category | What you can do |
 | --- | --- | --- |
 | YouTube | Entertainment · Streaming | Opens YouTube’s TV interface (`youtube.com/tv`). See [Streaming apps](#streaming-apps). |
@@ -107,11 +109,30 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 | Notes | Utilities | Write short notes with a keyboard or the on-screen keyboard. |
 | Unit Converter | Utilities | Convert length, weight, temperature, and volume. |
 | Network Check | Utilities | Latency, jitter, and download speed against the free `speed.cloudflare.com` test service (no account), with what the connection can stream. Runs only when you select **Run check**. |
+| Terminal | Utilities | On a Control OS device, opens the system’s terminal emulator full screen with your login shell (needs a keyboard; type `exit` or press Home to come back). In the browser preview, or with only a remote, runs **Control Shell**, a sandboxed shell with `help`, `ls`, `open <app>`, `about`, history, Tab completion, and an on-screen keyboard. See [Terminal](#terminal). |
 | System Info | Utilities | Control OS version, display (resolution, refresh rate, HDR), device, and storage details, plus **Remote test**, which shows the key name, code, and action of every button you press. |
 | Weather | Lifestyle | Current conditions and a five-day forecast from the free [Open-Meteo](https://open-meteo.com/) API, which needs no key. Shows the last loaded forecast when offline. |
 | Breathe | Lifestyle | A guided breathing session of one, three, or five minutes. |
 
 While a game is playing, the arrow keys control the game. Press Enter or Esc to pause, and the arrow keys move focus again.
+
+### Terminal
+
+**On a Control OS device** (started with `control-os` or the TV session), opening Terminal asks the launch bridge for `POST /terminal`. The bridge runs [scripts/control-terminal.sh](scripts/control-terminal.sh) with no arguments, which opens the first installed of `x-terminal-emulator`, `gnome-terminal`, `xfce4-terminal`, `konsole`, and `xterm` full screen with your own login shell. The request carries nothing the bridge would run: there is no endpoint that executes a command. Terminal needs a USB or Bluetooth keyboard; the app says so, and offers Control Shell to remote-only users. Type `exit`, or press **Home** on the remote in the TV session, to come back. Set `CONTROL_TERMINAL` to one of those five names to choose the terminal, or `CONTROL_NO_TERMINAL=1` (or the bridge's `--no-terminal`) to turn the system terminal off.
+
+**Control Shell** runs everywhere else, and whenever you choose it. It is drawn by the interface and only knows its own commands, so it never touches your computer or the device:
+
+| Command | What it does |
+| --- | --- |
+| `help` | Lists the commands. |
+| `ls`, `ls -l`, `apps` | Lists the installed apps. |
+| `open <app>` | Opens an app by name, for example `open weather`. |
+| `about` (`neofetch`) | Control OS version, mode, apps, display, theme, and uptime. |
+| `date`, `echo`, `whoami`, `pwd`, `uname [-a]`, `history` | What you’d expect. |
+| `settings`, `home`, `exit` | Open Settings, go to the start screen, or leave Control Shell. |
+| `clear` (Ctrl+L) | Clears the screen. |
+
+Up and Down recall earlier commands, Tab completes commands and app names, Esc clears the line, and Back or Esc on an empty line leaves. With only a remote, use the on-screen keyboard and the **Run** and **Complete** buttons. Output animates with **Settings › Animations** (Full slides, Reduced fades, Off is still). Command history is saved to the profile.
 
 ### Streaming apps
 
@@ -146,7 +167,8 @@ These scripts run Control OS on a Linux device with Chromium or Google Chrome. T
 | [scripts/control-os-xsession.sh](scripts/control-os-xsession.sh) | The login-screen session: keeps the screen awake, starts a small window manager if one is installed (`openbox`, for example), and runs the session script with `--session`. |
 | [scripts/control-launch.sh](scripts/control-launch.sh) | `control-launch.sh <app-id>` starts one streaming app full screen. Only ids in `configs/apps.json` are accepted. |
 | [scripts/control-browse.sh](scripts/control-browse.sh) | `control-browse.sh <url>` opens one http or https page full screen for the Browser app, with its own profile. |
-| [scripts/control-os-home.sh](scripts/control-os-home.sh) | The Home hotkey (`control-os-home`): closes the streaming and Browser windows Control OS opened and brings Control OS back. `--dry-run` shows what it would do. |
+| [scripts/control-terminal.sh](scripts/control-terminal.sh) | Opens the system terminal emulator full screen for the Terminal app. Takes no command; `--check` prints which terminal it would open. |
+| [scripts/control-os-home.sh](scripts/control-os-home.sh) | The Home hotkey (`control-os-home`): closes the streaming, Browser, and Terminal windows Control OS opened and brings Control OS back. `--dry-run` shows what it would do. |
 | [scripts/launch-bridge.py](scripts/launch-bridge.py) | A small local service the interface calls to start an app. |
 | [configs/apps.json](configs/apps.json) | The allowed apps: id, URL, launch mode (`kiosk` or `app`), optional user agent, and whether the app needs DRM. |
 | [configs/keymap.example.json](configs/keymap.example.json) | An example remote keymap. Copy it to `/etc/control-os/keymap.json` to remap buttons. |
@@ -160,6 +182,8 @@ The launcher looks for `chromium`, `chromium-browser`, `google-chrome-stable`, `
 | `CONTROL_BROWSER_FLAGS` | Extra browser flags, separated by spaces, such as `--ozone-platform=wayland`. |
 | `CONTROL_UI_PORT`, `CONTROL_BRIDGE_PORT` | Ports for the interface (default `8000`) and the bridge (default `8787`). A busy default port moves to the next free one; a port set here must be free. |
 | `CONTROL_BROWSE_MODE` | `app` (default) opens Browser pages in a full-screen window without a toolbar; `window` uses a full-screen window with tabs and an address bar. |
+| `CONTROL_TERMINAL` | The terminal the Terminal app opens: `x-terminal-emulator`, `gnome-terminal`, `xfce4-terminal`, `konsole`, or `xterm`. Other names are refused. |
+| `CONTROL_NO_TERMINAL=1` | Turn off the Terminal app's system terminal (the bridge answers `POST /terminal` with `403`); Control Shell still works. |
 | `CONTROL_NO_BROWSER=1` | Same as `--no-browser`: start the server and bridge, print the address, and wait. |
 | `CONTROL_NO_BRIDGE=1` | Run the session without the bridge. Streaming apps then open in a browser window. |
 | `CONTROL_LAUNCH_DRY_RUN=1` | Print the commands instead of running them. |
@@ -172,9 +196,11 @@ The session opens the interface at `http://127.0.0.1:8000/?bridge=8787`. When th
 The bridge is deliberately narrow:
 
 - It listens on `127.0.0.1` only, and rejects requests whose `Host` or `Origin` is not this machine.
-- It accepts `POST /launch` with a JSON `id`, `POST /browse` with a JSON `url`, `GET /health`, `POST /home` and `GET /home` (the Home hotkey count), and `GET /keymap` (the TV maker's keymap, read only from fixed paths). Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
+- It accepts `POST /launch` with a JSON `id`, `POST /browse` with a JSON `url`, `POST /terminal` (a fixed action with no parameters), `GET /health`, `POST /home` and `GET /home` (the Home hotkey count), and `GET /keymap` (the TV maker's keymap, read only from fixed paths). Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
 - It runs `scripts/control-launch.sh` with the id as a single argument, without a shell. Streaming URLs and commands always come from `configs/apps.json`, never from the request.
 - `POST /browse` parses the address with Python's `urllib.parse` and accepts it only when the scheme is `http` or `https`, it has a host, no user name or password, no spaces, control characters, or backslashes, and at most 2048 characters. Anything else, such as `file:`, `javascript:`, `chrome:`, `data:`, or `about:`, gets `403`. The normalized address goes to `scripts/control-browse.sh` as a single argument, without a shell, and the script checks it again.
+
+- `POST /terminal` runs `scripts/control-terminal.sh` with no arguments at all, so nothing in the request can choose a command, terminal, or path. It answers `503` when no terminal emulator is installed and `403` with `--no-terminal`.
 
 Run the bridge and Home hotkey tests with `python3 -m unittest discover -s tests -v` (standard library only; no browser starts). The full API and security notes are in [docs/OEM-INTEGRATION.md](docs/OEM-INTEGRATION.md#11-launch-bridge-api).
 
@@ -187,16 +213,16 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.4.0_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.4.1_all.deb
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.4.0_all.deb
+sudo apt install ./dist/control-os_0.4.1_all.deb
 ```
 
-The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).
+The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).
 
 ### Launch
 

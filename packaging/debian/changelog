@@ -1,3 +1,22 @@
+control-os (0.4.1) unstable; urgency=medium
+
+  * New App Store app: Terminal. On a Control OS device it opens the
+    system's terminal emulator full screen (x-terminal-emulator,
+    gnome-terminal, xfce4-terminal, konsole, or xterm, the first one
+    installed) with the user's own login shell, through a new fixed
+    POST /terminal bridge request that takes no command or argument.
+    It needs a keyboard. Home closes it like other app windows.
+    Turn it off with --no-terminal or CONTROL_NO_TERMINAL=1.
+  * Without the bridge, as in the browser preview, Terminal runs Control
+    Shell: a sandboxed shell with history, Tab completion, and an
+    on-screen keyboard that lists and opens apps and never touches the
+    system.
+  * New script control-terminal.sh; control-os-home closes the Terminal
+    app's shell with SIGHUP. Bridge and Home tests for both.
+  * Recommends a terminal emulator (xterm | x-terminal-emulator).
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Wed, 02 Dec 2026 22:30:00 -0500
+
 control-os (0.4.0) unstable; urgency=medium
 
   * Remote keys: a central keymap (ui/core/keymap.js) of logical actions

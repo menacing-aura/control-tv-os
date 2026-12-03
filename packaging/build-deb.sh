@@ -43,7 +43,7 @@ install -m 0644 -- "$root/configs/apps.json" "$app/configs/apps.json"
 install -m 0644 -- "$root/configs/keymap.example.json" "$app/configs/keymap.example.json"
 install -m 0644 -- "$root/system/openbox/rc.xml" "$app/system/openbox/rc.xml"
 install -m 0644 -- "$root/VERSION" "$app/VERSION"
-for script in control-os-session.sh control-os-xsession.sh control-launch.sh control-browse.sh control-os-home.sh launch-bridge.py; do
+for script in control-os-session.sh control-os-xsession.sh control-launch.sh control-browse.sh control-terminal.sh control-os-home.sh launch-bridge.py; do
   install -m 0755 -- "$root/scripts/$script" "$app/scripts/$script"
 done
 install -m 0644 -- "$root/scripts/lib/browser.sh" "$app/scripts/lib/browser.sh"

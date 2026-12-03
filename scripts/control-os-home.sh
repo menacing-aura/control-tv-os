@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # The Control OS Home button for the TV session. The window manager runs this when Home,
-# XF86HomePage (a remote's Home button), or Super+H is pressed, even while YouTube, Netflix, or a
-# Browser page is on screen (see system/openbox/rc.xml).
+# XF86HomePage (a remote's Home button), or Super+H is pressed, even while YouTube, Netflix, a
+# Browser page, or the Terminal app is on screen (see system/openbox/rc.xml).
 #
 #   control-os-home [--dry-run] [--no-close] [--no-raise]
 #
-# It tells the launch bridge that Home was pressed (POST /home), closes the streaming and Browser
-# windows Control OS opened, brings the Control OS window to the front, and presses F1 in it, which
-# the interface maps to Home. Only windows that control-launch.sh and control-browse.sh recorded in
-# ~/.local/share/control-os/run/ are closed, and only when the recorded process still runs with the
-# recorded browser profile, so a reused pid or your everyday browser is never touched.
+# It tells the launch bridge that Home was pressed (POST /home), closes the streaming, Browser,
+# and Terminal windows Control OS opened, brings the Control OS window to the front, and presses
+# F1 in it, which the interface maps to Home. Only windows that control-launch.sh,
+# control-browse.sh, and control-terminal.sh recorded in ~/.local/share/control-os/run/ are closed,
+# and only when the recorded process still runs with the recorded browser profile (or, for the
+# Terminal app, as the control-os-terminal shell), so a reused pid, your everyday browser, or
+# another terminal is never touched.
 #
 # wmctrl or xdotool raise the Control OS window; xdotool also presses F1. Without them the windows
 # still close and the window manager shows Control OS again.
@@ -69,7 +71,7 @@ command_line() {
 
 # 2. Close the windows Control OS started.
 close_windows() {
-  local file name pid profile args _ closed=()
+  local file name pid profile args needle signal _ closed=()
   shopt -s nullglob
   for file in "$run"/*.pid; do
     name=$(basename -- "$file" .pid)
@@ -81,7 +83,12 @@ close_windows() {
       continue
     fi
     args=$(command_line "$pid")
-    if [[ -z $args || $args != *"--user-data-dir=$profile"* ]]; then
+    # Browser windows are recognized by their profile; the Terminal app's shell by its name
+    # (a "match:<name>" record, written by control-terminal.sh).
+    if [[ $profile == match:* ]]; then needle=${profile#match:} signal=HUP
+    else needle="--user-data-dir=$profile" signal=TERM
+    fi
+    if [[ -z $args || -z $needle || $args != *"$needle"* ]]; then
       say "stale: $name pid $pid"
       is_dry || rm -f -- "$file"
       continue
@@ -91,7 +98,8 @@ close_windows() {
       continue
     fi
     # The launch bridge starts each app in its own session, so the pid is also the process group.
-    kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+    # A shell ignores TERM, so the Terminal app's shell gets HUP, as if its window closed.
+    kill "-$signal" -- "-$pid" 2>/dev/null || kill "-$signal" "$pid" 2>/dev/null || true
     closed+=("$pid")
     rm -f -- "$file"
     say "close: $name pid $pid"

@@ -64,7 +64,10 @@ const remote = createRemote({
   onAction: handleAction,
 });
 const media = createMedia({ store, notify, focus: remote.focus, onBack: goBack });
-const appStore = createAppStore({ store, notify, appData, focus: remote.focus });
+const appStore = createAppStore({
+  store, notify, appData, focus: remote.focus,
+  openApp: (id) => launchApp(id), goHome: () => goHome(), exit: () => goBack(),
+});
 const overlays = createOverlays({
   host: overlay,
   background: shell,

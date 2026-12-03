@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for scripts/launch-bridge.py, scripts/control-browse.sh, and scripts/control-os-home.sh.
+"""Tests for scripts/launch-bridge.py, control-browse.sh, control-terminal.sh, and control-os-home.sh.
 
     python3 -m unittest discover -s tests -v
 
 Standard library only. Starts the bridge on a free 127.0.0.1 port in dry-run mode (no browser is
 started), plus one run with a fake browser to check what a real launch passes to it. The Home
-hotkey tests use stand-in processes with fake browser profiles; no window manager is needed.
+hotkey tests use stand-in processes with fake browser profiles; no window manager is needed. The
+Terminal tests put stand-in terminal emulators on a minimal PATH; no real terminal opens.
 """
 
 import json
@@ -26,6 +27,11 @@ ROOT = Path(__file__).resolve().parent.parent
 BRIDGE = ROOT / "scripts" / "launch-bridge.py"
 BROWSE = ROOT / "scripts" / "control-browse.sh"
 HOME_SCRIPT = ROOT / "scripts" / "control-os-home.sh"
+TERMINAL_SCRIPT = ROOT / "scripts" / "control-terminal.sh"
+TERMINAL_MARKER = "control-os-terminal"
+# The tools control-terminal.sh needs, linked into a private bin directory so the tests decide
+# exactly which terminal emulators exist.
+BASE_TOOLS = ["bash", "env", "readlink", "dirname", "basename", "sed", "cut", "id", "getent", "mkdir", "sh", "cat"]
 ALL_APPS = ["store-crunchyroll", "store-disney-plus", "store-netflix", "store-plex", "store-prime-video", "store-spotify",
             "store-twitch", "store-youtube"]
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -276,6 +282,178 @@ class RealLaunch(unittest.TestCase):
             self.assertEqual(profile, f"{home}/.local/share/control-os/profiles/browser")
 
 
+def tool_dir(path, terminals=(), links=None):
+    """A bin directory with the base tools and stand-in terminals that print their arguments."""
+    path.mkdir(parents=True, exist_ok=True)
+    for tool in BASE_TOOLS:
+        for folder in ("/usr/bin", "/bin"):
+            source = Path(folder) / tool
+            if source.exists():
+                (path / tool).symlink_to(source)
+                break
+    for name in terminals:
+        fake = path / name
+        fake.write_text('#!/bin/sh\nfor a in "$@"; do printf "%s\\n" "$a"; done > "${CONTROL_TEST_RECORD:-/dev/null}"\n'
+                        'while [ "$#" -gt 0 ] && [ "$1" != "-e" ] && [ "$1" != "-x" ] && [ "$1" != "--" ]; do shift; done\n'
+                        '[ "$#" -gt 0 ] && shift && exec "$@"\nexit 0\n')
+        fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+    for name, target in (links or {}).items():
+        (path / name).symlink_to(path / target)
+    return str(path)
+
+
+class TerminalBridge(unittest.TestCase):
+    """POST /terminal: a fixed action. The request can never choose a command, terminal, or path."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def bridge(self, terminals=(), links=None, env=None, args=()):
+        path = tool_dir(self.root / f"bin{len(list(self.root.iterdir()))}", terminals, links)
+        bridge = Bridge({"CONTROL_BRIDGE_DRY_RUN": "1", "PATH": path, "CONTROL_TERMINAL": "", **(env or {})})
+        if args:  # Restart with extra arguments.
+            bridge.stop()
+            bridge.port = free_port()
+            bridge.process = subprocess.Popen([sys.executable, str(BRIDGE), "--port", str(bridge.port), *args],
+                                              env={**os.environ, "CONTROL_BRIDGE_DRY_RUN": "1", "PATH": path,
+                                                   "CONTROL_TERMINAL": "", **(env or {})},
+                                              stderr=subprocess.DEVNULL)
+            deadline = time.time() + 5
+            while time.time() < deadline:
+                try:
+                    socket.create_connection(("127.0.0.1", bridge.port), timeout=0.2).close()
+                    break
+                except OSError:
+                    time.sleep(0.05)
+        self.addCleanup(bridge.stop)
+        return bridge
+
+    def test_opens_first_terminal_full_screen(self):
+        bridge = self.bridge(["xterm", "konsole"])
+        status, body, _ = bridge.request("POST", "/terminal", {})
+        self.assertEqual(status, 200, body)
+        self.assertEqual(body["terminal"], "konsole")
+        command = shlex.split(body["command"])
+        self.assertIn("--fullscreen", command)
+        self.assertEqual(command[-2:], [str(TERMINAL_SCRIPT), "--shell"])
+        self.assertIsInstance(body["home"], int)
+        self.assertTrue(bridge.request("GET", "/health")[1]["canTerminal"])
+
+    def test_detection_order(self):
+        cases = [
+            (["xterm", "konsole", "xfce4-terminal", "gnome-terminal"], None, "gnome-terminal", "--full-screen"),
+            (["xterm", "konsole", "xfce4-terminal"], None, "xfce4-terminal", "--fullscreen"),
+            (["xterm"], None, "xterm", "-fullscreen"),
+            # x-terminal-emulator comes first and is resolved to the terminal it points at.
+            (["xterm", "konsole"], {"x-terminal-emulator": "xterm"}, "x-terminal-emulator", "-fullscreen"),
+        ]
+        for terminals, links, name, flag in cases:
+            with self.subTest(terminals=terminals, links=links):
+                bridge = self.bridge(terminals, links)
+                status, body, _ = bridge.request("POST", "/terminal", {})
+                self.assertEqual(status, 200, body)
+                self.assertEqual(body["terminal"], name)
+                self.assertIn(flag, shlex.split(body["command"]))
+
+    def test_no_terminal_installed(self):
+        bridge = self.bridge([])
+        status, body, _ = bridge.request("POST", "/terminal", {})
+        self.assertEqual(status, 503)
+        self.assertFalse(body["ok"])
+        self.assertFalse(bridge.request("GET", "/health")[1]["canTerminal"])
+
+    def test_request_cannot_choose_anything(self):
+        bridge = self.bridge(["xterm"])
+        expected = bridge.request("POST", "/terminal", {})[1]["command"]
+        canary = self.root / "pwned"
+        payloads = [
+            {"command": f"touch {canary}"},
+            {"terminal": "sh", "args": ["-c", f"touch {canary}"], "id": "../../bin/sh"},
+            {"shell": f"/bin/sh -c 'touch {canary}'", "cwd": "/", "env": {"SHELL": "/bin/sh"}},
+            [f"$(touch {canary})"],
+            f"`touch {canary}`",
+        ]
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                status, body, _ = bridge.request("POST", "/terminal", payload)
+                self.assertEqual(status, 200, body)
+                self.assertEqual(body["command"], expected)
+                self.assertNotIn("touch", body["command"])
+        status, body, _ = bridge.request("POST", "/terminal", raw=b"{not json; rm -rf /}")
+        self.assertEqual((status, body["command"]), (200, expected))
+        self.assertFalse(canary.exists())
+
+    def test_guarded_like_other_requests(self):
+        bridge = self.bridge(["xterm"])
+        self.assertEqual(bridge.request("POST", "/terminal", {}, {"Content-Type": "text/plain"})[0], 415)
+        self.assertEqual(bridge.request("POST", "/terminal", {}, {"Origin": "https://evil.example"})[0], 403)
+        self.assertEqual(bridge.request("POST", "/terminal", {}, {"Host": "evil.example"})[0], 403)
+        self.assertEqual(bridge.request("POST", "/terminal", raw=b"x" * 5000)[0], 400)
+        self.assertEqual(bridge.request("GET", "/terminal")[0], 404)
+        for path in ("/terminal/", "/terminal?cmd=id", "/terminal/../launch", "/Terminal"):
+            with self.subTest(path=path):
+                self.assertEqual(bridge.request("POST", path, {})[0], 404)
+        self.assertEqual(bridge.request("POST", "/launch", {"id": "terminal"})[0], 403)
+
+    def test_can_be_turned_off(self):
+        for env, args in (({}, ("--no-terminal",)), ({"CONTROL_NO_TERMINAL": "1"}, ())):
+            with self.subTest(env=env, args=args):
+                bridge = self.bridge(["xterm"], env=env, args=args)
+                status, body, _ = bridge.request("POST", "/terminal", {})
+                self.assertEqual((status, body["error"]), (403, "terminal not allowed"))
+                self.assertFalse(bridge.request("GET", "/health")[1]["canTerminal"])
+
+    def test_environment_picks_only_known_terminals(self):
+        bridge = self.bridge(["xterm", "konsole"], env={"CONTROL_TERMINAL": "xterm"})
+        self.assertEqual(bridge.request("POST", "/terminal", {})[1]["terminal"], "xterm")
+        bridge = self.bridge(["xterm"], env={"CONTROL_TERMINAL": "sh"})  # sh exists, but is not a terminal
+        self.assertEqual(bridge.request("POST", "/terminal", {})[0], 503)
+
+
+class TerminalScript(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_script(self, *args, terminals=("xterm",), env=None):
+        path = tool_dir(self.root / f"bin{len(list(self.root.iterdir()))}", terminals)
+        return subprocess.run([str(TERMINAL_SCRIPT), *args], capture_output=True, text=True, timeout=10,
+                              stdin=subprocess.DEVNULL,
+                              env={**os.environ, "PATH": path, "CONTROL_TERMINAL": "", **(env or {})})
+
+    def test_arguments(self):
+        self.assertEqual(self.run_script("--check").returncode, 0)
+        self.assertEqual(self.run_script("--check", terminals=()).returncode, 3)
+        self.assertEqual(self.run_script("-e", "sh").returncode, 2)
+        self.assertEqual(self.run_script("--check", "x").returncode, 2)
+        self.assertEqual(self.run_script("--shell", "sh").returncode, 2)
+
+    def test_real_launch_records_the_shell(self):
+        """Not a dry run: the stand-in terminal runs --shell, which becomes the user's shell."""
+        record = self.root / "args"
+        seen = self.root / "shell"
+        # bash runs as a login shell only when its name starts with "-", and then reads ~/.bash_profile.
+        (self.root / ".bash_profile").write_text(f'printf "%s\\n" "$0" > "{seen}"\n')
+        data = self.root / "data"
+        result = self.run_script(env={"CONTROL_TEST_RECORD": str(record), "SHELL": "/bin/bash",
+                                      "XDG_DATA_HOME": str(data), "HOME": str(self.root), "CONTROL_LAUNCH_DRY_RUN": "0"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        args = record.read_text().splitlines()
+        self.assertIn("-fullscreen", args)
+        self.assertEqual(args[-3:], ["-e", str(TERMINAL_SCRIPT), "--shell"])
+        self.assertEqual(seen.read_text().strip(), f"-{TERMINAL_MARKER}")
+        pid, marker = (data / "control-os" / "run" / "terminal.pid").read_text().split()
+        self.assertTrue(pid.isdigit())
+        self.assertEqual(marker, f"match:{TERMINAL_MARKER}")
+
+
 class HomeHotkey(unittest.TestCase):
     """scripts/control-os-home.sh with stand-in browser processes (fake pids and profiles)."""
 
@@ -349,6 +527,31 @@ class HomeHotkey(unittest.TestCase):
         self.assertIsNotNone(youtube.poll(), "the recorded window should be closed")
         self.assertIsNone(stranger.poll(), "a process with another profile must not be touched")
         self.assertEqual(sorted(p.name for p in self.run_dir.glob("*.pid")), [])
+
+    def fake_terminal_shell(self, argv0):
+        # Like the Terminal app's shell: a login shell named -control-os-terminal that ignores TERM.
+        process = subprocess.Popen([argv0, "-c", "trap '' TERM; while :; do sleep 0.1; done"], executable="/bin/bash",
+                                   start_new_session=True)
+        self.processes.append(process)
+        return process
+
+    def test_closes_the_terminal_shell_with_hup(self):
+        shell = self.fake_terminal_shell(f"-{TERMINAL_MARKER}")
+        other = self.fake_terminal_shell("-bash")
+        self.record("terminal", shell.pid, f"match:{TERMINAL_MARKER}")
+        self.record("terminal-old", other.pid, f"match:{TERMINAL_MARKER}")  # pid reused by another shell
+        self.record("tricky", other.pid, "match:")  # an empty marker must never match everything
+        result = self.home("--dry-run")
+        self.assertIn(f"close: terminal pid {shell.pid}", result.stdout)
+        self.assertIn(f"stale: terminal-old pid {other.pid}", result.stdout)
+        self.assertIn(f"stale: tricky pid {other.pid}", result.stdout)
+        time.sleep(0.3)
+        result = self.home()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        shell.wait(timeout=5)
+        self.assertIsNotNone(shell.poll(), "the Terminal app's shell should be closed")
+        self.assertIsNone(other.poll(), "another shell must not be touched")
+        self.assertEqual(list(self.run_dir.glob("*.pid")), [])
 
     def test_options(self):
         youtube, _ = self.scenario()

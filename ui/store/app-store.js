@@ -6,7 +6,8 @@ import { pageHeading } from '../scripts/views.js';
 
 const tick = 120;
 
-export function createAppStore({ store, notify, appData, focus }) {
+// openApp, goHome, and exit let an app move around Control OS (Terminal's open, home, and exit).
+export function createAppStore({ store, notify, appData, focus, openApp = () => {}, goHome = () => {}, exit = () => {} }) {
   const downloads = new Map();
   let view;
   let active;
@@ -138,6 +139,9 @@ export function createAppStore({ store, notify, appData, focus }) {
       notify,
       focus,
       signal: events.signal,
+      openApp,
+      goHome,
+      exit,
       on: (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...options, signal: events.signal }),
       load: (fallback = {}) => appData.get(app.id, fallback) ?? fallback,
       save: (value) => {

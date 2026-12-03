@@ -218,7 +218,7 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="brand-mark">${icon('brand')}</span>
-        <strong>Control OS</strong><p>Version 0.4.0 Development Preview</p>
+        <strong>Control OS</strong><p>Version 0.4.1 Development Preview</p>
       </div>`);
   }
 

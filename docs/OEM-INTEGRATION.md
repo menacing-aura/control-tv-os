@@ -51,9 +51,10 @@ Control OS is a web interface that runs full screen in Chromium or Google Chrome
 | Launch bridge | `scripts/launch-bridge.py` | `/usr/share/control-os/scripts` | Local HTTP service the interface calls to open apps and pages. |
 | App launcher | `scripts/control-launch.sh` | `/usr/bin/control-os-launch` | Opens one whitelisted streaming app from `configs/apps.json`. |
 | Browser | `scripts/control-browse.sh` | `/usr/share/control-os/scripts` | Opens one http(s) page full screen with its own profile. |
+| Terminal | `scripts/control-terminal.sh` | `/usr/share/control-os/scripts` | Opens the system terminal emulator full screen with the user's login shell, for the Terminal app. Takes no command. |
 | App whitelist | `configs/apps.json` | `/usr/share/control-os/configs/apps.json` | The only apps and URLs the bridge may start. |
 
-Per-user state lives in `${XDG_DATA_HOME:-~/.local/share}/control-os`: `profiles/` (one browser profile per app), `logs/session.log`, and `run/` (`bridge.port` and one `<app-id>.pid` per open app window).
+Per-user state lives in `${XDG_DATA_HOME:-~/.local/share}/control-os`: `profiles/` (one browser profile per app), `logs/session.log`, and `run/` (`bridge.port` and one `<app-id>.pid` per open app window, plus `terminal.pid` while the Terminal app's shell runs).
 
 ## 2. How a button press reaches the interface
 
@@ -377,7 +378,7 @@ Inside the Control OS window, Home is just another key in the keymap. Streaming 
 
 3. `control-os-home` then:
    1. sends `POST /home` to the launch bridge (port from `~/.local/share/control-os/run/bridge.port`), which counts the press;
-   2. closes each window recorded in `run/<name>.pid` by `control-launch.sh` and `control-browse.sh`: only when the recorded process still runs **with the recorded `--user-data-dir` profile**, so a reused pid or another browser is never touched. It sends SIGTERM to the process group, and SIGKILL after two seconds;
+   2. closes each window recorded in `run/<name>.pid` by `control-launch.sh` and `control-browse.sh`: only when the recorded process still runs **with the recorded `--user-data-dir` profile**, so a reused pid or another browser is never touched. It sends SIGTERM to the process group, and SIGKILL after two seconds. The Terminal app's record (`terminal.pid`, written by `control-terminal.sh`) holds `match:control-os-terminal` instead of a profile: it is closed only while that pid is still the login shell named `-control-os-terminal`, and gets SIGHUP, as if its window closed, because shells ignore SIGTERM;
    3. raises the Control OS window (`wmctrl -x -a control-os`, or `xdotool windowactivate`);
    4. presses `F1` in it with `xdotool`, only after checking that the active window's class is `control-os`;
    5. the interface also goes Home when it regains focus and `GET /home` shows a new press.
@@ -448,10 +449,10 @@ Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the 
 
 ```sh
 packaging/build-deb.sh     # writes dist/control-os_<version>_all.deb; needs dpkg-deb and gzip, downloads nothing
-sudo apt install ./dist/control-os_0.4.0_all.deb
+sudo apt install ./dist/control-os_0.4.1_all.deb
 ```
 
-The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser and `xdotool | wmctrl`, and suggests `openbox`. It installs:
+The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser, `xdotool | wmctrl`, and a terminal emulator (`xterm | x-terminal-emulator`, for the Terminal app), and suggests `openbox`. Devices that must not offer a system terminal can leave the terminal out and start the bridge with `--no-terminal` (or set `CONTROL_NO_TERMINAL=1` for the session); the Terminal app then offers only its sandboxed Control Shell. It installs:
 
 | Path | Contents |
 | --- | --- |
@@ -472,9 +473,10 @@ To add files to the package, add them to `packaging/build-deb.sh` next to the ex
 
 | Method and path | Body | Answer | Notes |
 | --- | --- | --- | --- |
-| `GET /health` | | `{"ok": true, "apps": [...], "dryRun": false, "canExit": true, "canBrowse": true, "home": 0}` | Whitelisted app ids from `configs/apps.json`. |
+| `GET /health` | | `{"ok": true, "apps": [...], "dryRun": false, "canExit": true, "canBrowse": true, "canTerminal": true, "home": 0}` | Whitelisted app ids from `configs/apps.json`. |
 | `POST /launch` | `{"id": "store-youtube"}` | `{"ok": true, "id": "...", "home": 0}` | Runs `control-launch.sh <id>`. Unknown id `403`; malformed id or body `400`. URLs always come from `apps.json`. |
 | `POST /browse` | `{"url": "https://example.com/"}` | `{"ok": true, "url": "<normalized>", "home": 0}` | `http`/`https` with a host only; no user info, spaces, control characters, or backslashes; at most 2048 characters. Anything else `403`. |
+| `POST /terminal` | `{}` (ignored) | `{"ok": true, "terminal": "xterm", "home": 0}` | Runs `control-terminal.sh` with **no arguments**: the first installed of `x-terminal-emulator`, `gnome-terminal`, `xfce4-terminal`, `konsole`, `xterm`, full screen, with the user's login shell. No terminal `503`; `--no-terminal` or `CONTROL_NO_TERMINAL=1` `403`. |
 | `POST /home` | `{}` or empty | `{"ok": true, "home": <count>}` | Counts a Home hotkey press. Sent by `control-os-home`. |
 | `GET /home` | | `{"ok": true, "home": <count>}` | The interface compares the count when it regains focus. |
 | `GET /keymap` | | `{"ok": true, "keymap": {...} \| null, "source": "<path>" \| null}` | The keymap override (section 3). A broken file answers `"ok": false` with `"error"`. |
@@ -486,6 +488,7 @@ Security model:
 - Requests with an `Origin` that is not a loopback address get `403`; CORS headers are sent only to loopback origins.
 - `POST` requests must be `Content-Type: application/json`, which forces a CORS preflight for any cross-origin page. Bodies are limited to 4 KB.
 - App ids must match `^[a-z0-9][a-z0-9-]{0,63}$` and be listed in `apps.json`; scripts are started with a single argument and no shell. Web addresses are validated by the bridge and again by `control-browse.sh`.
+- `POST /terminal` is a fixed action, not a command runner: the body is read and thrown away, the script gets no arguments, and the terminal can only be one of five fixed names (`CONTROL_TERMINAL` from the session's environment, never the request). There is no endpoint that runs a command, a path, or shell text from a request.
 - `GET /keymap` reads only the four fixed paths, at most 64 KB, and returns only a JSON object. No path comes from the request.
 - `POST /home` only increments a counter; closing windows is done by `control-os-home`, which acts only on pid records whose process still has the recorded profile.
 - The interface talks to the bridge only when it is itself served from `127.0.0.1` or `localhost` with a `?bridge=` port.
@@ -513,7 +516,8 @@ TV session
 
 - [ ] Auto-login starts the Control OS session; the screen does not blank.
 - [ ] Each streaming app opens full screen; Netflix, Spotify, Prime Video, and Disney+ play protected video in Google Chrome.
-- [ ] Home on the remote closes YouTube, Netflix, a Browser page, and returns to Control OS's start screen; `control-os-home --dry-run` lists only Control OS windows.
+- [ ] Home on the remote closes YouTube, Netflix, a Browser page, and the Terminal app's terminal, and returns to Control OS's start screen; `control-os-home --dry-run` lists only Control OS windows.
+- [ ] With a keyboard connected, App Store › Terminal opens your terminal full screen; `exit` returns to Control OS. With `--no-terminal`, Terminal shows "No terminal on this device" and Control Shell works.
 - [ ] Killing the interface browser restarts it; Control Center › Power › Exit Control OS logs out.
 - [ ] `~/.local/share/control-os/logs/session.log` shows no errors.
 

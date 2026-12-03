@@ -70,6 +70,12 @@ To come back to Control OS:
 - **In the Control OS TV session** (chosen at the login screen): press **Home** on the remote, **Home** on a keyboard, or **Super+H**. The app window closes and the Control OS start screen comes back.
 - **Anywhere else**: close the window with **Alt+F4** or **Ctrl+Shift+Q**. In the browser preview, switch back to the Control OS tab.
 
+## Terminal
+
+**Terminal** (App Store) opens the device's command line full screen. It needs a USB or Bluetooth keyboard: a remote cannot type commands into it. Type `exit`, or press **Home** on the remote in the TV session, to come back to Control OS.
+
+With only a remote, choose **Control Shell** on the Terminal screen (it opens by itself in the browser preview). It is a sandboxed shell with an on-screen keyboard: press **Down** to reach the **Run**, **Complete**, and keyboard buttons, type with the arrows and Enter, and choose **Done** to close the keyboard. On a keyboard, Up and Down recall earlier commands, Tab completes, Esc clears the line, and Back (Esc) on an empty line leaves.
+
 ## Games
 
 - **Snake, Tile Merge:** press Enter to play, the arrows to steer or slide, Enter or Esc to pause.

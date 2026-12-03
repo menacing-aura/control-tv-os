@@ -691,3 +691,111 @@ strong.convert-value { color: var(--accent); }
   .netcheck-main { flex-direction: column; align-items: start; }
   .netcheck-facts { grid-template-columns: repeat(2, minmax(0, auto)); }
 }
+
+/* Terminal: the device's terminal launch screen and the sandboxed Control Shell */
+
+.terminal-app { inline-size: min(100%, 62rem); }
+.terminal-host, .terminal-device { display: grid; gap: 1.1rem; inline-size: 100%; }
+.terminal-device { padding: 0; background: none; border: 0; }
+
+.terminal-keyboard-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--tone) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tone), transparent 70%);
+  border-radius: 0.8rem;
+}
+.terminal-keyboard-note .icon { flex: none; inline-size: 1.4rem; block-size: 1.4rem; color: var(--tone); }
+.terminal-keyboard-note b { color: var(--text); }
+
+.terminal-window {
+  --mono: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  inline-size: 100%;
+  overflow: hidden;
+  background: #05070dee;
+  border: 1px solid color-mix(in srgb, var(--tone), transparent 72%);
+  border-radius: 0.9rem;
+  box-shadow: 0 1.2rem 3rem #02040873, inset 0 0 0 1px #ffffff08;
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.55rem 0.9rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  background: #ffffff0a;
+  border-block-end: 1px solid #ffffff12;
+}
+.terminal-dots { display: flex; gap: 0.35rem; }
+.terminal-dots i { inline-size: 0.62rem; block-size: 0.62rem; background: #ffffff26; border-radius: 50%; }
+.terminal-dots i:first-child { background: color-mix(in srgb, var(--tone) 75%, transparent); }
+.terminal-bar-title { flex: 1; font-family: var(--mono); }
+.terminal-badge {
+  padding: 0.1rem 0.55rem;
+  color: var(--tone);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid color-mix(in srgb, var(--tone), transparent 60%);
+  border-radius: 1rem;
+}
+
+.terminal-screen {
+  block-size: clamp(15rem, 46vh, 30rem);
+  padding: 0.9rem 1.1rem 1rem;
+  overflow-y: auto;
+  color: #dfe6f2;
+  font-family: var(--mono);
+  font-size: 1.02rem;
+  line-height: 1.45;
+  cursor: text;
+  scrollbar-width: thin;
+}
+.terminal-app.has-keyboard .terminal-screen { block-size: clamp(10rem, 24vh, 16rem); }
+
+.terminal-out { min-block-size: 1.45em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal-cmd { color: #f4f5f2; }
+.terminal-err { color: #ffa89f; }
+.terminal-about { color: var(--tone); }
+
+.terminal-line { display: flex; align-items: baseline; gap: 0.6ch; }
+.terminal-prompt { flex: none; color: var(--tone); font-weight: 700; }
+.terminal-input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.1rem 0.25rem;
+  color: #f4f5f2;
+  font: inherit;
+  caret-color: var(--tone);
+  background: transparent;
+  border: 0;
+  border-radius: 0.3rem;
+  outline: none;
+}
+.terminal-input:focus { background: color-mix(in srgb, var(--tone) 8%, transparent); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--tone), transparent 40%); }
+.terminal-keyboard { inline-size: 100%; }
+
+/* New output slides in at Full, fades at Reduced, and appears at once with animations Off. */
+:root[data-motion="full"] .terminal-out.is-new { animation: terminal-in 0.22s var(--ease-out, ease-out) both; }
+:root[data-motion="reduced"] .terminal-out.is-new { animation: terminal-fade 0.12s linear both; }
+:root[data-motion="full"] .terminal-window { animation: terminal-open 0.32s var(--ease-out, ease-out) both; }
+:root[data-motion="off"] .terminal-window, :root[data-motion="off"] .terminal-out { animation: none; }
+[data-reduced-motion] .terminal-out.is-new { animation-name: terminal-fade; }
+
+@keyframes terminal-in { from { opacity: 0; translate: 0 0.35rem; } }
+@keyframes terminal-fade { from { opacity: 0; } }
+@keyframes terminal-open { from { opacity: 0; scale: 0.985; } }
+
+@media (max-width: 760px) {
+  .terminal-screen { font-size: 0.9rem; }
+  .terminal-bar-title { display: none; }
+}
