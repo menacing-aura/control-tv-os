@@ -310,7 +310,7 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
 
   function animating() {
     return level === 'full' && booted && !document.hidden && !body.classList.contains('modal-open')
-      && !body.classList.contains('standby') && !body.classList.contains('app-expanded') && routeKind === 'section';
+      && !body.classList.contains('standby') && !body.classList.contains('screensaver-on') && !body.classList.contains('app-expanded') && routeKind === 'section';
   }
 
   function syncPlayback() {

@@ -15,6 +15,7 @@ const defaults = Object.freeze({
   animations: 'full',
   sleepUntil: 0,
   selectedInput: null,
+  screensaver: '5',
 });
 
 const choices = {
@@ -22,6 +23,7 @@ const choices = {
   displayMode: ['standard', 'cinema'],
   animations: ['full', 'reduced', 'off'],
   selectedInput: [null, 'hdmi-1', 'hdmi-2', 'hdmi-3', 'av-other'],
+  screensaver: ['off', '2', '5', '10'],
 };
 
 const sections = ['home', 'apps', 'media', 'inputs', 'gaming', 'settings'];
@@ -74,6 +76,8 @@ function normalizeActivity(values, durable = false) {
     recentApps: list(values?.recentApps, 12),
     recentMedia: list(values?.recentMedia, 32),
     favorites: list(values?.favorites, 100),
+    // Apps and titles pinned to the Favorites row on Home, in the order shown.
+    pinned: list(values?.pinned, 24),
     installedApps: list(values?.installedApps, 50),
     playback: Object.freeze(playback),
   });
@@ -179,11 +183,27 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
       return updateActivity({ installedApps: [...installedApps, id] });
     },
     uninstallApp(id) {
-      const { installedApps, recentApps } = getActivity();
+      const { installedApps, recentApps, pinned } = getActivity();
       return updateActivity({
         installedApps: installedApps.filter((saved) => saved !== id),
         recentApps: recentApps.filter((saved) => saved !== id),
+        pinned: pinned.filter((saved) => saved !== id),
       });
+    },
+    togglePin(id) {
+      const { pinned } = getActivity();
+      return updateActivity({ pinned: pinned.includes(id) ? pinned.filter((saved) => saved !== id) : [...pinned, id] });
+    },
+    movePin(id, step) {
+      const pinned = [...getActivity().pinned];
+      const from = pinned.indexOf(id);
+      const to = from + step;
+      if (from < 0 || to < 0 || to >= pinned.length) return current;
+      [pinned[from], pinned[to]] = [pinned[to], pinned[from]];
+      return updateActivity({ pinned });
+    },
+    clearRecent() {
+      return updateActivity({ recentApps: [], recentMedia: [], playback: {} });
     },
     clearActivity() {
       return updateActivity({ ...emptyActivity, lastSection: getActivity().lastSection });

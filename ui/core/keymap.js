@@ -18,7 +18,7 @@ const defaults = [
   { id: 'select', label: 'OK', group: 'navigate', does: 'Select the focused control', keys: ['Enter', 'Accept'] },
   { id: 'back', label: 'Back', group: 'navigate', does: 'Close a panel or go to the previous screen', keys: ['Escape', 'Backspace', 'BrowserBack', 'GoBack'] },
   { id: 'home', label: 'Home', group: 'navigate', does: 'Go to Home from anywhere and close panels and apps', keys: ['BrowserHome', 'Home', 'F1', 'h', 'H'] },
-  { id: 'menu', label: 'Menu', group: 'navigate', does: 'Open or close Control Center', keys: ['ContextMenu', 'F2', 'q', 'Q'] },
+  { id: 'menu', label: 'Menu', group: 'navigate', does: 'Options for the focused tile, or Control Center', keys: ['ContextMenu', 'F2', 'q', 'Q'] },
   { id: 'search', label: 'Search', group: 'navigate', does: 'Open Search', keys: ['BrowserSearch', 'F3', '/'] },
   { id: 'info', label: 'Info', group: 'navigate', does: 'Show details for the focused item', keys: ['Info', 'F4', 'i', 'I'] },
   { id: 'channelUp', label: 'Channel +', group: 'navigate', does: 'Jump up a page of rows', keys: ['ChannelUp', 'PageUp'] },

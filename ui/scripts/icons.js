@@ -69,6 +69,17 @@ const drawings = {
   terminal: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 8.5h18M7 12.2l2.6 2.15L7 16.5M12.6 16.5h4.4"/><circle cx="5.6" cy="6.5" r=".55" fill="currentColor" stroke="none"/><circle cx="7.6" cy="6.5" r=".55" fill="currentColor" stroke="none"/>',
   sysinfo: '<rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 17v3.5M12 10.2v4"/><circle cx="12" cy="7.7" r=".9" fill="currentColor" stroke="none"/>',
   'remote-test': '<rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="8.5" r="2.25"/><path d="M10.5 15h3m-3 3h3M3.5 7a6 6 0 0 0 0 6m17-6a6 6 0 0 1 0 6"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2.5"/>',
+  pin: '<path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-11V12L10 8.5z"/><path d="M12 13.5V21"/>',
+  robot: '<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4m-3.5 7.5h.01m6.99 0h.01M9.5 15h5M3 11v3m18-3v3"/><circle cx="12" cy="3.5" r="1" fill="currentColor" stroke="none"/>',
+  'stream-wave2': '<path d="M3 15c2.5 0 2.5-6 5-6s2.5 6 5 6 2.5-6 5-6 2.5 3 3 3"/><path d="M3 19.5h18"/>',
+  'stream-bird': '<path d="M4 15.5c3 0 5-1.5 6.5-4.5 1-2 2.5-3.5 5-3.5a3 3 0 0 1 3 2l2 .5-2 1c0 4.5-3.5 8-8.5 8-2.5 0-4.5-1.2-6-3.5z"/><circle cx="16" cy="9.6" r=".8" fill="currentColor" stroke="none"/>',
+  'stream-orb': '<circle cx="12" cy="12" r="8.5"/><path d="M5.5 15.5c3-1 6-4 7.5-9M9 19.5c2.5-2 4.5-5 5.5-9"/>',
+  'stream-diamond': '<path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.5 15.5 12 12 15.5 8.5 12z" fill="currentColor" stroke="none"/>',
+  'stream-peak': '<path d="m3 19 6.5-11 3.5 6 2-3 6 8z"/><path d="M8 5.5h.01M12 3.5h.01M16 5.5h.01" stroke-width="2.2"/>',
+  'stream-apple': '<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8.5 21h7M12 17v4"/><path d="M10 9.5v4l3.5-2z" fill="currentColor" stroke="none"/>',
+  'stream-guide': '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M8 9v10.5M11 12.5h7m-7 3.5h5"/>',
+  circuit: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/><path d="M11 7.5h4.5a1 1 0 0 1 1 1V13M13 16.5H8.5a1 1 0 0 1-1-1V11"/><circle cx="16.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="7.5" cy="16.5" r="1" fill="currentColor" stroke="none"/>',
   refresh: '<path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/>',
 };
 

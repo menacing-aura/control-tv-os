@@ -1,4 +1,4 @@
-import { getApp } from '../core/app-registry.js';
+import { getApp, listApps } from '../core/app-registry.js';
 import { currentKeymap, displayKeys } from '../core/keymap.js';
 import { canExitSession } from '../core/launcher.js';
 import { getStoreApp } from '../store/catalog.js';
@@ -216,10 +216,18 @@ function settings(id, state, values) {
         toggle(state, 'highContrast', 'High contrast', ''))}
       ${animationGroup(state)}`, { width: 'wide-panel' });
   }
+  if (id === 'screensaver') {
+    return detail('Screensaver', 'robot', `
+      <p class="panel-copy">After a while with no remote presses, the robot core drifts across the screen with the clock, so a still picture never sits on the panel. Any button wakes it. With animations Reduced or Off it stays still.</p>
+      ${optionGroup('Start after', choice(state, 'screensaver', 'off', 'Off'), choice(state, 'screensaver', '2', '2 min'),
+        choice(state, 'screensaver', '5', '5 min'), choice(state, 'screensaver', '10', '10 min'))}
+      ${actions(actionButton('screensaver-preview', 'preview', 'Preview', 'robot'), actionButton('close', 'done', 'Done', 'check'))}`,
+    { width: 'wide-panel' });
+  }
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="about-logo" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</span>
-        <strong>Control OS</strong><p>Version 0.5.0 Development Preview</p>
+        <strong>Control OS</strong><p>Version 0.6.0 Development Preview</p>
         <p class="about-credit">Control TV design by Conake Studio</p>
       </div>`);
   }
@@ -237,8 +245,8 @@ function settings(id, state, values) {
       buttons: [actionButton('app', 'app-files', 'Open Files', 'folder')],
     },
     privacy: {
-      message: 'Main Profile activity is saved in this browser. Guest activity resets with the session.',
-      buttons: [actionButton('profile', 'profile', 'Open profiles', 'profile')],
+      message: 'Main Profile activity is saved in this browser. Guest activity resets with the session. Clear recently used empties the Continue row on Home: recent apps, titles in progress, and resume positions. Favorites stay pinned.',
+      buttons: [actionButton('clear-recent', 'recent', 'Clear recently used', 'trash', true), actionButton('profile', 'profile', 'Open profiles', 'profile')],
     },
     system: {
       message: 'The clock follows your device’s local time.',
@@ -252,7 +260,7 @@ function settings(id, state, values) {
 function sleep(values) {
   return detail('Sleep timer', 'clock', `<p class="panel-copy">The preview enters standby when the timer ends.</p>
     <p class="panel-note">${boundText(values, 'timer')}</p>
-    ${actions(...[15, 30, 60].map((minutes) => actionButton('set-sleep', minutes, `${minutes} min`, 'clock')),
+    ${actions(...[15, 30, 60, 90].map((minutes) => actionButton('set-sleep', minutes, `${minutes} min`, 'clock')),
       actionButton('set-sleep', 'off', 'Turn off'))}`, { width: 'wide-panel' });
 }
 
@@ -301,6 +309,83 @@ function sourceConfirmation(id, state, values) {
       actionButton('close', 'cancel', 'Cancel'))}`);
 }
 
+const pinCopy = {
+  unlock: ['Enter PIN', 'This app is locked by parental controls.'],
+  settings: ['Enter PIN', 'Enter the parental controls PIN to change its settings.'],
+  create: ['Choose a PIN', 'Choose a 4-digit PIN. You will need it to open locked apps.'],
+  confirm: ['Confirm PIN', 'Enter the same 4 digits again.'],
+};
+
+// The PIN pad: number keys on the remote type digits, or use the on-screen pad.
+function pinPad(mode, state) {
+  const [title, copy] = pinCopy[mode] ?? pinCopy.unlock;
+  const target = mode === 'unlock' && state.pinTarget ? `<p class="pin-target">${icon('lock')}<span>${escapeHTML(state.pinTarget)}</span></p>` : '';
+  const key = (id, label, extra = '') => button('pin-key', id, label, `pin-key${extra}`, id === '5' ? 'data-initial-focus' : '');
+  const rows = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']].map((row) =>
+    `<div class="pin-row" data-focus-row>${row.map((digit) => key(digit, digit)).join('')}</div>`).join('');
+  return detail(title, 'lock', `${target}
+    <p class="panel-copy pin-copy">${copy}</p>
+    <div class="pin-dots" data-pin-dots aria-label="0 of 4 digits entered" role="img">${'<span></span>'.repeat(4)}</div>
+    <p class="pin-error" data-pin-error role="alert"></p>
+    <div class="pin-pad">${rows}
+      <div class="pin-row" data-focus-row>${key('clear', 'Clear', ' pin-key-text')}${key('0', '0')}${key('delete', `${icon('back')}<span class="sr-only">Delete</span>`, ' pin-key-text')}</div>
+    </div>
+    <p class="panel-note pin-note">Number buttons on the remote type the PIN too.</p>`, { kind: 'pin-panel' });
+}
+
+function lockToggle(id, title, glyph, on) {
+  return actionButton('parental-toggle', id, title, glyph, false, `aria-pressed="${on}"`);
+}
+
+function parentalPanel(state) {
+  const config = state.parental;
+  const note = '<p class="panel-note parental-note">This is a convenience lock to keep casual hands out. It is not security: the PIN is kept in this browser, so anyone with access to the device’s files or site data can remove it.</p>';
+  if (!config.hash) {
+    return detail('Parental controls', 'lock', `
+      <p class="panel-copy">Set a 4-digit PIN, then choose which apps need it. The App Store and Terminal are locked by default. Once you enter the PIN, locked apps stay open until you press Home or the TV goes to standby.</p>
+      ${actions(actionButton('parental-setup', 'create', 'Set up a PIN', 'lock', true, 'data-initial-focus'), actionButton('close', 'done', 'Not now'))}
+      ${note}`, { width: 'wide-panel' });
+  }
+  const lockable = listApps().filter(({ id }) => !['app-settings', 'app-store', 'store-terminal'].includes(id));
+  const rows = [];
+  for (let index = 0; index < lockable.length; index += 4) {
+    rows.push(`<div class="action-row parental-apps" data-focus-row>${lockable.slice(index, index + 4)
+      .map((app) => lockToggle(app.id, app.name, app.icon, config.apps.includes(app.id))).join('')}</div>`);
+  }
+  return detail('Parental controls', 'lock', `
+    <p class="panel-copy">Locked apps ask for the PIN. Entering it unlocks them until you press Home or the TV goes to standby.</p>
+    <section class="system-option-group" aria-label="Always ask for the PIN"><h3>System</h3>
+      <div class="action-row" data-focus-row>${lockToggle('store', 'App Store', 'store', config.store)}${lockToggle('terminal', 'Terminal', 'terminal', config.terminal)}</div>
+    </section>
+    <section class="system-option-group" aria-label="Lock apps"><h3>Apps</h3>
+      <div class="parental-grid">${rows.join('')}</div>
+    </section>
+    ${actions(actionButton('parental-change', 'change', 'Change PIN', 'refresh'), actionButton('parental-off', 'off', 'Turn off', 'close'),
+      actionButton('close', 'done', 'Done', 'check', true))}
+    ${note}`, { width: 'guide-panel', kind: 'parental-panel' });
+}
+
+// Menu on a tile: Open, Pin or Unpin, and Move left or right in Favorites.
+function tileOptions(id, state) {
+  const tile = state.tile;
+  if (!tile) return detail('Options', 'apps', actions(actionButton('close', 'done', 'Done', 'check', true)));
+  const pinned = state.activity.pinned;
+  const index = pinned.indexOf(id);
+  const name = tile.item.name ?? tile.item.title;
+  const disabled = (off) => (off ? 'disabled aria-disabled="true"' : '');
+  return detail(name, tile.kind === 'app' ? tile.item.icon : 'media', `
+    <p class="panel-copy">${escapeHTML(tile.kind === 'app' ? tile.item.description ?? '' : tile.item.meta ?? '')}</p>
+    ${actions(
+      actionButton('tile-open', id, 'Open', 'play', true, 'data-initial-focus'),
+      actionButton('pin-toggle', id, index >= 0 ? 'Unpin from Home' : 'Pin to Home', 'pin', false, `aria-pressed="${index >= 0}"`),
+    )}
+    ${index >= 0 ? actions(
+      actionButton('pin-move', `left:${id}`, 'Move left', 'chevron-left', false, disabled(index === 0)),
+      actionButton('pin-move', `right:${id}`, 'Move right', 'chevron-right', false, disabled(index === pinned.length - 1)),
+    ) : ''}
+    <p class="panel-note">${index >= 0 ? `Position ${index + 1} of ${pinned.length} in Favorites.` : 'Pinned tiles appear in Favorites on Home.'}</p>`);
+}
+
 export function renderSystemPanel(entry, state) {
   const values = labelsFor(state);
   const { type, id } = entry;
@@ -314,6 +399,9 @@ export function renderSystemPanel(entry, state) {
     input: () => sourceConfirmation(id, state, values),
     'input-switcher': () => sourcePicker(state, values),
     control: () => id === 'display' ? display(state, values, false) : audio(state, values),
+    pin: () => pinPad(id, state),
+    parental: () => parentalPanel(state),
+    tile: () => tileOptions(id, state),
   }[type];
   return render?.();
 }

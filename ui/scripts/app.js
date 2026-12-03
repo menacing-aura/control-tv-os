@@ -7,13 +7,15 @@ import { currentKeymap, loadKeymap } from '../core/keymap.js';
 import { createMotion } from '../core/motion.js';
 import { createNotifications } from '../core/notifications.js';
 import { createOverlays } from '../core/overlays.js';
+import { createParental } from '../core/parental.js';
+import { createScreensaver } from '../core/screensaver.js';
 import { createSettingsStore } from '../core/settings.js';
 import { createAppData } from '../store/app-data.js';
 import { createAppStore } from '../store/app-store.js';
 import { getStoreApp } from '../store/catalog.js';
 import { inputs, sections } from './catalog.js';
 import { createRemote } from './remote.js';
-import { renderContentPanel, renderHeader, renderPage, renderSettingsMenu, searchResults, syncHomeControls } from './views.js';
+import { pinButton, renderContentPanel, renderHeader, renderPage, renderSettingsMenu, robotCore, searchResults, syncHomeControls, tileFor } from './views.js';
 
 const shell = document.querySelector('#shell');
 const topBar = document.querySelector('#top-bar');
@@ -23,6 +25,7 @@ const sleepStatus = document.querySelector('#sleep-status');
 const clockFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 const store = createSettingsStore();
+const parental = createParental();
 useInstalledApps(() => store.get().activity.installedApps);
 const appData = createAppData({ getProfile: () => store.get().profile });
 const { notify, showVolume, clear: clearNotifications } = createNotifications({
@@ -34,6 +37,8 @@ const history = [];
 let route = { type: 'section', id: store.get().activity.lastSection };
 let sleepTimeout;
 let lastSleepLabel = '';
+let sleepWarned = 0;
+let pinState = null;
 const libraryEntries = { media: 'movies', music: 'music', photos: 'photos' };
 const sectionForEntry = { media: 'media', music: 'media', photos: 'media', games: 'gaming', settings: 'settings' };
 const systemToggles = {
@@ -48,9 +53,10 @@ const settingChoices = {
   theme: { control: 'Control', midnight: 'Classic', dusk: 'Classic Dusk' },
   displayMode: { standard: 'Standard', cinema: 'Cinema' },
   animations: { full: 'Full', reduced: 'Reduced', off: 'Off' },
+  screensaver: { off: 'Off', 2: 'After 2 minutes', 5: 'After 5 minutes', 10: 'After 10 minutes' },
 };
-const choiceTitles = { theme: 'Theme changed', displayMode: 'Display mode changed', animations: 'Animations' };
-const choiceIcons = { theme: 'display', displayMode: 'display', animations: 'accessibility' };
+const choiceTitles = { theme: 'Theme changed', displayMode: 'Display mode changed', animations: 'Animations', screensaver: 'Screensaver' };
+const choiceIcons = { theme: 'display', displayMode: 'display', animations: 'accessibility', screensaver: 'robot' };
 
 topBar.innerHTML = renderHeader();
 const clock = document.querySelector('#clock');
@@ -72,7 +78,10 @@ const overlays = createOverlays({
   host: overlay,
   background: shell,
   render: (entry) => {
-    if (entry.type === 'search' || entry.type === 'details') return renderContentPanel(entry, media);
+    if (entry.type === 'search') return renderContentPanel(entry, media);
+    if (entry.type === 'details') {
+      return renderContentPanel({ ...entry, pinned: store.get().activity.pinned.includes(entry.id) }, media);
+    }
     if (entry.type === 'settings-menu') return renderSettingsMenu();
     if (entry.type === 'store-uninstall') return appStore.renderUninstall(entry.id);
     return renderSystemPanel(entry, viewState());
@@ -86,6 +95,8 @@ const overlays = createOverlays({
   },
 });
 
+let tileState = null;
+
 function viewState() {
   const snapshot = store.get();
   return {
@@ -93,6 +104,9 @@ function viewState() {
     selectedInput: snapshot.settings.selectedInput,
     sleepLabel: getSleepLabel(),
     online: navigator.onLine,
+    parental: parental.config(),
+    pinTarget: pinState?.target ?? '',
+    tile: tileState,
   };
 }
 
@@ -183,6 +197,13 @@ function navigate(next, { trigger, nav = false } = {}) {
     return;
   }
 
+  // Parental controls: a locked app, the App Store, or Terminal asks for the PIN first.
+  if (next.type === 'app' && parental.blocks(next.id)) {
+    const app = getApp(next.id) ?? getStoreApp(next.id);
+    requestPin('unlock', { next, options: { trigger, nav }, target: app?.name ?? 'Locked app' }, trigger);
+    return false;
+  }
+
   const anchor = rememberFocus(trigger);
   if (route.id === 'app-browser') {
     route.address = view.querySelector('#browser-address')?.value;
@@ -238,8 +259,8 @@ function goBack() {
 function launchApp(id, trigger) {
   const app = getApp(id);
   if (!app) return;
+  if (navigate({ type: 'app', id, category: libraryEntries[app.entry] }, { trigger }) === false) return;
   store.recordApp(id);
-  navigate({ type: 'app', id, category: libraryEntries[app.entry] }, { trigger });
   notify(`${app.name} opened`, { icon: app.icon, key: 'app' });
 }
 
@@ -309,6 +330,16 @@ function refreshClock() {
     motion.setClock(clock, time);
     clock.dateTime = now.toTimeString().slice(0, 5);
   }
+  // A one-minute warning before the sleep timer puts the TV in standby.
+  const deadline = store.get().settings.sleepUntil;
+  const left = deadline - Date.now();
+  if (deadline && left > 0 && left <= 60_000 && sleepWarned !== deadline) {
+    sleepWarned = deadline;
+    notify('Standby in 1 minute', {
+      detail: 'Sleep timer. Open Control Center › Sleep timer to add time or turn it off.',
+      icon: 'clock', key: 'sleep-warning', timeout: 12_000,
+    });
+  }
   const label = getSleepLabel();
   if (label === lastSleepLabel) return;
   lastSleepLabel = label;
@@ -330,7 +361,7 @@ function scheduleSleep() {
 
 function setSleep(id) {
   const minutes = Number(id);
-  if (id !== 'off' && ![15, 30, 60].includes(minutes)) return;
+  if (id !== 'off' && ![15, 30, 60, 90].includes(minutes)) return;
   store.updateSettings({ sleepUntil: minutes ? Date.now() + minutes * 60_000 : 0 });
   notify(minutes ? 'Sleep timer enabled' : 'Sleep timer turned off', {
     detail: minutes ? `${minutes} minutes` : '', icon: 'clock', key: 'sleep',
@@ -340,6 +371,17 @@ function setSleep(id) {
 
 function enterStandby(id) {
   store.updateSettings({ sleepUntil: 0 });
+  screensaver.hide();
+  // Standby ends a parental unlock; a locked app that was open goes back to Home underneath.
+  if (parental.enabled()) {
+    parental.relock();
+    history.length = 0;
+    if (route.type === 'app' && parental.covers(route.id)) {
+      route = { type: 'section', id: 'home' };
+      store.updateActivity({ lastSection: 'home' });
+      renderRoute();
+    }
+  }
   media.pause();
   appStore.pause();
   clearNotifications();
@@ -348,6 +390,7 @@ function enterStandby(id) {
 }
 
 function restartPreview() {
+  parental.relock();
   if (route.type === 'player') media.unmountPlayer();
   appStore.reset();
   media.clearImports();
@@ -418,6 +461,60 @@ function updateSearch(input) {
   panel.querySelector('#search-results').innerHTML = searchResults(input.value, media.searchItems());
 }
 
+// Search has two columns. Left and Right at a column's edge cross to the other column, and
+// Up and Down stay inside the column, so the keyboard and the results never trap focus.
+let lastSearchKey = null;
+const visible = (element) => element.getClientRects().length > 0 && !element.disabled;
+function columnRows(column) {
+  const rows = new Map();
+  for (const item of [...column.querySelectorAll('[data-focus]')].filter(visible)) {
+    const row = item.closest('[data-focus-row]') ?? item;
+    if (!rows.has(row)) rows.set(row, []);
+    rows.get(row).push(item);
+  }
+  return [...rows.values()];
+}
+function nearest(row, from) {
+  const x = from.getBoundingClientRect().left + from.getBoundingClientRect().width / 2;
+  return row.reduce((best, item) => {
+    const box = item.getBoundingClientRect();
+    const distance = Math.abs(box.left + box.width / 2 - x);
+    return distance < best[1] ? [item, distance] : best;
+  }, [null, Infinity])[0];
+}
+document.addEventListener('keydown', (event) => {
+  const frame = overlays.current();
+  if (frame?.type !== 'search' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const current = document.activeElement;
+  const column = current instanceof HTMLElement ? current.closest('[data-search-column]') : null;
+  if (!column || !frame.node.contains(column)) return;
+  const editing = current.matches('input');
+  const action = currentKeymap().actionFor(event, editing);
+  if (!['left', 'right', 'up', 'down'].includes(action)) return;
+  const rows = columnRows(column);
+  const rowIndex = rows.findIndex((row) => row.includes(current));
+  const row = rows[rowIndex] ?? [];
+  const keys = column.dataset.searchColumn === 'keys';
+  const other = frame.node.querySelector(`[data-search-column="${keys ? 'results' : 'keys'}"]`);
+  if (action === 'right' && keys) {
+    const atEnd = editing ? current.selectionStart === current.value.length : row.at(-1) === current;
+    if (!atEnd) return;
+    const target = columnRows(other)[0]?.[0];
+    if (!target) return;
+    event.preventDefault();
+    if (!editing) lastSearchKey = current;
+    remote.focus(target);
+  } else if (action === 'left' && !keys) {
+    event.preventDefault();
+    remote.focus(lastSearchKey?.isConnected ? lastSearchKey : frame.node.querySelector('#search-query'));
+  } else if (action === 'up' || action === 'down') {
+    event.preventDefault();
+    const next = rows[rowIndex + (action === 'up' ? -1 : 1)];
+    if (next) remote.focus(nearest(next, current));
+    else if (action === 'up') remote.focus(frame.node.querySelector('.panel-header [data-focus]'));
+  }
+}, true);
+
 function toggleKeyboard(container, selector, action, id, input) {
   const keyboard = container.querySelector(selector);
   keyboard.hidden = id === 'done' || !keyboard.hidden;
@@ -448,6 +545,7 @@ function openQuick(trigger) {
 // Home: back to the start screen from anywhere. Closes panels, the player, and store apps, and
 // clears the Back history, like the Home button on a TV remote.
 function goHome() {
+  parental.relock();
   if (route.type === 'section' && route.id === 'home' && !overlays.current()) {
     window.scrollTo(0, 0);
     remote.focus(navButtons.find(({ dataset }) => dataset.id === 'home'));
@@ -538,7 +636,9 @@ function handleAction(action, event) {
   if (event.repeat && !repeatable.has(action)) return true;
   switch (action) {
     case 'home': goHome(); return true;
-    case 'menu': openQuick(); return true;
+    case 'menu':
+      if (!overlays.current() && openTileOptions()) return true;
+      openQuick(); return true;
     case 'search': openSearch(); return true;
     case 'info': showInfo(); return true;
     case 'volumeUp': adjustVolume(10); return true;
@@ -547,7 +647,9 @@ function handleAction(action, event) {
     case 'channelUp': remote.page(-1); return true;
     case 'channelDown': remote.page(1); return true;
     case 'red': case 'green': case 'yellow': case 'blue': return colorShortcut(action);
-    case 'digit': return quickSearch(event.key);
+    case 'digit':
+      if (overlays.current()?.type === 'pin') { pinKey(event.key); return true; }
+      return quickSearch(event.key);
     default: return mediaKey(action);
   }
 }
@@ -572,6 +674,143 @@ function toggleFavorite(id) {
     }
   }
   notify(active ? 'Added to Favorites' : 'Removed from Favorites', { detail: item.title, icon: 'check', key: 'favorites' });
+}
+
+// Favorites: apps and titles pinned to Home, per profile.
+function tileTarget(element) {
+  if (!(element instanceof HTMLElement) || !shell.contains(element)) return null;
+  const { action, id } = element.dataset;
+  if (!['app', 'media-play', 'store-open'].includes(action)) return null;
+  return tileFor(id, media) ? id : null;
+}
+
+function openTileOptions(id = tileTarget(document.activeElement), trigger = document.activeElement) {
+  if (!id) return false;
+  tileState = tileFor(id, media);
+  overlays.open('tile', id, trigger);
+  return true;
+}
+
+function syncPinButtons(id) {
+  const pinned = store.get().activity.pinned.includes(id);
+  for (const element of document.querySelectorAll(`[data-action="pin-toggle"][data-id="${CSS.escape(id)}"]`)) {
+    element.outerHTML = pinButton(id, pinned);
+  }
+}
+
+function refreshTileOptions(focusAction, focusId) {
+  if (overlays.current()?.type !== 'tile') return;
+  tileState = tileFor(overlays.current().id, media);
+  const frame = overlays.replace('tile', overlays.current().id);
+  remote.focus(frame.node.querySelector(`[data-action="${focusAction}"][data-id="${CSS.escape(focusId)}"]:not(:disabled)`));
+}
+
+function togglePin(id) {
+  const tile = tileFor(id, media);
+  if (!tile) return;
+  const hadFocus = document.activeElement?.dataset?.action === 'pin-toggle';
+  store.togglePin(id);
+  const pinned = store.get().activity.pinned.includes(id);
+  if (overlays.current()?.type === 'tile') refreshTileOptions('pin-toggle', id);
+  else {
+    syncPinButtons(id);
+    if (hadFocus) remote.focus((overlays.current()?.node ?? view).querySelector(`[data-action="pin-toggle"][data-id="${CSS.escape(id)}"]`));
+  }
+  notify(pinned ? 'Pinned to Home' : 'Unpinned from Home', { detail: tile.item.name ?? tile.item.title, icon: 'pin', key: 'pin' });
+}
+
+function movePin(value) {
+  const [side, id] = value.split(':');
+  store.movePin(id, side === 'left' ? -1 : 1);
+  refreshTileOptions('pin-move', `${side}:${id}`);
+}
+
+// Parental controls PIN pad. pinState holds the digits so far and what the PIN is for.
+function requestPin(mode, extra = {}, trigger = document.activeElement) {
+  const base = overlays.current()?.type;
+  pinState = { mode, digits: '', ...(base === 'pin' ? { next: pinState?.next, options: pinState?.options, target: pinState?.target } : {}), ...extra };
+  if (base === 'pin') overlays.replace('pin', mode);
+  else overlays.open('pin', mode, trigger);
+}
+
+function showPinDigits(error = '') {
+  const node = overlays.current()?.type === 'pin' ? overlays.current().node : null;
+  if (!node || !pinState) return;
+  const dots = node.querySelector('[data-pin-dots]');
+  [...dots.children].forEach((dot, index) => dot.classList.toggle('filled', index < pinState.digits.length));
+  dots.setAttribute('aria-label', `${pinState.digits.length} of 4 digits entered`);
+  dots.classList.toggle('shake', Boolean(error));
+  node.querySelector('[data-pin-error]').textContent = error;
+}
+
+function openParentalPanel() {
+  pinState = null;
+  if (overlays.current()?.type === 'pin') {
+    overlays.close();
+    if (overlays.current()?.type === 'parental') overlays.replace('parental', 'parental');
+    else overlays.open('parental', 'parental');
+  } else if (overlays.current()?.type === 'parental') overlays.replace('parental', 'parental');
+  else overlays.open('parental', 'parental');
+}
+
+function submitPin() {
+  if (!pinState || pinState.digits.length !== 4) return;
+  const { mode, digits } = pinState;
+  if (mode === 'unlock' || mode === 'settings') {
+    if (!parental.verify(digits)) {
+      pinState.digits = '';
+      showPinDigits('Wrong PIN. Try again.');
+      return;
+    }
+    parental.unlock();
+    if (mode === 'settings') {
+      openParentalPanel();
+      return;
+    }
+    const { next, options } = pinState;
+    pinState = null;
+    overlays.close();
+    notify('Unlocked', { detail: 'Locked apps stay open until you press Home.', icon: 'lock', key: 'parental' });
+    if (next.type === 'app' && getApp(next.id)) {
+      if (navigate(next, options) !== false) {
+        store.recordApp(next.id);
+      }
+    } else navigate(next, options);
+  } else if (mode === 'create') {
+    requestPin('confirm', { first: digits });
+  } else if (mode === 'confirm') {
+    if (digits !== pinState.first) {
+      requestPin('create');
+      showPinDigits('The PINs did not match. Choose a PIN again.');
+      return;
+    }
+    const first = !parental.enabled();
+    parental.setPin(digits);
+    parental.unlock();
+    openParentalPanel();
+    notify(first ? 'Parental controls on' : 'PIN changed', { detail: first ? 'App Store and Terminal are locked.' : '', icon: 'lock', key: 'parental' });
+  }
+}
+
+function pinKey(key) {
+  if (!pinState) return;
+  if (key === 'clear') pinState.digits = '';
+  else if (key === 'delete') pinState.digits = pinState.digits.slice(0, -1);
+  else if (/^\d$/.test(key) && pinState.digits.length < 4) pinState.digits += key;
+  else return;
+  showPinDigits();
+  if (pinState.digits.length === 4) setTimeout(submitPin, 140);
+}
+
+function openParental(trigger) {
+  if (parental.enabled() && !parental.isUnlocked()) requestPin('settings', {}, trigger);
+  else overlays.open('parental', 'parental', trigger);
+}
+
+function toggleParental(id) {
+  if (!parental.toggle(id)) return;
+  const frame = overlays.replace('parental', 'parental');
+  remote.focus(frame.node.querySelector(`[data-action="parental-toggle"][data-id="${CSS.escape(id)}"]`));
 }
 
 function selectProfile(id) {
@@ -620,14 +859,39 @@ const actions = {
     goBack();
   },
   'set-sleep': setSleep,
+  'pin-toggle': togglePin,
+  'pin-move': movePin,
+  'tile-open'(id) {
+    goBack();
+    if (getApp(id)) launchApp(id);
+    else openMedia(id);
+  },
+  'pin-key': pinKey,
+  'parental-setup': () => requestPin('create'),
+  'parental-change': () => requestPin('create'),
+  'parental-toggle': toggleParental,
+  'parental-off'() {
+    parental.disable();
+    overlays.replace('parental', 'parental');
+    notify('Parental controls off', { detail: 'The PIN was removed.', icon: 'lock', key: 'parental' });
+  },
+  'clear-recent'() {
+    store.clearRecent();
+    notify('Recently used cleared', { detail: 'Continue on Home is empty. Favorites stay pinned.', icon: 'trash', key: 'privacy' });
+  },
+  'screensaver-preview'() {
+    goBack();
+    screensaver.show();
+  },
   'power-action'(id) {
     if (id === 'restart') restartPreview();
     else if (id === 'sleep' || id === 'off') enterStandby(id);
     else if (id === 'exit') leaveSession();
   },
   'profile-select': selectProfile,
-  keyboard(id) {
-    toggleKeyboard(overlays.current().node, '#search-keyboard', 'keyboard', id, '#search-query');
+  'search-done'() {
+    const node = overlays.current().node;
+    if (!remote.focus(node.querySelector('#search-results [data-focus]'))) remote.focus(node.querySelector('#search-query'));
   },
   'search-key'(id) {
     const input = overlays.current().node.querySelector('#search-query');
@@ -655,6 +919,7 @@ const actions = {
 for (const type of ['search', 'profile', 'details', 'input', 'setting']) {
   actions[type] = (id, trigger) => overlays.open(type, id, trigger);
 }
+actions.setting = (id, trigger) => (id === 'parental' ? openParental(trigger) : overlays.open('setting', id, trigger));
 
 document.addEventListener('click', ({ target }) => {
   const button = target.closest('[data-action]');
@@ -709,11 +974,15 @@ window.addEventListener('online', updateConnection);
 window.addEventListener('offline', updateConnection);
 
 store.subscribe((next, previous) => {
-  if (next.profile === previous.profile && next.activity.installedApps !== previous.activity.installedApps
-    && route.type === 'section') {
-    const anchor = rememberFocus();
-    renderRoute();
-    focusCurrentView({ anchor });
+  const activityChanged = ['installedApps', 'pinned', 'recentApps', 'recentMedia']
+    .some((key) => next.activity[key] !== previous.activity[key]);
+  if (next.profile === previous.profile && activityChanged && route.type === 'section') {
+    if (overlays.current()) renderRoute();
+    else {
+      const anchor = rememberFocus();
+      renderRoute();
+      focusCurrentView({ anchor });
+    }
   }
   if (next.settings !== previous.settings || next.profile !== previous.profile) {
     syncIndicators();
@@ -728,6 +997,13 @@ store.subscribe((next, previous) => {
   if (next.settings.volume !== previous.settings.volume || next.settings.muted !== previous.settings.muted) {
     showVolume(next.settings.volume, next.settings.muted);
   }
+});
+
+const screensaver = createScreensaver({
+  minutes: () => Number(store.get().settings.screensaver) || 0,
+  canStart: () => !['standby', 'pin'].includes(overlays.current()?.type) && route.type !== 'player'
+    && !document.body.classList.contains('is-booting'),
+  artwork: () => robotCore().replaceAll('core-eye-gradient', 'saver-eye-gradient'),
 });
 
 syncIndicators();

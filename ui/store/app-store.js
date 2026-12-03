@@ -16,6 +16,7 @@ export function createAppStore({ store, notify, appData, focus, openApp = () => 
     const { activity, profile } = store.get();
     return {
       installed: activity.installedApps,
+      pinned: activity.pinned,
       guest: profile === 'guest',
       downloads: new Map([...downloads].map(([id, { progress }]) => [id, progress])),
     };

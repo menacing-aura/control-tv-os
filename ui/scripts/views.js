@@ -27,7 +27,7 @@ export function renderHeader() {
 
 // The Control theme's robot core: a visor whose eye follows the focused control (--look-x and
 // --look-y, set by ui/core/motion.js) and a readout naming what it has locked on to.
-function robotCore() {
+export function robotCore() {
   return `<div class="robot-core" aria-hidden="true">
     <svg viewBox="0 0 200 200" fill="none">
       <defs><linearGradient id="core-eye-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#1d63f0"/></linearGradient></defs>
@@ -152,6 +152,38 @@ function appBlock(id, title, list) {
     </section>`;
 }
 
+// A pinned or recent entry is an installed app or a media title; anything else is skipped.
+export function tileFor(id, media) {
+  const app = getApp(id);
+  if (app) return { kind: 'app', item: app };
+  const item = media.getItem(id);
+  return item ? { kind: 'media', item } : null;
+}
+
+// Continue mixes the titles in progress and the apps opened most recently, alternating, six at most.
+function continueTiles(recentMedia, recentApps) {
+  const tiles = [];
+  for (let index = 0; tiles.length < 6 && (index < recentMedia.length || index < recentApps.length); index += 1) {
+    if (recentMedia[index]) tiles.push({ kind: 'media', item: recentMedia[index] });
+    if (recentApps[index] && tiles.length < 6) tiles.push({ kind: 'app', item: recentApps[index] });
+  }
+  return tiles;
+}
+
+function mixedBlock(id, title, tiles) {
+  const rows = [];
+  for (let start = 0; start < tiles.length; start += 6) {
+    rows.push(`<div class="card-row mixed-row" data-focus-row>${tiles.slice(start, start + 6)
+      .map(({ kind, item }) => (kind === 'app' ? appCard(item) : mediaCard(item))).join('')}</div>`);
+  }
+  return `
+    <section class="content-block" aria-labelledby="${id}">
+      <div class="section-heading"><h2 id="${id}">${title}</h2>${id === 'favorites-title'
+        ? '<p class="section-hint">Menu on a tile: open, unpin, or move it</p>' : ''}</div>
+      <div class="shelf-grid">${rows.join('')}</div>
+    </section>`;
+}
+
 export function pageHeading({ title, icon: glyph, description }) {
   return `<div class="page-heading">
     <span class="page-icon">${icon(glyph)}</span>
@@ -175,19 +207,21 @@ export function renderPage(sectionId, state, media) {
   if (sectionId === 'home') {
     const recent = media.getContinue();
     const shelf = media.searchItems().filter(({ id, artwork }) => artwork && !id.startsWith('local-')).slice(0, 4);
+    const pinned = state.activity.pinned.map((id) => tileFor(id, media)).filter(Boolean);
+    const continued = continueTiles(recent, recentApps);
     const recommendations = [
       button('quick', 'quick', `${icon('quick')}<strong>Control Center</strong>`, 'feature-card'),
       button('search', 'search', `${icon('search')}<strong>Search</strong>`, 'feature-card'),
       button('profile', 'profile', `${icon('profile')}<strong>Profiles</strong>`, 'feature-card'),
     ];
     return `${hero()}
-      ${recent.length ? block('continue-title', 'Continue Watching', recent.map(mediaCard), 'media-row') : ''}
+      ${pinned.length ? mixedBlock('favorites-title', 'Favorites', pinned)
+        : block('favorites-title', 'Favorites',
+          [emptyRow('Press Menu on any app or title, then choose Pin to Home, to keep it here.', 'section', 'apps', 'Open Apps', 'pin')], '')}
+      ${continued.length ? mixedBlock('continue-title', 'Continue', continued)
+        : block('continue-title', 'Continue',
+          [emptyRow('Titles you watch and apps you open will appear here.', 'app', 'app-media', 'Browse Media', 'media')], '')}
       ${shelf.length && !recent.length ? block('featured-media-title', 'Explore Media', shelf.map(mediaCard), 'media-row') : ''}
-      ${!recent.length ? block('continue-title', 'Continue Watching',
-        [emptyRow('Start a movie or TV title to pick up where you left off.', 'app', 'app-media', 'Browse Media', 'media')], '') : ''}
-      ${recentApps.length ? appBlock('recent-apps-title', 'Recently opened apps', recentApps)
-        : block('recent-apps-title', 'Recently opened apps',
-          [emptyRow('Apps you open will appear here.', 'section', 'apps', 'Open Apps', 'apps')], '')}
       ${launcher()}${sources()}
       ${block('recommended-title', 'Recommended Control OS features', recommendations, 'feature-row')}
       <section class="content-block" aria-labelledby="quick-title">
@@ -218,6 +252,15 @@ export function renderPage(sectionId, state, media) {
   return `${pageHeading(section)}${renderSection[sectionId]()}`;
 }
 
+const searchGroups = [
+  { kind: 'app', title: 'Apps' },
+  { kind: 'media-play', title: 'Media' },
+  { kind: 'store-detail', title: 'App Store' },
+  { kind: 'setting', title: 'Settings' },
+  { kind: 'input', title: 'Inputs' },
+];
+
+// Results are grouped by type, a few per group, so the column stays short enough to read from the couch.
 export function searchResults(query, mediaItems) {
   const phrase = query.trim().toLocaleLowerCase();
   const searchItems = [
@@ -227,17 +270,31 @@ export function searchResults(query, mediaItems) {
     ...inputs.map((item) => ({ ...item, kind: 'input' })),
     ...settingsCategories.map((item) => ({ ...item, kind: 'setting' })),
   ];
+  const words = ({ title, description, keywords, meta }) => `${title} ${keywords ?? ''} ${meta ?? ''} ${description ?? ''}`.toLocaleLowerCase();
+  const rank = (item) => (item.title.toLocaleLowerCase().startsWith(phrase) ? 0
+    : (item.keywords ?? '').toLocaleLowerCase().split(' ').some((word) => word.startsWith(phrase)) ? 1 : 2);
   const matches = phrase
-    ? searchItems.filter(({ title, description }) => `${title} ${description}`.toLocaleLowerCase().includes(phrase))
-    : searchItems.slice(0, 4);
-  const kinds = { 'media-play': 'Media', app: 'App', 'store-detail': 'App Store', input: 'Input', setting: 'Setting' };
+    ? searchItems.filter((item) => words(item).includes(phrase)).sort((a, b) => rank(a) - rank(b))
+    : [];
+  const suggestions = !phrase;
+  const list = suggestions
+    ? [...listApps().slice(0, 3).map((app) => ({ ...app, title: app.name, kind: 'app' })), ...mediaItems.filter(({ artwork }) => artwork).slice(0, 3)]
+    : matches;
 
-  if (!matches.length) return '<p class="empty-results" role="status">No matching titles, apps, inputs, or settings.</p>';
+  if (!list.length) return '<p class="empty-results" role="status">No matching titles, apps, inputs, or settings.</p>';
 
-  return `<h3 class="results-heading">${phrase ? 'Results' : 'Suggestions'}</h3>
-    ${matches.map((item) => `<div data-focus-row>${button(item.kind, item.id,
-      `${icon(item.icon)} <span>${escapeHTML(item.title)}</span> <small>${kinds[item.kind]}</small> ${icon('chevron-right')}`,
-      'search-result')}</div>`).join('')}`;
+  const limit = suggestions ? 3 : 5;
+  const groups = searchGroups.map((group) => {
+    const items = list.filter(({ kind }) => kind === group.kind);
+    if (!items.length) return '';
+    return `<section class="search-group" aria-label="${group.title}">
+      <h3 class="results-heading">${group.title}<small>${items.length > limit ? `${limit} of ${items.length}` : items.length}</small></h3>
+      ${items.slice(0, limit).map((item) => `<div data-focus-row>${button(item.kind, item.id,
+        `${icon(item.icon)} <span>${escapeHTML(item.title)}</span> <small>${escapeHTML(item.meta ?? '')}</small> ${icon('chevron-right')}`,
+        'search-result')}</div>`).join('')}
+    </section>`;
+  }).join('');
+  return `<p class="search-summary" role="status">${suggestions ? 'Suggestions' : `${list.length} result${list.length === 1 ? '' : 's'} for “${escapeHTML(query.trim())}”`}</p>${groups}`;
 }
 
 export function renderKeyboard(action, doneAction, rows = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']) {
@@ -253,23 +310,32 @@ export function renderKeyboard(action, doneAction, rows = ['1234567890', 'QWERTY
     </div>`;
 }
 
+// Two columns: the on-screen keyboard on the left, results grouped by type on the right.
+// Left and Right at the column edges move between them (ui/scripts/app.js, searchColumns).
 function searchPanel() {
   return panel('Search', `
-    <form id="search-form" class="search-field" role="search" data-focus-row>
-      <div class="search-input-wrap">${icon('search')}
-        <input type="search" id="search-query" aria-label="Search titles, apps, inputs, and settings"
-          placeholder="Search titles, apps, inputs, and settings" aria-controls="search-results"
-          autocomplete="off" spellcheck="false" data-focus data-empty-back>
+    <div class="search-columns">
+      <div class="search-keys" data-search-column="keys">
+        <form id="search-form" class="search-field" role="search" data-focus-row>
+          <div class="search-input-wrap">${icon('search')}
+            <input type="search" id="search-query" aria-label="Search titles, apps, inputs, and settings"
+              placeholder="Titles, apps, settings" aria-controls="search-results"
+              autocomplete="off" spellcheck="false" data-focus data-empty-back>
+          </div>
+        </form>
+        <div id="search-keyboard" class="search-keyboard" aria-label="On-screen keyboard">
+          ${renderKeyboard('search-key', 'search-done')}
+        </div>
+        <p class="panel-note search-help">Type with the remote or a keyboard. Right moves to results; 0–9 type numbers.</p>
       </div>
-    </form>
-    <div id="search-keyboard" class="search-keyboard" aria-label="On-screen keyboard" hidden>
-      ${renderKeyboard('search-key', 'keyboard')}
-    </div>
-    <div id="search-results" class="search-results"></div>`, {
-    kind: 'search-panel',
-    headerTools: iconButton('keyboard', 'keyboard', 'On-screen keyboard', 'keyboard',
-      'aria-expanded="false" aria-controls="search-keyboard"'),
+      <div id="search-results" class="search-results" data-search-column="results" aria-live="polite"></div>
+    </div>`, {
+    kind: 'search-panel search-two-column',
   });
+}
+
+export function pinButton(id, pinned) {
+  return actionButton('pin-toggle', id, pinned ? 'Unpin from Home' : 'Pin to Home', 'pin', false, `aria-pressed="${pinned}"`);
 }
 
 export function renderContentPanel(entry, media) {
@@ -279,11 +345,12 @@ export function renderContentPanel(entry, media) {
     <div class="panel-art ${escapeHTML(item.artwork || '')}" aria-hidden="true"></div>
     <p class="panel-copy">${escapeHTML(item.description)}</p>
     <p class="panel-note">${escapeHTML(item.meta)}</p>
-    ${actions(actionButton('media-play', item.id, 'Open in Media', item.icon, true))}`, { width: 'media-panel' });
+    ${actions(actionButton('media-play', item.id, 'Open in Media', item.icon, true),
+      pinButton(item.id, entry.pinned))}`, { width: 'media-panel' });
 }
 
 export function renderSettingsMenu() {
-  const rows = [0, 2, 4, 6, 8].map((start) => `<div class="card-row settings-panel-row" data-focus-row>
+  const rows = [0, 2, 4, 6, 8, 10].map((start) => `<div class="card-row settings-panel-row" data-focus-row>
     ${settingsCategories.slice(start, start + 2).map(settingCard).join('')}
   </div>`).join('');
   return panel('Settings', `<div class="settings-grid">${rows}</div>`, { glyph: 'settings', width: 'wide-panel' });

@@ -1,7 +1,7 @@
 import { builtInApps } from '../core/app-registry.js';
 import { actionButton, actions, button, escapeHTML, panel } from '../components/markup.js';
 import { icon } from '../scripts/icons.js';
-import { renderKeyboard } from '../scripts/views.js';
+import { pinButton, renderKeyboard } from '../scripts/views.js';
 import { getStoreApp, storeApps, storeCategories } from './catalog.js';
 
 const pages = [
@@ -70,6 +70,9 @@ export function installControls(app, state, { initial = false, details = false }
   } else {
     body = actionButton('store-install', app.id, details ? `Install · ${app.size}` : 'Install', 'download', true, focus);
   }
+  if (details && (app.system || state.installed.includes(app.id)) && app.id !== 'app-store' && app.id !== 'app-settings') {
+    body += pinButton(app.id, Boolean(state.pinned?.includes(app.id)));
+  }
   if (!details) body += actionButton('store-detail', app.id, 'Details', 'info');
   return `<div class="action-row store-actions" data-focus-row data-store-actions="${app.id}"
     data-store-details="${details}">${body}</div>`;
@@ -126,8 +129,8 @@ function installed(state) {
 export function storeSearchResults(query, state) {
   const phrase = query.trim().toLocaleLowerCase();
   const matches = phrase
-    ? storeApps.filter(({ name, description, meta, category }) =>
-      `${name} ${description} ${meta} ${categoryTitle(category)}`.toLocaleLowerCase().includes(phrase))
+    ? storeApps.filter(({ name, description, meta, category, keywords }) =>
+      `${name} ${keywords ?? ''} ${description} ${meta} ${categoryTitle(category)}`.toLocaleLowerCase().includes(phrase))
     : storeApps;
   if (!matches.length) return '<p class="empty-results" role="status">No matching apps.</p>';
   return `<h2 class="results-heading">${phrase ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'}` : 'All apps'}</h2>
