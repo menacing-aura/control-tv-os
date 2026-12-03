@@ -100,6 +100,7 @@ function discover(state) {
         <p class="hero-description">${escapeHTML(featured.description)}</p>
         ${installControls(featured, state)}
       </div>
+      <span class="store-hero-halo tone-${featured.tone}" aria-hidden="true"></span>
       <span class="store-hero-icon tone-${featured.tone}" aria-hidden="true">${icon(featured.icon)}</span>
     </section>
     ${shelf('store-streaming-title', 'Streaming', storeApps.filter((app) => app.streaming), state)}

@@ -1,3 +1,21 @@
+control-os (0.3.0) unstable; urgency=medium
+
+  * New look: animated boot sequence, a living home background (photo
+    parallax, aurora glow, light particles), a gliding focus ring with a
+    light sweep, staggered page transitions, glass panels, a sliding
+    Control Center, animated notifications and clock, and App Store
+    hero and install animations.
+  * Settings > Accessibility (or Display) > Animations: Full, Reduced,
+    or Off. Reduced motion and the system's reduced-motion preference
+    limit Full to Reduced. The background holds still on devices that
+    cannot keep up.
+  * Browser opens pages full screen in a real browser window with its
+    own profile, through a new POST /browse launch bridge request that
+    accepts only http and https addresses. Adds quick-launch tiles.
+  * New script control-browse.sh; bridge tests in tests/.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Wed, 02 Dec 2026 19:30:00 -0500
+
 control-os (0.2.0) unstable; urgency=medium
 
   * First Debian package: /usr/bin/control-os and control-os-launch,

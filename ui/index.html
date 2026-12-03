@@ -15,9 +15,29 @@
   <link rel="stylesheet" href="./styles/phase-two.css">
   <link rel="stylesheet" href="./styles/store.css">
   <link rel="stylesheet" href="./styles/store-apps.css">
+  <link rel="stylesheet" href="./styles/motion.css">
   <script type="module" src="./scripts/app.js"></script>
 </head>
 <body>
+  <div id="boot" class="boot" aria-hidden="true">
+    <div class="boot-burst"></div>
+    <div class="boot-core">
+      <svg class="boot-logo" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="boot-gradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e3ff9a"/><stop offset="0.55" stop-color="#86ded1"/><stop offset="1" stop-color="#c0abff"/>
+          </linearGradient>
+        </defs>
+        <circle class="boot-orbit" cx="60" cy="60" r="56" stroke="url(#boot-gradient)" stroke-width="1.2" pathLength="1"/>
+        <g transform="translate(12 12) scale(4)" stroke="url(#boot-gradient)" stroke-width="1.5">
+          <path class="boot-mark" pathLength="1" d="M20 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+          <path class="boot-mark boot-mark-inner" pathLength="1" d="M15 8h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4M17 12h5"/>
+        </g>
+      </svg>
+      <p class="boot-word"><span>C</span><span>o</span><span>n</span><span>t</span><span>r</span><span>o</span><span>l</span><span class="boot-gap"> </span><strong><span>O</span><span>S</span></strong></p>
+      <div class="boot-bar"><span></span></div>
+    </div>
+  </div>
   <div id="shell">
     <header id="top-bar" class="top-bar" data-focus-row></header>
     <main id="view" class="view"></main>
@@ -29,7 +49,7 @@
         <span class="remote-hint control-hint"><kbd>Q</kbd> Control Center</span>
       </div>
       <span id="sleep-status" class="sleep-status" hidden></span>
-      <span class="version"><span aria-hidden="true"></span> v0.2.0 Development Preview</span>
+      <span class="version"><span aria-hidden="true"></span> v0.3.0 Development Preview</span>
     </footer>
   </div>
   <div id="overlay" class="overlay" hidden></div>

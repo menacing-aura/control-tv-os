@@ -24,8 +24,9 @@
   outline-width: 0.22rem;
 }
 
-:root[data-reduced-motion] *, :root[data-reduced-motion] *::before, :root[data-reduced-motion] *::after {
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after {
   animation-duration: 0s !important;
+  animation-delay: 0s !important;
   transition-duration: 0s !important;
   scroll-behavior: auto !important;
 }

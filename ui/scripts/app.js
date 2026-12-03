@@ -1,8 +1,9 @@
 import { createMedia } from '../apps/media.js';
-import { appendKey, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
+import { appendKey, openBookmark, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
 import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.js';
 import { getApp, useInstalledApps } from '../core/app-registry.js';
 import { exitSession } from '../core/launcher.js';
+import { createMotion } from '../core/motion.js';
 import { createNotifications } from '../core/notifications.js';
 import { createOverlays } from '../core/overlays.js';
 import { createSettingsStore } from '../core/settings.js';
@@ -44,11 +45,16 @@ const systemToggles = {
 const settingChoices = {
   theme: { midnight: 'Midnight', dusk: 'Dusk' },
   displayMode: { standard: 'Standard', cinema: 'Cinema' },
+  animations: { full: 'Full', reduced: 'Reduced', off: 'Off' },
 };
+const choiceTitles = { theme: 'Theme changed', displayMode: 'Display mode changed', animations: 'Animations' };
+const choiceIcons = { theme: 'display', displayMode: 'display', animations: 'accessibility' };
 
 topBar.innerHTML = renderHeader();
 const clock = document.querySelector('#clock');
 const navButtons = [...topBar.querySelectorAll('[data-action="section"]')];
+const motion = createMotion({ topBar });
+motion.apply(store.get().settings);
 
 const remote = createRemote({
   getScope: () => overlays.current()?.node ?? shell,
@@ -152,6 +158,18 @@ function renderRoute() {
     if (button.dataset.id === currentSection()) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
+  const storeApp = route.type === 'app' && getApp(route.id)?.store;
+  motion.setRoute(route.type === 'player' ? 'player' : storeApp ? 'store-app' : 'section');
+  motion.placeGlider();
+}
+
+// Which way a page slides in: sections follow their order in the top bar.
+function direction(from, to) {
+  const order = (target) => sections.findIndex(({ id }) => target.type === 'section' && id === target.id);
+  const a = order(from);
+  const b = order(to);
+  if (a >= 0 && b >= 0 && a !== b) return b > a ? 'right' : 'left';
+  return 'forward';
 }
 
 function navigate(next, { trigger, nav = false } = {}) {
@@ -173,9 +191,11 @@ function navigate(next, { trigger, nav = false } = {}) {
   if (history.length === 24) history.shift();
   history.push(previous);
   if (route.type === 'player') media.unmountPlayer();
+  const slide = direction(route, next);
   route = next;
   if (route.type === 'section') store.updateActivity({ lastSection: route.id });
   renderRoute();
+  motion.enter(view, slide);
   window.scrollTo(0, 0);
   focusCurrentView({ nav });
 }
@@ -202,6 +222,7 @@ function goBack() {
   route = previous?.route ?? { type: 'section', id: 'home' };
   store.updateActivity({ lastSection: currentSection() });
   renderRoute();
+  motion.enter(view, 'back');
   window.scrollTo(0, previous?.scroll ?? 0);
   if (previous?.frames.length) {
     overlays.restore(previous.frames, previous.anchor);
@@ -267,7 +288,7 @@ function syncIndicators() {
   root.dataset.theme = settings.theme;
   root.dataset.display = settings.displayMode;
   root.toggleAttribute('data-large-text', settings.largeText);
-  root.toggleAttribute('data-reduced-motion', settings.reducedMotion);
+  motion.apply(settings);
   root.toggleAttribute('data-high-contrast', settings.highContrast);
 }
 
@@ -280,7 +301,7 @@ function refreshClock() {
   const now = new Date();
   const time = clockFormat.format(now);
   if (clock.textContent !== time) {
-    clock.textContent = time;
+    motion.setClock(clock, time);
     clock.dateTime = now.toTimeString().slice(0, 5);
   }
   const label = getSleepLabel();
@@ -335,6 +356,7 @@ function restartPreview() {
   store.updateActivity({ lastSection: 'home' });
   route = { type: 'section', id: 'home' };
   renderRoute();
+  motion.enter(view, 'fade');
   window.scrollTo(0, 0);
   focusCurrentView({ nav: true });
   notify('Control OS restarted', { detail: 'Preview session', icon: 'power', key: 'power' });
@@ -371,8 +393,7 @@ function chooseSetting(id) {
   const label = Object.hasOwn(settingChoices, key) && settingChoices[key][value];
   if (!label || store.get().settings[key] === value) return;
   store.updateSettings({ [key]: value });
-  notify(key === 'theme' ? 'Theme changed' : 'Display mode changed',
-    { detail: label, icon: 'display', key: 'display' });
+  notify(choiceTitles[key], { detail: label, icon: choiceIcons[key], key: key === 'animations' ? 'animations' : 'display' });
 }
 
 function openStorePage(page, trigger) {
@@ -470,6 +491,7 @@ function selectProfile(id) {
   store.selectProfile(id);
   route = { type: 'section', id: store.get().activity.lastSection };
   renderRoute();
+  motion.enter(view, 'fade');
   window.scrollTo(0, 0);
   remote.focus(topBar.querySelector('[data-action="profile"]'));
   notify(id === 'guest' ? 'Guest Mode' : 'Main Profile active', { icon: 'profile', key: 'profile' });
@@ -515,6 +537,7 @@ const actions = {
   },
   'browser-keyboard': (id) => toggleKeyboard(view, '#browser-keyboard', 'browser-keyboard', id, '#browser-address'),
   'browser-key': (id) => appendKey(view.querySelector('#browser-address'), id),
+  'browse-bookmark': (id) => openBookmark(id, view, notify),
   practice: (id) => updatePractice(view, route, id),
   'store-page': openStorePage,
   'store-detail': (id, trigger) => openStorePage(`detail:${id}`, trigger),
@@ -556,7 +579,7 @@ document.addEventListener('submit', (event) => {
     remote.focus(view.querySelector('#store-results [data-focus]'));
   } else if (event.target.id === 'browser-form') {
     event.preventDefault();
-    submitAddress(event.target);
+    submitAddress(event.target, notify);
   }
 });
 
@@ -614,3 +637,4 @@ setInterval(refreshClock, 1000);
 renderRoute();
 focusCurrentView({ nav: true });
 scheduleSleep();
+motion.boot({ onReveal: () => motion.enter(view, 'intro') });

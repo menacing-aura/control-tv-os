@@ -2,16 +2,21 @@
 """Control OS launch bridge.
 
 A tiny local HTTP service that lets the Control OS interface start streaming apps full screen
-through scripts/control-launch.sh. It listens on 127.0.0.1 only and accepts these requests:
+through scripts/control-launch.sh, and the Browser app open web pages through
+scripts/control-browse.sh. It listens on 127.0.0.1 only and accepts these requests:
 
     POST /launch   {"id": "store-youtube"}
+    POST /browse   {"url": "https://example.com/"}   http and https addresses only
     GET  /health
     POST /exit     {}   only with --allow-exit: asks the Control OS session that started the
                         bridge (its parent process) to end, by sending it SIGUSR1
 
 Only app ids listed in configs/apps.json are accepted. The id is checked against that list and
 passed to the launch script as a single argument; no shell is involved, and no URL or command
-from the request is ever used.
+from a /launch request is ever used. A /browse address is parsed with urllib.parse, must use
+http or https, have a host, carry no user name or password, contain no spaces or control
+characters, and be at most 2048 characters; anything else (file:, javascript:, chrome:, data:,
+about:, ...) gets 403. The normalized address is passed to the browse script as one argument.
 
     python3 scripts/launch-bridge.py [--port 8787] [--allow-exit]
 
@@ -29,15 +34,18 @@ import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 HOST = "127.0.0.1"  # Fixed on purpose: the bridge must never be reachable from the network.
 ROOT = Path(__file__).resolve().parent.parent
 LAUNCHER = ROOT / "scripts" / "control-launch.sh"
+BROWSER = ROOT / "scripts" / "control-browse.sh"
 CONFIG = Path(os.environ.get("CONTROL_APPS_CONFIG", ROOT / "configs" / "apps.json"))
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
-MAX_BODY = 1024
+MAX_BODY = 4096
+MAX_URL = 2048
+WEB_SCHEMES = ("http", "https")
 
 
 def allowed_ids():
@@ -55,8 +63,36 @@ def is_loopback_origin(origin):
     return parts.scheme in ("http", "https") and parts.hostname in LOOPBACK
 
 
+def web_url(value):
+    """Return the normalized http(s) address, or None when the address may not be opened."""
+    if not isinstance(value, str) or not value or len(value) > MAX_URL:
+        return None
+    # No whitespace, control characters, or backslashes (which some parsers treat as slashes).
+    if any(ord(ch) < 33 or ord(ch) == 127 or ch == "\\" for ch in value):
+        return None
+    try:
+        parts = urlsplit(value)
+        parts.port  # noqa: B018 - raises ValueError for an invalid port
+    except ValueError:
+        return None
+    if parts.scheme.lower() not in WEB_SCHEMES or not parts.hostname:
+        return None
+    if parts.username is not None or parts.password is not None:
+        return None
+    normalized = urlunsplit(parts)
+    return normalized if normalized.startswith(("http://", "https://")) else None
+
+
 def launch(app_id, dry_run):
-    command = [str(LAUNCHER), app_id]
+    return run_script(LAUNCHER, app_id, dry_run)
+
+
+def browse(url, dry_run):
+    return run_script(BROWSER, url, dry_run)
+
+
+def run_script(script, argument, dry_run):
+    command = [str(script), argument]
     env = dict(os.environ)
     if dry_run:
         env["CONTROL_LAUNCH_DRY_RUN"] = "1"
@@ -140,12 +176,13 @@ class Handler(BaseHTTPRequestHandler):
             "apps": sorted(allowed_ids()),
             "dryRun": self.dry_run,
             "canExit": self.exit_pid is not None,
+            "canBrowse": BROWSER.exists(),
         })
 
     def do_POST(self):  # noqa: N802
         if not self.guard():
             return
-        if self.path not in ("/launch", "/exit"):
+        if self.path not in ("/launch", "/browse", "/exit"):
             self.send_json(404, {"ok": False, "error": "not found"})
             return
         # Requiring JSON also forces a CORS preflight, which guard() checks, for any cross-origin page.
@@ -167,6 +204,9 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError):
             self.send_json(400, {"ok": False, "error": "invalid json"})
             return
+        if self.path == "/browse":
+            self.browse(payload)
+            return
         app_id = payload.get("id") if isinstance(payload, dict) else None
         if not isinstance(app_id, str) or not ID_PATTERN.match(app_id):
             self.send_json(400, {"ok": False, "error": "invalid id"})
@@ -183,6 +223,23 @@ class Handler(BaseHTTPRequestHandler):
             response["command"] = output
         self.send_json(200, response)
 
+    def browse(self, payload):
+        raw = payload.get("url") if isinstance(payload, dict) else None
+        if not isinstance(raw, str):
+            self.send_json(400, {"ok": False, "error": "invalid url"})
+            return
+        url = web_url(raw)
+        if url is None:
+            self.send_json(403, {"ok": False, "error": "only http and https addresses can be opened"})
+            return
+        ok, output = browse(url, self.dry_run)
+        if not ok:
+            self.send_json(500, {"ok": False, "error": "browser failed"})
+            return
+        response = {"ok": True, "url": url, "dryRun": self.dry_run}
+        if self.dry_run:
+            response["command"] = output
+        self.send_json(200, response)
 
     def exit_session(self):
         if self.exit_pid is None:
@@ -206,8 +263,9 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
-    if not LAUNCHER.exists():
-        parser.error(f"launcher not found: {LAUNCHER}")
+    for script in (LAUNCHER, BROWSER):
+        if not script.exists():
+            parser.error(f"launcher not found: {script}")
     allowed_ids()  # Fail early when apps.json is missing or invalid.
 
     Handler.dry_run = os.environ.get("CONTROL_BRIDGE_DRY_RUN") == "1"

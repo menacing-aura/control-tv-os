@@ -38,7 +38,7 @@ cp -R -- "$root/ui" "$app/ui"
 mkdir -p -- "$app/configs" "$app/scripts/lib"
 install -m 0644 -- "$root/configs/apps.json" "$app/configs/apps.json"
 install -m 0644 -- "$root/VERSION" "$app/VERSION"
-for script in control-os-session.sh control-os-xsession.sh control-launch.sh launch-bridge.py; do
+for script in control-os-session.sh control-os-xsession.sh control-launch.sh control-browse.sh launch-bridge.py; do
   install -m 0755 -- "$root/scripts/$script" "$app/scripts/$script"
 done
 install -m 0644 -- "$root/scripts/lib/browser.sh" "$app/scripts/lib/browser.sh"

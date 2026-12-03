@@ -10,6 +10,7 @@ const defaults = Object.freeze({
   largeText: false,
   reducedMotion: false,
   highContrast: false,
+  animations: 'full',
   sleepUntil: 0,
   selectedInput: null,
 });
@@ -17,6 +18,7 @@ const defaults = Object.freeze({
 const choices = {
   theme: ['midnight', 'dusk'],
   displayMode: ['standard', 'cinema'],
+  animations: ['full', 'reduced', 'off'],
   selectedInput: [null, 'hdmi-1', 'hdmi-2', 'hdmi-3', 'av-other'],
 };
 

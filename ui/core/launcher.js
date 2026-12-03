@@ -79,3 +79,48 @@ export async function launchService(app, { signal } = {}) {
   if (signal?.aborted) return 'aborted';
   return openServiceWindow(app) ? 'window' : 'blocked';
 }
+
+// Normalizes what someone typed into a web address. Returns null for anything that is not a plain
+// http or https address (file:, javascript:, chrome:, data:, addresses with a user name, ...).
+export function webAddress(text) {
+  const value = String(text ?? '').trim();
+  if (!value || value.length > 2048 || /[\s\\]/.test(value)) return null;
+  try {
+    const url = new URL(/^[a-z][\w+.-]*:/i.test(value) && !/^[^:/]+:\d+(\/|$)/.test(value) ? value : `https://${value}`);
+    if (!/^https?:$/.test(url.protocol) || !url.hostname || url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+async function browseNative(url) {
+  const endpoint = bridgeEndpoint(globalThis.location, '/browse');
+  if (!endpoint) return false;
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+      signal: AbortSignal.timeout(bridgeTimeout),
+    });
+    return response.ok && (await response.json())?.ok === true;
+  } catch {
+    return false;
+  }
+}
+
+// Opens a web page as the Browser app. Resolves to 'native' when the launch bridge started a full-screen
+// browser window, 'window' when the preview opened a new tab, or 'invalid' when the address is not http or https.
+export async function openWebPage(text) {
+  const url = webAddress(text);
+  if (!url) return 'invalid';
+  if (await browseNative(url)) return 'native';
+  // With noopener, window.open returns null even when the tab opens, so a blocked pop-up cannot be told apart.
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return 'window';
+}
+
+export function hasBridge() {
+  return bridgeEndpoint() !== null;
+}
