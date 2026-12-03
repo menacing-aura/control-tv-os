@@ -1,0 +1,33 @@
+---
+componentName:   controlos
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: fullscreen
+windowSize: 800px,580px
+windowPlacement: center
+strings:
+    productName:         Control OS
+    shortProductName:    Control OS
+    version:             @SHORT_VERSION@
+    shortVersion:        @SHORT_VERSION@
+    versionedName:       Control OS @SHORT_VERSION@
+    shortVersionedName:  Control OS @SHORT_VERSION@
+    bootloaderEntryName: Control OS
+    productUrl:          https://github.com/menacing-aura/control-tv-os
+    supportUrl:          https://github.com/menacing-aura/control-tv-os/issues
+    knownIssuesUrl:      https://github.com/menacing-aura/control-tv-os/issues
+    releaseNotesUrl:     https://github.com/menacing-aura/control-tv-os
+    donateUrl:           https://github.com/menacing-aura/control-tv-os
+sidebar: widget
+navigation: widget
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+slideshow:               "show.qml"
+style:
+   SidebarBackground:    "#0b1426"
+   SidebarText:          "#FFFFFF"
+   SidebarTextCurrent:   "#7fe3ff"
+   SidebarBackgroundCurrent: "#1f3b73"
+slideshowAPI: 2

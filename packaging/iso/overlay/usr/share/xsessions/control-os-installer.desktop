@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install Control OS
+Comment=Install Control OS to this computer's disk (live system only)
+Exec=/usr/local/bin/control-os-installer-session
+TryExec=/usr/local/bin/control-os-installer-session
+Icon=control-os

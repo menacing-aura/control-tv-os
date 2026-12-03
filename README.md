@@ -176,6 +176,72 @@ sudo apt remove control-os
 
 This leaves your browser profiles and logs in `~/.local/share/control-os`; delete that folder to remove them too.
 
+## Control OS image (bootable ISO)
+
+`packaging/iso/` builds a bootable, installable Control OS image for 64-bit PCs (amd64): a Debian 13 (trixie) live system that starts straight into Control OS full screen, with an installer to put it on the disk. It boots on BIOS and UEFI machines, from a USB stick or in a virtual machine.
+
+### What is in the image
+
+- **Control OS** from the `.deb` you pass to the build, in an X11 session with openbox (so streaming windows get keyboard focus), started by LightDM.
+- **Chromium** as the built-in browser. Google Chrome is not included, because Google does not allow it to be redistributed. Netflix needs Chrome (Widevine DRM): connect to the internet and run `sudo control-os-install-chrome`, which adds Google's official apt repository and installs `google-chrome-stable`. Control OS uses Chrome for streaming once it is installed.
+- PipeWire audio (with PulseAudio and ALSA compatibility), Mesa GPU drivers, NetworkManager, and firmware for common Wi-Fi cards and Intel/AMD graphics.
+- The **Calamares** installer, branded Control OS.
+- Host name `control-os`; `/etc/os-release` reads "Control OS 0.2 (Debian based)".
+
+### Build it
+
+On Debian, Ubuntu or Linux Mint (about 8 GB of free space and a fast internet connection; it downloads about 650 MB of Debian packages):
+
+```sh
+sudo apt install mmdebstrap squashfs-tools dpkg-dev apt-utils
+packaging/build-deb.sh                                    # dist/control-os_0.2.0_all.deb
+packaging/iso/build-iso.sh dist/control-os_0.2.0_all.deb dist
+```
+
+This writes `dist/control-os-0.2.0-amd64.iso` and `dist/control-os-0.2.0-amd64.iso.sha256`. The version comes from the `.deb`, so the image can be rebuilt with any `control-os` package. The build asks for `sudo`. On a non-amd64 machine (such as an ARM computer) it also needs `qemu-user-static` with the x86_64 binfmt handler; everything then runs under emulation and takes much longer. Set `SUITE=bookworm` to build on Debian 12 instead. The package list is in `packaging/iso/packages.list`.
+
+### Write it to a USB stick
+
+- **balenaEtcher** or **Ventoy**: choose the `.iso` file.
+- **Linux terminal** (this erases the stick; check the device name with `lsblk` first):
+
+  ```sh
+  sudo dd if=control-os-0.2.0-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+  ```
+
+Turn off **Secure Boot** in the PC's firmware settings; the image's boot loader is not signed. To try it in a virtual machine, attach the `.iso` as a CD in VirtualBox (choose "Debian (64-bit)", 4 GB of memory, enable EFI if you want UEFI) or run `qemu-system-x86_64 -enable-kvm -m 4096 -cdrom control-os-0.2.0-amd64.iso`.
+
+### Boot menu
+
+- **Control OS 0.2 (Live)**: starts Control OS from the stick. Nothing is written to the disk and changes are lost at shutdown.
+- **Install Control OS**: starts the installer instead of Control OS.
+- **Live, safe graphics** (`nomodeset`) for screens that stay black, and **Live, copy to RAM** to remove the stick after booting.
+
+### Live session and accounts
+
+The live system signs in automatically as the user **control**, which has **no password** and may use `sudo` without one. In the live session:
+
+- **Ctrl+Alt+I** opens the installer.
+- **Ctrl+Alt+T** opens a terminal.
+- Exiting Control OS (Control Center › Power › Exit Control OS) restarts the session.
+
+### Networking
+
+Wired (ethernet) networks connect automatically with DHCP. For Wi-Fi, press **Ctrl+Alt+T** and run `nmtui`, then choose **Activate a connection** and your network (or `nmcli device wifi connect "Network name" password "password"`). You can also switch to a text console with **Ctrl+Alt+F2**, sign in as `control`, and run `nmtui` there; **Ctrl+Alt+F7** goes back to Control OS. The Wi-Fi settings in the Control OS interface are still simulated.
+
+### Install to the disk
+
+Choose **Install Control OS** in the boot menu, or press **Ctrl+Alt+I** in the live session. The installer asks for your language, time zone, keyboard, disk, and the account to create: your name, a user name, a **password you choose**, and the computer name (`control-os` by default). It can sign you in automatically. The installed system starts LightDM with the **Control OS** session selected; sign in to start Control OS. The installer erases the disk you choose, or installs alongside another system if there is free space.
+
+The installed system gets updates from Debian with `sudo apt update && sudo apt upgrade`. To update Control OS itself, install a newer `control-os` package with `sudo apt install ./control-os_<version>_all.deb`.
+
+### Image limits
+
+- Secure Boot is not supported; turn it off to boot the image.
+- NVIDIA graphics use the open-source nouveau driver. NVIDIA's own driver and its newest GPU firmware are not included.
+- Wi-Fi is set up with `nmtui` on a terminal, not from the Control OS interface.
+- The image keeps English only and leaves out documentation and manual pages to stay small.
+
 ## App registry
 
 The launcher, search, and recent-app row read the registry at [ui/core/app-registry.js](ui/core/app-registry.js). `listApps()` returns the built-in apps followed by the active profile's installed store apps, and `getApp(id)` finds one. Each record has a stable `id`, display `name`, `icon`, grouping `category`, route `entry`, and `version`. Its `description`, `tone`, and `meta` fields supply launcher presentation. Built-in records are marked `system` and cannot be uninstalled. Add a record to `builtIns` to list another built-in app. Implement a matching entry handler for a new destination.
@@ -195,4 +261,5 @@ Bundled media is original. Control OS reads files only after you choose them. Im
 - `ui/` holds the TV interface, built-in apps, shared components, services, styles, and media. `ui/store/` holds the App Store, its catalog, and the store apps.
 - `scripts/` holds the Linux session, launcher, and launch bridge. `configs/apps.json` lists the apps the launcher may start.
 - `packaging/` holds the Debian package: `build-deb.sh`, the package metadata, desktop entries, icon, and manual pages. `VERSION` holds the version, which the build checks against the interface.
+- `packaging/iso/` holds the bootable image: `build-iso.sh`, the package list, the boot menu, the image customisation script, the files added to the image (`overlay/`), and the installer branding.
 - `services/`, `system/`, `assets/`, and `docs/` hold the wider project structure.

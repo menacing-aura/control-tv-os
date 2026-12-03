@@ -1,0 +1,39 @@
+#!/bin/sh
+# Runs at boot on the live system only (kernel command line has boot=live). It creates the
+# passwordless "control" user and logs it straight into Control OS. Nothing here is written to
+# the squashfs, so an installed system never gets this user, the autologin or the sudo rule.
+# With "control-os.install" on the kernel command line the session opens the installer instead.
+set -eu
+user=control
+
+if ! id "$user" >/dev/null 2>&1; then
+  groups=
+  for g in audio video render input netdev plugdev cdrom dip sudo users; do
+    getent group "$g" >/dev/null 2>&1 && groups="${groups:+$groups,}$g"
+  done
+  useradd --create-home --shell /bin/bash --comment "Control OS" --groups "$groups" "$user"
+  passwd --delete "$user" >/dev/null
+fi
+
+install -d -m 0755 /etc/sudoers.d
+printf '%s ALL=(ALL) NOPASSWD: ALL\n' "$user" > /etc/sudoers.d/90-control-os-live
+chmod 0440 /etc/sudoers.d/90-control-os-live
+
+install -d -m 0755 /etc/polkit-1/rules.d
+cat > /etc/polkit-1/rules.d/90-control-os-live.rules <<RULES
+// Live session only: the "control" user may run the installer and network changes.
+polkit.addRule(function(action, subject) {
+  if (subject.user == "$user") { return polkit.Result.YES; }
+});
+RULES
+
+session=control-os
+if grep -qw 'control-os.install' /proc/cmdline; then session=control-os-installer; fi
+install -d -m 0755 /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/60-control-os-live.conf <<CONF
+# Written at boot by control-os-live-setup (live system only).
+[Seat:*]
+autologin-user=$user
+autologin-user-timeout=0
+autologin-session=$session
+CONF
