@@ -1,3 +1,4 @@
+// Conake Control (Control OS) — © 2026 Conake Studios. All rights reserved.
 import { createMedia } from '../apps/media.js';
 import { appendKey, openBookmark, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
 import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.js';

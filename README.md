@@ -303,3 +303,10 @@ Bundled media is original. Control OS reads files only after you choose them. Im
 - `docs/` holds the [remote guide](docs/REMOTE.md) and the [integration guide for TV makers](docs/OEM-INTEGRATION.md). `system/openbox/` holds the TV session's window manager configuration.
 - `packaging/` holds the Debian package: `build-deb.sh`, the package metadata, desktop entries, icon, and manual pages. `VERSION` holds the version, which the build checks against the interface.
 - `services/` and `assets/` hold the wider project structure.
+
+## Copyright
+
+Conake Control (Control OS)
+Copyright © 2026 Conake Studios. All rights reserved.
+
+The source is published for viewing only; no license is granted yet. Third-party service names are trademarks of their respective owners, and Conake Control is not affiliated with any of them. See [COPYRIGHT](COPYRIGHT).

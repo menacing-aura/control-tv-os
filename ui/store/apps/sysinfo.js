@@ -16,7 +16,8 @@ const backWindow = 1500;
 let tab = 'overview';
 
 function version() {
-  return document.querySelector('.version')?.textContent.trim().replace(/^v/, '') || 'Unknown';
+  const el = document.querySelector('.version');
+  return el?.dataset.version || el?.textContent.match(/\d+\.\d+\.\d+/)?.[0] || 'Unknown';
 }
 
 function browserName() {

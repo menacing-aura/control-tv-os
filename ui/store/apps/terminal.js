@@ -45,7 +45,8 @@ const refused = new Set(['sudo', 'su', 'rm', 'cd', 'cat', 'sh', 'bash', 'zsh', '
   'kill', 'reboot', 'shutdown', 'chmod', 'chown', 'mv', 'cp', 'mkdir', 'python', 'python3', 'node']);
 
 function version() {
-  return document.querySelector('.version')?.textContent.trim().replace(/^v/, '').replace(/\s+Development Preview$/i, '') || 'Unknown';
+  const el = document.querySelector('.version');
+  return el?.dataset.version || el?.textContent.match(/\d+\.\d+\.\d+/)?.[0] || 'Unknown';
 }
 
 function slug(text) {

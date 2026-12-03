@@ -227,7 +227,8 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="about-logo" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</span>
-        <strong>Control OS</strong><p>Version 0.6.0 Development Preview</p>
+        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.6.0 Development Preview</p>
+        <p class="about-credit">© 2026 Conake Studios. All rights reserved.</p>
         <p class="about-credit">Control TV design by Conake Studio</p>
       </div>`);
   }
