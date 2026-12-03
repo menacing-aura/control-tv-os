@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BRIDGE = ROOT / "scripts" / "launch-bridge.py"
 BROWSE = ROOT / "scripts" / "control-browse.sh"
 HOME_SCRIPT = ROOT / "scripts" / "control-os-home.sh"
-ALL_APPS = ["store-disney-plus", "store-netflix", "store-plex", "store-prime-video", "store-spotify",
+ALL_APPS = ["store-crunchyroll", "store-disney-plus", "store-netflix", "store-plex", "store-prime-video", "store-spotify",
             "store-twitch", "store-youtube"]
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 

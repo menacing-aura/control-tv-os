@@ -63,7 +63,7 @@ The TV maker can choose other apps for the color buttons. The Remote guide on th
 
 ## In streaming apps and Browser pages
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Plex, and Browser pages run in their own full-screen browser window, so their own controls apply: arrows, Enter, and Back (Esc) move around inside the service.
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Plex, and Browser pages run in their own full-screen browser window, so their own controls apply: arrows, Enter, and Back (Esc) move around inside the service.
 
 To come back to Control OS:
 

@@ -41,6 +41,13 @@
       "drm": true,
       "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
     },
+    "store-crunchyroll": {
+      "name": "Crunchyroll",
+      "url": "https://www.crunchyroll.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
     "store-plex": {
       "name": "Plex",
       "url": "https://app.plex.tv/desktop/",

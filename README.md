@@ -94,6 +94,7 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 | Spotify | Entertainment · Streaming | Opens the Spotify web player (`open.spotify.com`). Needs DRM. |
 | Prime Video | Entertainment · Streaming | Opens Prime Video (`primevideo.com`). Needs DRM. |
 | Disney+ | Entertainment · Streaming | Opens Disney+ (`disneyplus.com`). Needs DRM. |
+| Crunchyroll | Entertainment · Streaming | Opens Crunchyroll (`crunchyroll.com`) for anime. Needs DRM. |
 | Plex | Entertainment · Streaming | Opens the Plex web app (`app.plex.tv`) for your own Plex Media Server. |
 | Night Radio | Entertainment | Play the bundled late-night station with a live audio visualizer. Follows system volume and mute. |
 | Ambient | Entertainment | Show a slow landscape slideshow with a clock. Previous and Next change the scene. Full screen hides the bars; Esc exits it. |
@@ -114,7 +115,7 @@ While a game is playing, the arrow keys control the game. Press Enter or Esc to 
 
 ### Streaming apps
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, and Plex are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, and Plex are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
 
 - **On a Control OS device** (started with `scripts/control-os-session.sh`), the [launch bridge](#linux-launcher) opens the service full screen in its own Chromium or Chrome window.
 - **In the browser preview**, the service opens in a new window. If the browser blocks the pop-up, a notification appears and the launch screen focuses an **Open** button that tries again. You can also allow pop-ups for the preview.
