@@ -60,6 +60,47 @@
       "url": "https://app.plex.tv/desktop/",
       "mode": "kiosk",
       "notes": "Plex web app; signs in to the user's own Plex Media Server."
+    },
+    "store-pluto-tv": {
+      "name": "Pluto TV",
+      "url": "https://pluto.tv/",
+      "mode": "kiosk",
+      "notes": "Free, ad-supported live TV and on demand; no account needed."
+    },
+    "store-tubi": {
+      "name": "Tubi",
+      "url": "https://tubitv.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Free, ad-supported. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-peacock": {
+      "name": "Peacock",
+      "url": "https://www.peacocktv.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs the user's own Peacock plan. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-max": {
+      "name": "HBO Max",
+      "url": "https://www.hbomax.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs the user's own HBO Max plan. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-paramount-plus": {
+      "name": "Paramount+",
+      "url": "https://www.paramountplus.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs the user's own Paramount+ plan. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-apple-tv": {
+      "name": "Apple TV",
+      "url": "https://tv.apple.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs the user's own Apple Account. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
     }
   }
 }

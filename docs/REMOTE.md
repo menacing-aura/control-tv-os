@@ -18,7 +18,7 @@ TV makers who build Control OS into a TV, set-top box, or stick can change any o
 | OK / Select | Enter | `Enter`, `Accept` | Press the focused button. |
 | Back | Esc or Backspace | `Escape`, `Backspace`, `BrowserBack`, `GoBack` | Close a panel, or go to the previous screen. In a search field, Backspace deletes a letter and goes back only when the field is empty. |
 | Home | H, F1, or Home | `BrowserHome`, `Home`, `F1`, `h` | Go to the start screen from anywhere, closing panels, the player, and apps. |
-| Menu | Q or F2 | `ContextMenu`, `F2`, `q` | Open or close Control Center (Wi-Fi, sound, picture, sleep timer, inputs, power). |
+| Menu | Q or F2 | `ContextMenu`, `F2`, `q` | On an app or title tile, opens its options (Open, Pin to Home, Move left or right). Anywhere else, opens or closes Control Center (Wi-Fi, sound, picture, sleep timer, inputs, power). |
 | Search | F3 or / | `BrowserSearch`, `F3`, `/` | Open Search. |
 | Info | I or F4 | `Info`, `F4`, `i` | Show details for the focused title or app. |
 | Channel + | Page Up | `ChannelUp`, `PageUp` | Jump up three rows. |
@@ -63,7 +63,7 @@ The TV maker can choose other apps for the color buttons. The Remote guide on th
 
 ## In streaming apps and Browser pages
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, and Browser pages run in their own full-screen browser window, so their own controls apply: arrows, Enter, and Back (Esc) move around inside the service.
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, and Browser pages run in their own full-screen browser window, so their own controls apply: arrows, Enter, and Back (Esc) move around inside the service.
 
 To come back to Control OS:
 

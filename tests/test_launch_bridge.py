@@ -32,8 +32,9 @@ TERMINAL_MARKER = "control-os-terminal"
 # The tools control-terminal.sh needs, linked into a private bin directory so the tests decide
 # exactly which terminal emulators exist.
 BASE_TOOLS = ["bash", "env", "readlink", "dirname", "basename", "sed", "cut", "id", "getent", "mkdir", "sh", "cat"]
-ALL_APPS = ["store-crunchyroll", "store-disney-plus", "store-netflix", "store-plex", "store-prime-video", "store-spotify",
-            "store-twitch", "store-xfinity-stream", "store-youtube"]
+ALL_APPS = ["store-apple-tv", "store-crunchyroll", "store-disney-plus", "store-max", "store-netflix",
+            "store-paramount-plus", "store-peacock", "store-plex", "store-pluto-tv", "store-prime-video",
+            "store-spotify", "store-tubi", "store-twitch", "store-xfinity-stream", "store-youtube"]
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 

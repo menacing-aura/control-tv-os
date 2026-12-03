@@ -1,3 +1,26 @@
+control-os (0.6.0) unstable; urgency=medium
+
+  * Universal search in two columns: the on-screen keyboard on the left,
+    results grouped by type (Apps, Media, App Store, Settings, Inputs) on
+    the right. Left and Right cross between the columns.
+  * Favorites: pin apps and titles to a Favorites row on Home, per
+    profile. Menu on a tile opens Open, Pin or Unpin, and Move left or
+    right. Store details and media details have a Pin to Home button.
+  * One Continue row on Home mixes recent apps and titles in progress.
+    Settings > Privacy > Clear recently used empties it.
+  * Sleep timer adds 90 minutes and warns one minute before standby.
+  * Parental controls (Settings > Parental controls): a 4-digit PIN locks
+    chosen apps, the App Store, and Terminal. Enter it with the remote's
+    number buttons or the on-screen pad; it stays unlocked until Home or
+    standby. A convenience lock, not security.
+  * Robot screensaver (Settings > Screensaver: Off, 2, 5, or 10 minutes;
+    5 by default): the robot core drifts with the clock, any button wakes
+    it, and it stays still with animations Reduced or Off.
+  * New App Store launchers: Pluto TV, Tubi, Peacock, HBO Max, Paramount+,
+    and Apple TV. New game: Circuit Match. 31 apps.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 18:30:00 -0500
+
 control-os (0.5.0) unstable; urgency=medium
 
   * New default "Control" theme: a robotic HUD look in gunmetal with

@@ -36,17 +36,25 @@ Every remote button has a keyboard key. The full list, including media, volume, 
 | OK | Enter | Activate the focused control. |
 | Back | Escape or Backspace | Close an overlay or go to the previous screen. In Search and Browser, Backspace edits text and goes back when the field is empty. |
 | **Home** | **H**, F1, or Home | Go to the start screen from anywhere, closing panels and apps. In the TV session it also closes streaming and Browser windows. |
-| Menu | Q or F2 | Open or close Control Center. Use F2 while editing text. |
+| Menu | Q or F2 | On an app or title tile, open its options (Open, Pin to Home, Move left/right). Elsewhere, open or close Control Center. Use F2 while editing text. |
 | Search / Info | F3 or / / I or F4 | Open Search / show details for the focused title or app. |
 | Channel + / − | Page Up / Page Down | Jump three rows. |
 | Play/Pause, Fast forward, Rewind, Stop | P, ], [ | Control the player and apps that play something. |
 | Volume + / − / Mute | + / − / M | Adjust media volume outside text fields. |
 | Red, Green, Yellow, Blue | F6, F7, F8, F9 | Open Media, App Store, Browser, Settings (TV makers can change these). |
-| 0–9 | 0–9 | Start a search with that number. |
+| 0–9 | 0–9 | Start a search with that number, or type a parental controls PIN. |
 
 All keys go through one table, [ui/core/keymap.js](ui/core/keymap.js). TV makers remap buttons with `/etc/control-os/keymap.json` without changing code; see [docs/OEM-INTEGRATION.md](docs/OEM-INTEGRATION.md#3-the-keymap-and-configskeymapjson). The first start shows a short tip about the Home key.
 
-Search and Browser also offer an on-screen keyboard. Add media through **Add local media** in Media Center or **Choose files** in Files. The browser provides the file picker. Open any title to use the on-screen playback, seek, volume, and full-screen controls.
+Search has two columns: the on-screen keyboard on the left and results grouped by type (Apps, Media, App Store, Settings, Inputs) on the right; Left and Right cross between them. Browser also offers an on-screen keyboard. Add media through **Add local media** in Media Center or **Choose files** in Files. The browser provides the file picker. Open any title to use the on-screen playback, seek, volume, and full-screen controls.
+
+## Home, Favorites, and family features
+
+- **Favorites.** Press **Menu** on any app or title tile and choose **Pin to Home**; pinned tiles appear in the Favorites row at the top of Home, per profile. The same menu unpins a tile or moves it left or right. Store details and media details have a **Pin to Home** button too.
+- **Continue.** One row on Home mixes the titles you were watching with the apps you opened last. **Settings › Privacy › Clear recently used** empties it (recent apps, titles in progress, and resume positions); Favorites stay.
+- **Sleep timer.** 15, 30, 60, or 90 minutes, with a notification one minute before standby. Standby is in Control OS only; the bridge does not put the device to sleep.
+- **Parental controls.** **Settings › Parental controls** sets a 4-digit PIN that locks the App Store, Terminal, and any apps you choose. Type the PIN with the remote's number buttons or the on-screen pad. Once entered, locked apps stay open until you press Home or the TV goes to standby. It is a convenience lock to keep casual hands out, not security: the salted SHA-256 hash is stored in this browser, so anyone who can clear site data can remove it. Hashing is plain JavaScript, so it works over plain http on the local network.
+- **Screensaver.** **Settings › Screensaver** (Off, 2, 5, or 10 minutes; 5 by default). After that long without a button press, outside the player, the robot core drifts slowly across a dark screen with the clock. Any button wakes it without doing anything else. With **Animations** Reduced or Off it stays still.
 
 ## Built-in apps
 
@@ -96,7 +104,7 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 
 ### Store apps
 
-The App Store catalog has 24 apps, alongside the 8 included with Control OS.
+The App Store catalog has 31 apps, alongside the 8 included with Control OS.
 
 | App | Category | What you can do |
 | --- | --- | --- |
@@ -109,11 +117,18 @@ The App Store catalog has 24 apps, alongside the 8 included with Control OS.
 | Crunchyroll | Entertainment · Streaming | Opens Crunchyroll (`crunchyroll.com`) for anime. Needs DRM. |
 | Xfinity Stream | Entertainment · Streaming | Opens Xfinity Stream (`xfinity.com/stream`) for live TV, On Demand, and cloud DVR with your own Xfinity ID. Needs DRM; Linux playback may be limited and some content plays only at home. |
 | Plex | Entertainment · Streaming | Opens the Plex web app (`app.plex.tv`) for your own Plex Media Server. |
+| Pluto TV | Entertainment · Streaming | Opens Pluto TV (`pluto.tv`) for free, ad-supported live channels and on demand. No account needed. |
+| Tubi | Entertainment · Streaming | Opens Tubi (`tubitv.com`) for free, ad-supported movies and TV. Needs DRM. |
+| Peacock | Entertainment · Streaming | Opens Peacock (`peacocktv.com`) with your own plan. Needs DRM. |
+| HBO Max | Entertainment · Streaming | Opens HBO Max (`hbomax.com`) with your own plan. Search finds it as Max too. Needs DRM. |
+| Paramount+ | Entertainment · Streaming | Opens Paramount+ (`paramountplus.com`) with your own plan. Needs DRM. |
+| Apple TV | Entertainment · Streaming | Opens Apple TV on the web (`tv.apple.com`) with your own Apple Account. Needs DRM. |
 | Night Radio | Entertainment | Play the bundled late-night station with a live audio visualizer. Follows system volume and mute. |
 | Ambient | Entertainment | Show a slow landscape slideshow with a clock. Previous and Next change the scene. Full screen hides the bars; Esc exits it. |
 | Snake | Gaming | Press Enter to play, steer with the arrow keys, and press Enter or Esc to pause. Best score is saved per profile. |
 | Tile Merge | Gaming | Slide tiles with the arrow keys to reach 2048. Press Enter to play or pause. |
 | Trivia Night | Gaming | Ten multiple-choice questions per round from 50 original questions in eight topics. Answer with the arrows and Enter or with 1–4. Best round saved per profile. |
+| Circuit Match | Gaming | A 4×4 memory game with robot and circuit symbols. Arrows move, Enter flips. Best game (fewest moves) saved per profile. |
 | Four in a Row | Gaming | Drop discs against an easy or hard computer opponent. Left and Right choose a column, Enter drops, or press 1–7. Wins, losses, and draws saved per profile. |
 | Clock & Timers | Utilities | World clock, stopwatch with laps, and a countdown timer that notifies you when it ends. |
 | Calculator | Utilities | Remote-friendly keypad. Number keys, `*`, `/`, and `=` also work; `+` and `−` keep adjusting volume. |
@@ -147,16 +162,16 @@ Up and Down recall earlier commands, Tab completes commands and app names, Esc c
 
 ### Streaming apps
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, and Plex are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, and Apple TV are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
 
 - **On a Control OS device** (started with `scripts/control-os-session.sh`), the [launch bridge](#linux-launcher) opens the service full screen in its own Chromium or Chrome window.
 - **In the browser preview**, the service opens in a new window. If the browser blocks the pop-up, a notification appears and the launch screen focuses an **Open** button that tries again. You can also allow pop-ups for the preview.
 
-Press **Back** on the launch screen to return to Control OS, or **Open again** to bring the service back. In the TV session, **Home** on the remote closes the service window and returns to the start screen. The apps need an internet connection and, except for watching Twitch, your own account or subscription. Control OS never sees your sign-in. Tiles use original artwork; the service names are trademarks of their owners, and Control OS is not affiliated with any of them.
+Press **Back** on the launch screen to return to Control OS, or **Open again** to bring the service back. In the TV session, **Home** on the remote closes the service window and returns to the start screen. The apps need an internet connection and, except for watching Twitch, Pluto TV, and Tubi, your own account or subscription. Control OS never sees your sign-in. Tiles use original artwork; the service names are trademarks of their owners, and Control OS is not affiliated with any of them.
 
 Notes:
 
-- **Netflix, Spotify, Prime Video, Disney+, Crunchyroll, and Xfinity Stream need Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or the service shows a playback error. The launcher prefers Google Chrome for these apps when it is installed (`"drm": true` in `configs/apps.json`).
+- **Netflix, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Tubi, Peacock, HBO Max, Paramount+, and Apple TV need Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or the service shows a playback error. The launcher prefers Google Chrome for these apps when it is installed (`"drm": true` in `configs/apps.json`).
 - **Xfinity Stream** needs your own Xfinity ID and an Xfinity TV plan. Xfinity officially lists Chrome, Firefox, Edge, and Safari on Windows and macOS, so playback on Linux may be limited or refused for some titles, and some channels and recordings play only at home on your Xfinity network.
 - **YouTube’s TV interface** redirects ordinary desktop browsers to the regular site. The Linux launcher sends a TV user agent for YouTube (set in `configs/apps.json`), so it stays in the remote-friendly interface. In the browser preview you may land on regular YouTube.
 
@@ -225,13 +240,13 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.5.0_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.6.0_all.deb
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.5.0_all.deb
+sudo apt install ./dist/control-os_0.6.0_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).
@@ -273,7 +288,7 @@ The launcher, search, and recent-app row read the registry at [ui/core/app-regis
 
 ## Settings and profiles
 
-The centralized settings store saves volume, mute, theme, display mode, accessibility, simulated wireless and input preferences, and the sleep timer deadline in browser storage. The Main Profile saves recent apps and media, Favorites, resume positions, installed store apps, and the last navigation section. Guest activity is temporary and isolated from the Main Profile. The chosen profile stays selected on reload.
+The centralized settings store saves volume, mute, theme, display mode, accessibility, simulated wireless and input preferences, and the sleep timer deadline in browser storage. The Main Profile saves recent apps and media, Favorites, resume positions, installed store apps, pinned Favorites, and the last navigation section. Parental controls are saved for the whole device in this browser, not per profile. Guest activity is temporary and isolated from the Main Profile. The chosen profile stays selected on reload.
 
 ## Preview limits
 
