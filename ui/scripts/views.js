@@ -270,11 +270,17 @@ export function searchResults(query, mediaItems) {
     ...inputs.map((item) => ({ ...item, kind: 'input' })),
     ...settingsCategories.map((item) => ({ ...item, kind: 'setting' })),
   ];
-  const words = ({ title, description, keywords, meta }) => `${title} ${keywords ?? ''} ${meta ?? ''} ${description ?? ''}`.toLocaleLowerCase();
+  // Short queries match the start of a word in the name, aliases (Max for HBO Max), or category;
+  // from three letters on, descriptions count too.
+  const matchesPhrase = ({ title, description, keywords, meta }) => {
+    const names = `${title} ${keywords ?? ''} ${meta ?? ''}`.toLocaleLowerCase();
+    if (names.split(/[\s·+&/-]+/).some((word) => word.startsWith(phrase)) || names.includes(` ${phrase}`) || names.startsWith(phrase)) return true;
+    return phrase.length >= 3 && `${names} ${description ?? ''}`.toLocaleLowerCase().includes(phrase);
+  };
   const rank = (item) => (item.title.toLocaleLowerCase().startsWith(phrase) ? 0
     : (item.keywords ?? '').toLocaleLowerCase().split(' ').some((word) => word.startsWith(phrase)) ? 1 : 2);
   const matches = phrase
-    ? searchItems.filter((item) => words(item).includes(phrase)).sort((a, b) => rank(a) - rank(b))
+    ? searchItems.filter(matchesPhrase).sort((a, b) => rank(a) - rank(b))
     : [];
   const suggestions = !phrase;
   const list = suggestions

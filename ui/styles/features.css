@@ -90,8 +90,8 @@
 
 /* Parental controls */
 .parental-grid { display: grid; gap: 0.45rem; }
-.parental-apps { flex-wrap: nowrap; }
-.parental-apps .action-button { flex: 1 1 0; justify-content: flex-start; min-inline-size: 0; }
+.parental-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.parental-apps .action-button { inline-size: 100%; justify-content: flex-start; min-inline-size: 0; }
 .parental-apps .action-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .parental-panel .action-button[aria-pressed="true"]::after { content: 'Locked'; margin-inline-start: auto; padding-inline-start: 0.5rem; color: var(--accent, #9ec5ff); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .parental-panel .action-button[aria-pressed="true"]:focus::after { color: inherit; }
@@ -125,7 +125,7 @@
   100% { translate: 8vw -14vh; }
 }
 :root .screensaver .screensaver-core .robot-core { position: static; display: grid; inline-size: 15rem; opacity: 0.92; transform: none; translate: none; inset: auto; animation: none; }
-.screensaver-core .core-readout { display: none; }
+:root .screensaver .screensaver-core .core-readout { display: none; }
 :root[data-motion="full"] .screensaver-core .core-ring-a { animation: saver-spin 40s linear infinite; transform-origin: 100px 100px; }
 :root[data-motion="full"] .screensaver-core .core-ring-b { animation: saver-spin 60s linear infinite reverse; transform-origin: 100px 100px; }
 :root[data-motion="full"] .screensaver-core .core-pupil { animation: saver-look 9s ease-in-out infinite; }
@@ -139,8 +139,10 @@
 /* Circuit Match */
 .circuit-app .circuit-board {
   display: grid;
-  grid-template-columns: repeat(4, 7.4rem);
-  gap: 0.7rem;
+  grid-template-columns: repeat(4, 4.7rem);
+  justify-self: center;
+  margin-inline: auto;
+  gap: 0.55rem;
   justify-content: center;
 }
 .circuit-board .circuit-row { display: contents; }
@@ -148,7 +150,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  block-size: 7.4rem;
+  block-size: 4.7rem;
   padding: 0;
   color: var(--accent, #38e1ff);
   background: linear-gradient(145deg, #0d1a29, #070d15);
@@ -164,7 +166,7 @@
     radial-gradient(circle, #38e1ff44 0 0.25rem, transparent 0.3rem);
   border: 1px dashed #38e1ff30;
 }
-.circuit-card svg { inline-size: 3.6rem; block-size: 3.6rem; opacity: 0; transition: opacity 0.15s; }
+.circuit-card svg { inline-size: 2.4rem; block-size: 2.4rem; opacity: 0; transition: opacity 0.15s; }
 .circuit-card[data-state="open"] svg, .circuit-card[data-state="done"] svg { opacity: 1; }
 .circuit-card[data-state="open"] .circuit-back, .circuit-card[data-state="done"] .circuit-back { display: none; }
 .circuit-card[data-state="open"] { background: #0f2436; border-color: var(--accent, #38e1ff); }

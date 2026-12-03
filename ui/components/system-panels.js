@@ -260,8 +260,9 @@ function settings(id, state, values) {
 function sleep(values) {
   return detail('Sleep timer', 'clock', `<p class="panel-copy">The preview enters standby when the timer ends.</p>
     <p class="panel-note">${boundText(values, 'timer')}</p>
-    ${actions(...[15, 30, 60, 90].map((minutes) => actionButton('set-sleep', minutes, `${minutes} min`, 'clock')),
-      actionButton('set-sleep', 'off', 'Turn off'))}`, { width: 'wide-panel' });
+    ${actions(...[15, 30, 60, 90].map((minutes) => actionButton('set-sleep', minutes, `${minutes} min`, 'clock')))}
+    ${actions(actionButton('set-sleep', 'off', 'Turn off', 'close'))}
+    <p class="panel-note">A notification appears one minute before standby.</p>`, { width: 'wide-panel' });
 }
 
 function power() {
