@@ -1,0 +1,22 @@
+#!/bin/sh
+# Install Google Chrome from Google's official apt repository.
+# Chrome includes Widevine DRM, which Netflix needs; Control OS then prefers it for streaming
+# apps. Chrome is not shipped in the Control OS image because Google does not allow it to be
+# redistributed. Needs an internet connection. Run: sudo control-os-install-chrome
+set -eu
+if [ "$(id -u)" -ne 0 ]; then exec sudo "$0" "$@"; fi
+arch=$(dpkg --print-architecture)
+if [ "$arch" != amd64 ]; then
+  echo "control-os-install-chrome: Google Chrome for Linux is only available for amd64 (this is $arch)." >&2
+  exit 1
+fi
+export DEBIAN_FRONTEND=noninteractive
+command -v curl >/dev/null && command -v gpg >/dev/null || { apt-get update; apt-get install -y curl gnupg ca-certificates; }
+install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor --yes -o /etc/apt/keyrings/google-chrome.gpg
+chmod 0644 /etc/apt/keyrings/google-chrome.gpg
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" \
+  > /etc/apt/sources.list.d/google-chrome.list
+apt-get update
+apt-get install -y google-chrome-stable
+echo "Google Chrome is installed. Restart Control OS (Control Center > Power) to use it for Netflix."

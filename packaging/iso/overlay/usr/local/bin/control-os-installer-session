@@ -1,0 +1,7 @@
+#!/bin/sh
+# X session for the "Install Control OS" boot entry: the Calamares installer in an openbox
+# session. Closing the installer without rebooting continues into Control OS.
+xset s off s noblank -dpms 2>/dev/null || true
+openbox >/dev/null 2>&1 &
+/usr/local/bin/control-os-install-to-disk --wait || true
+CONTROL_WM=none exec /usr/share/control-os/scripts/control-os-xsession.sh

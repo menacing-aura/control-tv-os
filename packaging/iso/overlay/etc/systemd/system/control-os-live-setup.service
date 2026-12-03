@@ -1,0 +1,14 @@
+[Unit]
+Description=Control OS live session setup (autologin user "control")
+Documentation=https://github.com/menacing-aura/control-tv-os
+ConditionKernelCommandLine=boot=live
+Before=display-manager.service lightdm.service systemd-user-sessions.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/control-os-live-setup
+
+[Install]
+WantedBy=multi-user.target

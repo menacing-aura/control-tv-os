@@ -1,0 +1,13 @@
+#!/bin/sh
+# Start the Calamares installer (live system only). Bound to Ctrl+Alt+I in the openbox session.
+#   control-os-install-to-disk [--wait]
+if ! grep -qw 'boot=live' /proc/cmdline; then
+  echo "control-os-install-to-disk: Control OS is already installed on this computer." >&2
+  command -v notify-send >/dev/null && notify-send "Control OS" "Control OS is already installed." 2>/dev/null
+  exit 1
+fi
+if pgrep -x calamares >/dev/null; then exit 0; fi
+if [ "${1:-}" = --wait ]; then
+  exec sudo -n -E calamares
+fi
+sudo -n -E calamares >/dev/null 2>&1 &
