@@ -1,0 +1,55 @@
+name: Publish Control OS 0.5.0 preview
+on:
+  push:
+    branches: [release/publish-v0.5.0-preview]
+    paths: ['.github/workflows/publish-control-os-preview.yml']
+concurrency: publish-control-os-v0.5.0-preview
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      SOURCE_SHA: 718bd7af51ef02a6ee06d8e86d16e03d6d9b42e9
+      RELEASE_TAG: v0.5.0-preview
+    steps:
+      - name: Build and test the pinned source
+        shell: bash
+        run: |
+          git init source
+          cd source
+          git remote add origin https://github.com/menacing-aura/control-tv-os.git
+          git fetch --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(cat VERSION)" = 0.5.0
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
+          ./packaging/build-deb.sh
+          pkg=dist/control-os_0.5.0_all.deb
+          test "$(dpkg-deb -f "$pkg" Package)" = control-os
+          test "$(dpkg-deb -f "$pkg" Version)" = 0.5.0
+          test "$(dpkg-deb -f "$pkg" Architecture)" = all
+          dpkg-deb -R "$pkg" "$RUNNER_TEMP/control-os-payload"
+          (cd "$RUNNER_TEMP/control-os-payload" && md5sum --quiet -c DEBIAN/md5sums)
+          "$RUNNER_TEMP/control-os-payload/usr/share/control-os/scripts/control-os-session.sh" --version
+          cd dist
+          sha256sum control-os_0.5.0_all.deb > control-os_0.5.0_all.deb.sha256
+      - name: Publish verified installer as a prerelease
+        working-directory: source/dist
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c control-os_0.5.0_all.deb.sha256
+          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          Installable Control OS development preview for Debian, Ubuntu, and Linux Mint. This is a TV interface for an existing Linux installation, not a bootable operating system image.
+
+          Download `control-os_0.5.0_all.deb` and run `sudo apt install ./control-os_0.5.0_all.deb` from the download folder. Launch Control OS from your app menu or run `control-os`.
+
+          Built from `718bd7af51ef02a6ee06d8e86d16e03d6d9b42e9`. The `.sha256` asset can verify the download. This is a prerelease; a bootable ISO is not included.
+          NOTES
+          gh release create "$RELEASE_TAG" control-os_0.5.0_all.deb control-os_0.5.0_all.deb.sha256 --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title 'Control OS 0.5.0 Development Preview' --notes-file "$RUNNER_TEMP/release-notes.md" --draft --prerelease --latest=false
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort > "$RUNNER_TEMP/release-assets"
+          printf '%s\n' control-os_0.5.0_all.deb control-os_0.5.0_all.deb.sha256 | diff - "$RUNNER_TEMP/release-assets"
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
