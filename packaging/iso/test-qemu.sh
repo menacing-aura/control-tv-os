@@ -4,7 +4,7 @@
 #
 #   packaging/iso/test-qemu.sh <iso> <bios|uefi> <screenshot-dir> [minutes]
 #
-# Takes a screenshot every 30 seconds (PNG, needs python3-pil) for [minutes] (default 15) and
+# Takes a few screenshots in the first 24 seconds (boot menu), then one every 30 seconds (PNG, needs python3-pil) for [minutes] (default 15) and
 # writes the serial console to <screenshot-dir>/<mode>-serial.log. Uses KVM when available,
 # otherwise TCG emulation (slow: allow 10+ minutes on an ARM host).
 set -euo pipefail
@@ -37,7 +37,11 @@ s.sendall(f"screendump {sys.argv[2]}\n".encode()); time.sleep(2); s.close()
 PY
   python3 -c "from PIL import Image; import sys; Image.open(sys.argv[1]).save(sys.argv[2])" "$run/shot.ppm" "$1"
 }
-sleep 5
+# a few early shots to catch the boot menu
+for t in 6 12 18 24; do
+  sleep 6; shot "$(printf '%s/%s-%03ds.png' "$shots" "$mode" "$t")" && echo "$shots/$mode-${t}s"
+done
+sleep 1
 for ((i = 1; i <= minutes * 2; i++)); do
   sleep 28
   kill -0 "$qpid" 2>/dev/null || { echo "QEMU exited"; exit 1; }

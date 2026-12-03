@@ -223,7 +223,7 @@ The live system signs in automatically as the user **control**, which has **no p
 
 - **Ctrl+Alt+I** opens the installer.
 - **Ctrl+Alt+T** opens a terminal.
-- Exiting Control OS (Control Center › Power › Exit Control OS) restarts the session.
+- Exiting Control OS (Control Center › Power › Exit Control OS) returns to the login screen. Sign in as **control** with an empty password to start it again.
 
 ### Networking
 

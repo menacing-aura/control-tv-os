@@ -64,6 +64,8 @@ hostname:
   template: "control-os"
 EOF
 fi
+# The installed system needs about 3 GB; ask for 8 GB of disk instead of Debian's 15
+sed -i 's/^\( *requiredStorage: *\).*/\18/' /etc/calamares/modules/welcome.conf
 # The ISO carries the bootloader packages in a small apt repository for "$SUITE"
 sed -i "s/^RELEASE=.*/RELEASE=\"${SUITE}\"/" /usr/share/calamares/helpers/calamares-sources-media
 # Calamares launcher entry (for desktops other than the TV session)

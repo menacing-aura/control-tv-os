@@ -6,6 +6,7 @@ linux-image-amd64
 live-boot
 systemd-sysv
 initramfs-tools
+zstd
 intel-microcode
 amd64-microcode
 sudo
