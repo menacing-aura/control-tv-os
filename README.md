@@ -178,6 +178,8 @@ This leaves your browser profiles and logs in `~/.local/share/control-os`; delet
 
 ## Control OS image (bootable ISO)
 
+> **Work in progress, partly tested.** An earlier build of this script booted in QEMU (BIOS) to the Control OS home screen and opened the installer with Ctrl+Alt+I; UEFI reached the GRUB menu and the Chromium kiosk window. The latest changes (8 GB disk requirement, zstd initramfs) and a full install to disk have not been tested. The project plans to build release images with a different tool, so treat this as a reference.
+
 `packaging/iso/` builds a bootable, installable Control OS image for 64-bit PCs (amd64): a Debian 13 (trixie) live system that starts straight into Control OS full screen, with an installer to put it on the disk. It boots on BIOS and UEFI machines, from a USB stick or in a virtual machine.
 
 ### What is in the image
