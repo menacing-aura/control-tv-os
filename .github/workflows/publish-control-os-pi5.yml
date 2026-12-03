@@ -1,0 +1,41 @@
+name: Build and publish Control OS for Raspberry Pi 5
+on:
+  push:
+    branches: [release/pi5-0.5.0-preview]
+    paths: ['packaging/pi5/**', '.github/workflows/publish-control-os-pi5.yml']
+concurrency: control-os-0.5.0-pi5-preview
+permissions:
+  contents: write
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Get the exact build recipe
+        shell: bash
+        run: |
+          git init source
+          git -C source remote add origin https://github.com/menacing-aura/control-tv-os.git
+          git -C source fetch --depth 2 origin "$GITHUB_SHA"
+          git -C source checkout --detach FETCH_HEAD
+          test "$(git -C source rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD^)" = 718bd7af51ef02a6ee06d8e86d16e03d6d9b42e9
+      - name: Build and inspect the microSD image
+        working-directory: source
+        shell: bash
+        run: |
+          sudo modprobe loop
+          bash packaging/pi5/build.sh
+      - name: Publish the experimental Pi 5 prerelease
+        working-directory: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset=control-os-0.5.0-pi5-arm64-experimental.img.xz
+          tag=v0.5.0-pi5-preview
+          (cd dist/pi5 && sha256sum -c "$asset.sha256")
+          gh release create "$tag" "dist/pi5/$asset" "dist/pi5/$asset.sha256" dist/pi5/control-os-0.5.0-pi5-build-info.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Control OS 0.5.0 for Raspberry Pi 5 (Experimental)' --notes-file packaging/pi5/README.md --draft --prerelease --latest=false
+          count=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[] | select(.state == "uploaded")] | length')
+          test "$count" -eq 3
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
