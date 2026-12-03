@@ -2,6 +2,12 @@ import { icon as renderIcon } from '../scripts/icons.js';
 
 const maxVisible = 3;
 const volumeDuration = 1900;
+const leaveDuration = 260;
+
+// Notifications slide out before they are removed, unless animations are off.
+function animated(document) {
+  return document.documentElement.dataset.motion !== 'off';
+}
 
 export function createNotifications({ container, volumeIndicator, timeout = 4200 }) {
   const document = container.ownerDocument;
@@ -37,8 +43,14 @@ export function createNotifications({ container, volumeIndicator, timeout = 4200
     const entry = visible.get(key);
     if (!entry) return;
     clearTimeout(entry.timer);
-    entry.node.remove();
     visible.delete(key);
+    if (!animated(document) || !entry.node.isConnected) {
+      entry.node.remove();
+      return;
+    }
+    entry.node.classList.add('is-leaving');
+    entry.node.removeAttribute('role');
+    setTimeout(() => entry.node.remove(), leaveDuration);
   }
 
   function makeNotification() {
@@ -47,9 +59,11 @@ export function createNotifications({ container, volumeIndicator, timeout = 4200
     const copy = element('div', 'notification-copy');
     const title = element('p', 'notification-title');
     const detail = element('p', 'notification-detail');
+    const timer = element('span', 'notification-timer');
+    timer.setAttribute('aria-hidden', 'true');
     copy.append(title, detail);
-    node.append(glyph, copy);
-    return { node, glyph, title, detail };
+    node.append(glyph, copy, timer);
+    return { node, glyph, title, detail, bar: timer };
   }
 
   function notify(message, { detail = '', icon = 'info', key = message, timeout: duration = timeout } = {}) {
@@ -70,7 +84,15 @@ export function createNotifications({ container, volumeIndicator, timeout = 4200
     if (entry.detail.textContent !== detail) entry.detail.textContent = detail;
     entry.detail.hidden = !detail;
 
+    entry.node.style.setProperty('--duration', `${duration}ms`);
     if (isNew) container.append(entry.node);
+    else {
+      // Restart the countdown line and give the update a small pulse.
+      entry.node.classList.remove('is-updated');
+      entry.bar.replaceWith(entry.bar = entry.bar.cloneNode());
+      void entry.node.offsetWidth; // eslint-disable-line no-void
+      entry.node.classList.add('is-updated');
+    }
     entry.timer = setTimeout(() => dismiss(key), duration);
   }
 

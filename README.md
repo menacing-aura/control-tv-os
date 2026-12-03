@@ -1,6 +1,6 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.2 Development Preview runs in a browser and includes the launcher, Media Center, App Store, settings, profiles, Control Center, and notifications.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.3 Development Preview runs in a browser and includes the launcher, Media Center, App Store, settings, profiles, Control Center, and notifications.
 
 ## Run the preview
 
@@ -30,13 +30,34 @@ Search and Browser also offer an on-screen keyboard. Add media through **Add loc
 | App | What you can do |
 | --- | --- |
 | Media | Browse Movies, TV, Music, Photos, Recent, and Favorites. Play original bundled samples or choose local files. |
-| Browser | Enter an HTTP or HTTPS address to open it in a browser tab. |
+| Browser | Enter an HTTP or HTTPS address, or pick a quick-launch tile (Google, YouTube, Wikipedia, and more). On a Control OS device the page opens full screen in a real browser window; in the preview it opens in a new tab. See [Browser](#browser). |
 | Music | Open the music library directly. |
 | Photos | Open the photo library directly. |
 | Files | Choose local video, audio, and image files for Media. |
 | Game Hub | Practice remote navigation or open the simulated input selector. |
 | App Store | Browse, install, open, and uninstall apps from the Control OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
+
+## Look and animations
+
+Control OS starts with a short boot animation (press any key to skip it), then shows a living background behind every screen: a slow parallax pan across the bundled landscapes, a soft aurora glow, and drifting light particles. A glowing focus ring glides to the control you move to, focused tiles lift with a light sweep, pages slide in with their rows arriving one after another, and panels, Control Center, and notifications animate in on glass surfaces.
+
+Choose how much moves in **Settings › Accessibility** (or **Display & Sound**) › **Animations**:
+
+| Setting | What moves |
+| --- | --- |
+| Full | Everything above. |
+| Reduced | Short fades only. No boot sequence, no moving background, and the focus ring jumps instead of gliding. |
+| Off | Nothing. The focus outline replaces the ring. |
+
+The **Reduced motion** switch in Accessibility, and your system's reduced-motion setting, limit Full to Reduced. The background pauses while a panel is open, media or a store app is playing, or the window is hidden. If a device cannot keep the background smooth during its first seconds, the background holds still and every other animation stays on; add `?fx=full` to the address to turn that check off. All animation uses transforms and opacity, and the particle canvas draws at half resolution at about 30 frames a second with at most 48 particles.
+
+## Browser
+
+Type an address with the keyboard or the on-screen keyboard, or choose a quick-launch tile. Only `http` and `https` addresses open; `example.com` becomes `https://example.com/`.
+
+- **On a Control OS device** (started with `control-os` or `scripts/control-os-session.sh`), the interface asks the [launch bridge](#linux-launcher) to open the page with `POST /browse`. The page opens full screen in Chromium or Google Chrome, in a window without a toolbar, with its own browser profile in `~/.local/share/control-os/profiles/browser`, so sign-ins there stay separate from your everyday browser and from the streaming apps. Press Alt+F4 to come back to Control OS. Set `CONTROL_BROWSE_MODE=window` for a full-screen window with tabs and an address bar instead (F11 leaves full screen).
+- **In the browser preview**, the page opens in a new tab.
 
 ## App Store
 
@@ -101,6 +122,7 @@ These scripts run Control OS on a Linux device with Chromium or Google Chrome. T
 | [scripts/control-os-session.sh](scripts/control-os-session.sh) | Starts a local web server for `ui/` on `127.0.0.1:8000`, the launch bridge on `127.0.0.1:8787`, and the interface full screen in kiosk mode. Closing the window stops everything it started. Options: `--windowed`, `--session` (restart the browser after a crash), `--no-browser`. The installed `control-os` command runs this script. |
 | [scripts/control-os-xsession.sh](scripts/control-os-xsession.sh) | The login-screen session: keeps the screen awake, starts a small window manager if one is installed (`openbox`, for example), and runs the session script with `--session`. |
 | [scripts/control-launch.sh](scripts/control-launch.sh) | `control-launch.sh <app-id>` starts one streaming app full screen. Only ids in `configs/apps.json` are accepted. |
+| [scripts/control-browse.sh](scripts/control-browse.sh) | `control-browse.sh <url>` opens one http or https page full screen for the Browser app, with its own profile. |
 | [scripts/launch-bridge.py](scripts/launch-bridge.py) | A small local service the interface calls to start an app. |
 | [configs/apps.json](configs/apps.json) | The allowed apps: id, URL, launch mode (`kiosk` or `app`), optional user agent, and whether the app needs DRM. |
 
@@ -111,6 +133,7 @@ The launcher looks for `chromium`, `chromium-browser`, `google-chrome-stable`, `
 | `CONTROL_BROWSER` | Use this Chromium-based browser instead of detection. |
 | `CONTROL_BROWSER_FLAGS` | Extra browser flags, separated by spaces, such as `--ozone-platform=wayland`. |
 | `CONTROL_UI_PORT`, `CONTROL_BRIDGE_PORT` | Ports for the interface (default `8000`) and the bridge (default `8787`). A busy default port moves to the next free one; a port set here must be free. |
+| `CONTROL_BROWSE_MODE` | `app` (default) opens Browser pages in a full-screen window without a toolbar; `window` uses a full-screen window with tabs and an address bar. |
 | `CONTROL_NO_BROWSER=1` | Same as `--no-browser`: start the server and bridge, print the address, and wait. |
 | `CONTROL_NO_BRIDGE=1` | Run the session without the bridge. Streaming apps then open in a browser window. |
 | `CONTROL_LAUNCH_DRY_RUN=1` | Print the commands instead of running them. |
@@ -123,8 +146,11 @@ The session opens the interface at `http://127.0.0.1:8000/?bridge=8787`. When th
 The bridge is deliberately narrow:
 
 - It listens on `127.0.0.1` only, and rejects requests whose `Host` or `Origin` is not this machine.
-- It accepts one request, `POST /launch` with a JSON `id`, plus `GET /health`. Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
-- It runs `scripts/control-launch.sh` with the id as a single argument, without a shell. URLs and commands always come from `configs/apps.json`, never from the request.
+- It accepts `POST /launch` with a JSON `id`, `POST /browse` with a JSON `url`, and `GET /health`. Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
+- It runs `scripts/control-launch.sh` with the id as a single argument, without a shell. Streaming URLs and commands always come from `configs/apps.json`, never from the request.
+- `POST /browse` parses the address with Python's `urllib.parse` and accepts it only when the scheme is `http` or `https`, it has a host, no user name or password, no spaces, control characters, or backslashes, and at most 2048 characters. Anything else, such as `file:`, `javascript:`, `chrome:`, `data:`, or `about:`, gets `403`. The normalized address goes to `scripts/control-browse.sh` as a single argument, without a shell, and the script checks it again.
+
+Run the bridge tests with `python3 -m unittest discover -s tests -v` (standard library only; no browser starts).
 
 To add a streaming app, add it to `storeApps` in [ui/store/catalog.js](ui/store/catalog.js) with `module: 'streaming'`, `streaming: true`, and a `launch` URL, and add the same id and URL to `configs/apps.json`.
 
@@ -135,13 +161,13 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.2.0_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.3.0_all.deb
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.2.0_all.deb
+sudo apt install ./dist/control-os_0.3.0_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, an application menu entry, and a login-screen session. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).
@@ -193,6 +219,6 @@ Bundled media is original. Control OS reads files only after you choose them. Im
 ## Repository structure
 
 - `ui/` holds the TV interface, built-in apps, shared components, services, styles, and media. `ui/store/` holds the App Store, its catalog, and the store apps.
-- `scripts/` holds the Linux session, launcher, and launch bridge. `configs/apps.json` lists the apps the launcher may start.
+- `scripts/` holds the Linux session, launchers, and launch bridge. `tests/` holds the launch bridge tests. `configs/apps.json` lists the apps the launcher may start.
 - `packaging/` holds the Debian package: `build-deb.sh`, the package metadata, desktop entries, icon, and manual pages. `VERSION` holds the version, which the build checks against the interface.
 - `services/`, `system/`, `assets/`, and `docs/` hold the wider project structure.

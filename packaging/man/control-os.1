@@ -1,4 +1,4 @@
-.TH CONTROL-OS 1 "December 2026" "control-os 0.2.0" "User Commands"
+.TH CONTROL-OS 1 "December 2026" "control-os 0.3.0" "User Commands"
 .SH NAME
 control-os \- start the Control OS TV interface
 .SH SYNOPSIS
@@ -10,7 +10,7 @@ control-os \- start the Control OS TV interface
 .SH DESCRIPTION
 .B control-os
 starts a local web server for the interface on 127.0.0.1, the launch bridge
-that opens streaming apps, and the interface in a full-screen Chromium or
+that opens streaming apps and Browser pages, and the interface in a full-screen Chromium or
 Google Chrome kiosk window. Closing the window stops everything it started.
 .PP
 Only one Control OS runs per user. When port 8000 or 8787 is busy, the next
@@ -49,6 +49,13 @@ A Chromium-based browser to use instead of detection.
 .TP
 .B CONTROL_BROWSER_FLAGS
 Extra browser flags, separated by spaces.
+.TP
+.B CONTROL_BROWSE_MODE
+How the Browser app opens pages:
+.B app
+(default, a full-screen window without a toolbar) or
+.B window
+(a full-screen window with tabs and an address bar).
 .TP
 .B CONTROL_NO_BROWSER=1
 Same as

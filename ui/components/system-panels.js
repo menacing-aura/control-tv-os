@@ -125,10 +125,18 @@ function audio(state, values) {
   return detail('Audio', 'audio', volumeControls(state, values, true));
 }
 
+// Animations: Full, Reduced (fades only, no moving background), or Off. Reduced motion and the
+// system's reduced-motion preference also limit Full to Reduced.
+function animationGroup(state) {
+  return optionGroup('Animations', choice(state, 'animations', 'full', 'Full'),
+    choice(state, 'animations', 'reduced', 'Reduced'), choice(state, 'animations', 'off', 'Off'));
+}
+
 function display(state, values, includeAudio) {
   return detail(includeAudio ? 'Display & Sound' : 'Display', 'display',
     optionGroup('Theme', choice(state, 'theme', 'midnight', 'Midnight'), choice(state, 'theme', 'dusk', 'Dusk'))
     + optionGroup('Display mode', choice(state, 'displayMode', 'standard', 'Standard'), choice(state, 'displayMode', 'cinema', 'Cinema'))
+    + animationGroup(state)
     + (includeAudio ? volumeControls(state, values) : ''), { width: 'wide-panel' });
 }
 
@@ -152,12 +160,13 @@ function settings(id, state, values) {
       <p class="panel-copy">Apply text, motion, and contrast preferences across the preview.</p>
       ${actions(toggle(state, 'largeText', 'Larger text', ''),
         toggle(state, 'reducedMotion', 'Reduced motion', ''),
-        toggle(state, 'highContrast', 'High contrast', ''))}`, { width: 'wide-panel' });
+        toggle(state, 'highContrast', 'High contrast', ''))}
+      ${animationGroup(state)}`, { width: 'wide-panel' });
   }
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="brand-mark">${icon('brand')}</span>
-        <strong>Control OS</strong><p>Version 0.2.0 Development Preview</p>
+        <strong>Control OS</strong><p>Version 0.3.0 Development Preview</p>
       </div>`);
   }
 

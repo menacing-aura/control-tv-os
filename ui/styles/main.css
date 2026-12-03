@@ -535,6 +535,9 @@ kbd {
   .remote-bar .sleep-status { display: none; }
 }
 
+/* Before ui/core/motion.js sets data-motion, follow the system preference. motion.css handles the rest. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  :root:not([data-motion]) *, :root:not([data-motion]) *::before, :root:not([data-motion]) *::after {
+    transition-duration: 0s !important; animation-duration: 0s !important;
+  }
 }
