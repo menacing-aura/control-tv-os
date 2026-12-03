@@ -2,13 +2,15 @@ import { createMedia } from '../apps/media.js';
 import { appendKey, openBookmark, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
 import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.js';
 import { getApp, useInstalledApps } from '../core/app-registry.js';
-import { exitSession } from '../core/launcher.js';
+import { bridgeEndpoint, checkHomeRequest, exitSession } from '../core/launcher.js';
+import { currentKeymap, loadKeymap } from '../core/keymap.js';
 import { createMotion } from '../core/motion.js';
 import { createNotifications } from '../core/notifications.js';
 import { createOverlays } from '../core/overlays.js';
 import { createSettingsStore } from '../core/settings.js';
 import { createAppData } from '../store/app-data.js';
 import { createAppStore } from '../store/app-store.js';
+import { getStoreApp } from '../store/catalog.js';
 import { inputs, sections } from './catalog.js';
 import { createRemote } from './remote.js';
 import { renderContentPanel, renderHeader, renderPage, renderSettingsMenu, searchResults, syncHomeControls } from './views.js';
@@ -59,7 +61,7 @@ motion.apply(store.get().settings);
 const remote = createRemote({
   getScope: () => overlays.current()?.node ?? shell,
   onBack: goBack,
-  onShortcut: handleShortcut,
+  onAction: handleAction,
 });
 const media = createMedia({ store, notify, focus: remote.focus, onBack: goBack });
 const appStore = createAppStore({ store, notify, appData, focus: remote.focus });
@@ -440,17 +442,111 @@ function openQuick(trigger) {
   } else if (overlays.current()?.type !== 'standby') overlays.open('quick', 'quick', trigger);
 }
 
-function handleShortcut(event, editing) {
-  if (overlays.current()?.type === 'standby') return false;
-  if ((event.key.toLowerCase() === 'q' && !editing) || event.key === 'F2') {
-    if (!event.repeat) openQuick();
+// Home: back to the start screen from anywhere. Closes panels, the player, and store apps, and
+// clears the Back history, like the Home button on a TV remote.
+function goHome() {
+  if (route.type === 'section' && route.id === 'home' && !overlays.current()) {
+    window.scrollTo(0, 0);
+    remote.focus(navButtons.find(({ dataset }) => dataset.id === 'home'));
+    return;
   }
-  else if (!editing && ['+', '=', '-', '_'].includes(event.key)) adjustVolume(['+', '='].includes(event.key) ? 10 : -10);
-  else if (!editing && event.key.toLowerCase() === 'm') {
-    if (!event.repeat) toggleSetting('muted');
+  if (route.type === 'player') media.unmountPlayer();
+  overlays.take();
+  history.length = 0;
+  route = { type: 'section', id: 'home' };
+  store.updateActivity({ lastSection: 'home' });
+  renderRoute();
+  motion.enter(view, 'back');
+  window.scrollTo(0, 0);
+  focusCurrentView({ nav: true });
+}
+
+function openSearch() {
+  if (overlays.current()?.type === 'search') {
+    remote.focus(overlays.current().node.querySelector('#search-query'));
+    return;
   }
-  else return false;
+  overlays.open('search', 'search', document.activeElement);
+}
+
+// Number keys start a search with that number, except in the player and store apps,
+// which may use them (Calculator, Trivia).
+function quickSearch(key) {
+  if (!/^\d$/.test(key) || route.type === 'player' || (route.type === 'app' && getApp(route.id)?.store)) return false;
+  openSearch();
+  const input = overlays.current()?.node.querySelector('#search-query');
+  if (!input) return false;
+  input.value += key;
+  updateSearch(input);
+  remote.focus(input);
   return true;
+}
+
+// Info shows details for the focused title or app, or for the app that is open.
+function showInfo() {
+  const element = document.activeElement;
+  const { action, id } = element instanceof HTMLElement ? element.dataset : {};
+  if (route.type === 'player' && !overlays.current()) {
+    overlays.open('details', route.id, element);
+  } else if (action === 'media-play' && media.getItem(id)) {
+    overlays.open('details', id, element);
+  } else if (['app', 'store-open', 'store-detail', 'store-install'].includes(action) && (getApp(id) || getStoreApp(id))) {
+    openStorePage(`detail:${id}`, element);
+  } else if (route.type === 'app' && getApp(route.id)?.store && !overlays.current()) {
+    openStorePage(`detail:${route.id}`, element);
+  } else {
+    const label = element?.getAttribute?.('aria-label') || element?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60);
+    notify('No details here', { detail: label || 'Focus a title or an app, then press Info.', icon: 'info', key: 'info' });
+  }
+}
+
+// Color keys open the apps set in the keymap. An app that is not installed opens in the App Store.
+function colorShortcut(color) {
+  const id = currentKeymap().shortcuts[color];
+  if (!id) return false;
+  if (getApp(id)) launchApp(id, document.activeElement);
+  else if (getStoreApp(id)) openStorePage(`detail:${id}`, document.activeElement);
+  else notify('Shortcut not set', { detail: `The ${color} button opens an unknown app.`, icon: 'remote', key: 'shortcut' });
+  return true;
+}
+
+function mediaKey(action) {
+  if (route.type === 'player') {
+    if (action === 'stop') {
+      media.pause();
+      goBack();
+      return true;
+    }
+    return media.remote(action);
+  }
+  if (route.type === 'app') return appStore.remote(action);
+  return false;
+}
+
+const repeatable = new Set(['volumeUp', 'volumeDown', 'channelUp', 'channelDown', 'fastForward', 'rewind']);
+
+// Every remote action other than moving focus, selecting, and Back. Returns true when handled.
+function handleAction(action, event) {
+  if (overlays.current()?.type === 'standby') {
+    if (action !== 'home') return false;
+    if (!event.repeat) goHome();
+    return true;
+  }
+  if (event.repeat && !repeatable.has(action)) return true;
+  switch (action) {
+    case 'home': goHome(); return true;
+    case 'menu': openQuick(); return true;
+    case 'search': openSearch(); return true;
+    case 'info': showInfo(); return true;
+    case 'volumeUp': adjustVolume(10); return true;
+    case 'volumeDown': adjustVolume(-10); return true;
+    case 'mute': toggleSetting('muted'); return true;
+    case 'channelUp': remote.page(-1); return true;
+    case 'channelDown': remote.page(1); return true;
+    case 'red': case 'green': case 'yellow': case 'blue': return colorShortcut(action);
+    case 'digit': return quickSearch(event.key);
+    default: return mediaKey(action);
+  }
 }
 
 function toggleFavorite(id) {
@@ -637,4 +733,35 @@ setInterval(refreshClock, 1000);
 renderRoute();
 focusCurrentView({ nav: true });
 scheduleSleep();
-motion.boot({ onReveal: () => motion.enter(view, 'intro') });
+motion.boot({ onReveal: () => {
+  motion.enter(view, 'intro');
+  showRemoteTip();
+} });
+
+// A one-time tip on the first start, so nobody is stuck without knowing the Home key.
+function showRemoteTip() {
+  const key = 'control-os.remote-tip.v1';
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+  } catch {
+    return;
+  }
+  notify('Tip: press Home to come back here', {
+    detail: 'Home or H works from any screen. Every button is in Settings › Controllers & Remotes.',
+    icon: 'remote', key: 'remote-tip', timeout: 9000,
+  });
+}
+
+// A TV maker's keymap (configs/keymap.json), when the address asks for one.
+void loadKeymap({ bridge: bridgeEndpoint(globalThis.location, '/keymap') });
+
+// The Home hotkey in the TV session (scripts/control-os-home.sh) closes streaming and browser windows and
+// tells the launch bridge; when Control OS gets focus back it goes Home.
+async function homeFromDevice() {
+  if (await checkHomeRequest()) goHome();
+}
+window.addEventListener('focus', homeFromDevice);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void homeFromDevice();
+});

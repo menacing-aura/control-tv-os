@@ -1,4 +1,4 @@
-.TH CONTROL-OS 1 "December 2026" "control-os 0.3.0" "User Commands"
+.TH CONTROL-OS 1 "December 2026" "control-os 0.4.0" "User Commands"
 .SH NAME
 control-os \- start the Control OS TV interface
 .SH SYNOPSIS
@@ -31,6 +31,15 @@ Start the server and bridge only, print the address, and wait for Ctrl+C.
 .TP
 .B \-\-version
 Print the version.
+.SH REMOTE
+Arrow keys move, Enter selects, and Escape or Backspace go back. Home (or H, F1, or a
+remote's Home button) returns to the start screen from anywhere. Settings, Controllers &
+Remotes shows the Remote guide with every button. In the login session, Home also closes
+streaming and Browser windows; see
+.BR control-os-home (1).
+A TV maker can remap buttons with a keymap file; see
+.B FILES
+and docs/OEM-INTEGRATION.md in the source.
 .SH EXITING
 Open Control Center with Q (F2 while typing), choose Power, then
 .BR "Exit Control OS" .
@@ -61,6 +70,10 @@ How the Browser app opens pages:
 Same as
 .BR \-\-no\-browser .
 .TP
+.B CONTROL_KEYMAP
+A keymap file to use instead of the locations under
+.BR FILES .
+.TP
 .B CONTROL_LAUNCH_DRY_RUN=1
 Print the commands instead of running them.
 .SH FILES
@@ -70,5 +83,15 @@ The interface, app list, and scripts.
 .TP
 .I ~/.local/share/control-os/logs/session.log
 The log of the current session.
+.TP
+.IR /etc/control-os/keymap.json ", " ~/.config/control-os/keymap.json
+Remote button remapping, read in this order. An example is in
+.IR /usr/share/control-os/configs/keymap.example.json .
+.TP
+.I /usr/share/control-os/system/openbox/rc.xml
+The openbox configuration of the login session, with the Home key bindings. A copy in
+.I /etc/control-os/openbox/rc.xml
+is used instead when it exists.
 .SH SEE ALSO
-.BR control-os-launch (1)
+.BR control-os-launch (1),
+.BR control-os-home (1)

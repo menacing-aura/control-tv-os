@@ -8,6 +8,9 @@ scripts/control-browse.sh. It listens on 127.0.0.1 only and accepts these reques
     POST /launch   {"id": "store-youtube"}
     POST /browse   {"url": "https://example.com/"}   http and https addresses only
     GET  /health
+    POST /home     {}   the Home hotkey was pressed (scripts/control-os-home.sh sends this); counts it
+    GET  /home          {"home": <count>}: the interface compares it when it gets focus back
+    GET  /keymap        the TV maker's keymap override, if one exists (see docs/OEM-INTEGRATION.md)
     POST /exit     {}   only with --allow-exit: asks the Control OS session that started the
                         bridge (its parent process) to end, by sending it SIGUSR1
 
@@ -19,6 +22,10 @@ characters, and be at most 2048 characters; anything else (file:, javascript:, c
 about:, ...) gets 403. The normalized address is passed to the browse script as one argument.
 
     python3 scripts/launch-bridge.py [--port 8787] [--allow-exit]
+
+GET /keymap reads the first of $CONTROL_KEYMAP, /etc/control-os/keymap.json,
+$XDG_CONFIG_HOME/control-os/keymap.json (~/.config), and configs/keymap.json that exists, at most
+64 KB, and returns it only when it is a JSON object. It never reads any other path.
 
 Set CONTROL_BRIDGE_DRY_RUN=1 to report the browser command without starting a browser
 (POST /exit still ends the session).
@@ -32,6 +39,7 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
@@ -44,6 +52,7 @@ CONFIG = Path(os.environ.get("CONTROL_APPS_CONFIG", ROOT / "configs" / "apps.jso
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 MAX_BODY = 4096
+MAX_KEYMAP = 65536
 MAX_URL = 2048
 WEB_SCHEMES = ("http", "https")
 
@@ -53,6 +62,34 @@ def allowed_ids():
     with open(CONFIG, encoding="utf-8") as handle:
         apps = json.load(handle).get("apps", {})
     return {key for key in apps if isinstance(key, str) and ID_PATTERN.match(key)}
+
+
+def keymap_candidates():
+    """Where a keymap override may live, in order. Fixed paths only; nothing comes from a request."""
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    paths = [os.environ.get("CONTROL_KEYMAP"), "/etc/control-os/keymap.json",
+             config_home / "control-os" / "keymap.json", ROOT / "configs" / "keymap.json"]
+    return [Path(path) for path in paths if path]
+
+
+def read_keymap():
+    """Return (keymap or None, source path or None, error or None)."""
+    for path in keymap_candidates():
+        try:
+            if not path.is_file():
+                continue
+            if path.stat().st_size > MAX_KEYMAP:
+                return None, str(path), "keymap file is larger than 64 KB"
+            with open(path, encoding="utf-8") as handle:
+                keymap = json.load(handle)
+        except OSError:
+            continue
+        except ValueError:
+            return None, str(path), "keymap file is not valid JSON"
+        if not isinstance(keymap, dict):
+            return None, str(path), "keymap file is not a JSON object"
+        return keymap, str(path), None
+    return None, None, None
 
 
 def is_loopback_origin(origin):
@@ -114,6 +151,8 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "ControlOSLaunchBridge/1.0"
     dry_run = False
     exit_pid = None  # The session to signal on POST /exit; None when exiting is not allowed.
+    home_count = 0  # How many times the Home hotkey was pressed (POST /home).
+    home_lock = threading.Lock()
 
     def log_message(self, format, *args):  # noqa: A002 - matches the base class signature
         sys.stderr.write("launch-bridge: %s\n" % (format % args))
@@ -168,10 +207,21 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         if not self.guard():
             return
+        if self.path == "/home":
+            self.send_json(200, {"ok": True, "home": Handler.home_count})
+            return
+        if self.path == "/keymap":
+            keymap, source, error = read_keymap()
+            response = {"ok": error is None, "keymap": keymap, "source": source}
+            if error:
+                response["error"] = error
+            self.send_json(200, response)
+            return
         if self.path != "/health":
             self.send_json(404, {"ok": False, "error": "not found"})
             return
         self.send_json(200, {
+            "home": Handler.home_count,
             "ok": True,
             "apps": sorted(allowed_ids()),
             "dryRun": self.dry_run,
@@ -182,7 +232,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):  # noqa: N802
         if not self.guard():
             return
-        if self.path not in ("/launch", "/browse", "/exit"):
+        if self.path not in ("/launch", "/browse", "/exit", "/home"):
             self.send_json(404, {"ok": False, "error": "not found"})
             return
         # Requiring JSON also forces a CORS preflight, which guard() checks, for any cross-origin page.
@@ -191,6 +241,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/exit":
             self.exit_session()
+            return
+        if self.path == "/home":
+            with Handler.home_lock:
+                Handler.home_count += 1
+                count = Handler.home_count
+            self.send_json(200, {"ok": True, "home": count})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -218,7 +274,7 @@ class Handler(BaseHTTPRequestHandler):
         if not ok:
             self.send_json(500, {"ok": False, "error": "launch failed"})
             return
-        response = {"ok": True, "id": app_id, "dryRun": self.dry_run}
+        response = {"ok": True, "id": app_id, "dryRun": self.dry_run, "home": Handler.home_count}
         if self.dry_run:
             response["command"] = output
         self.send_json(200, response)
@@ -236,7 +292,7 @@ class Handler(BaseHTTPRequestHandler):
         if not ok:
             self.send_json(500, {"ok": False, "error": "browser failed"})
             return
-        response = {"ok": True, "url": url, "dryRun": self.dry_run}
+        response = {"ok": True, "url": url, "dryRun": self.dry_run, "home": Handler.home_count}
         if self.dry_run:
             response["command"] = output
         self.send_json(200, response)

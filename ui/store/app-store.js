@@ -144,7 +144,7 @@ export function createAppStore({ store, notify, appData, focus }) {
         if (store.get().activity.installedApps.includes(app.id)) appData.set(app.id, value);
       },
     };
-    active = { app, events, instance: module.mount(context) ?? {} };
+    active = { app, events, root: context.root, instance: module.mount(context) ?? {} };
   }
 
   function unmountApp() {
@@ -164,6 +164,17 @@ export function createAppStore({ store, notify, appData, focus }) {
       view = null;
     },
     back: () => Boolean(active?.instance.back?.()),
+    // Remote media keys for the open store app: its own remote(action) first, then any control that
+    // lists the action in data-remote, such as data-remote="playPause play".
+    remote(action) {
+      if (!active) return false;
+      if (active.instance.remote?.(action)) return true;
+      const control = [...active.root.querySelectorAll('[data-remote]')]
+        .find((element) => element.dataset.remote.split(/\s+/).includes(action) && !element.disabled && element.isConnected);
+      if (!control) return false;
+      control.click();
+      return true;
+    },
     pause: () => active?.instance.pause?.(),
     install,
     cancel,

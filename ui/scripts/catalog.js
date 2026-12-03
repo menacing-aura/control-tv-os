@@ -39,7 +39,7 @@ export const settingsCategories = [
   { id: 'network', title: 'Network', description: 'Wireless networks and connection status.', icon: 'wifi' },
   { id: 'bluetooth', title: 'Bluetooth', description: 'Pairing options for wireless accessories.', icon: 'bluetooth' },
   { id: 'display-sound', title: 'Display & Sound', description: 'Picture preferences and audio output.', icon: 'display' },
-  { id: 'controllers', title: 'Controllers & Remotes', description: 'Remote controls, keyboards, and controller pairing.', icon: 'remote' },
+  { id: 'controllers', title: 'Controllers & Remotes', description: 'Remote guide: every button and keyboard key.', icon: 'remote' },
   { id: 'app-management', title: 'Apps', description: 'App information and launcher preferences.', icon: 'apps' },
   { id: 'storage', title: 'Storage', description: 'Storage and media location preferences.', icon: 'storage' },
   { id: 'accessibility', title: 'Accessibility', description: 'Text, motion, and navigation preferences.', icon: 'accessibility' },

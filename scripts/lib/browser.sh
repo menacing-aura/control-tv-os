@@ -99,3 +99,33 @@ print_command() {
   printf '%q ' "$@"
   printf '\n'
 }
+
+# run_dir: per-user runtime state shared by the session, the launch scripts, and control-os-home.
+# It holds <name>.pid files for the app windows Control OS started and bridge.port for the bridge.
+run_dir() {
+  printf '%s/run\n' "$(data_dir)"
+}
+
+# record_window <name> <profile>
+# Records the calling script's pid (which becomes the browser's pid after exec) and its profile, so
+# control-os-home can close the windows Control OS opened, and only those.
+record_window() {
+  local dir
+  dir=$(run_dir)
+  mkdir -p -- "$dir" 2>/dev/null || return 0
+  printf '%s %s\n' "$$" "$2" >"$dir/$1.pid" 2>/dev/null || true
+}
+
+# keymap_file <root>: the first keymap override that exists, in the order the launch bridge reads them:
+# $CONTROL_KEYMAP, /etc/control-os/keymap.json, ~/.config/control-os/keymap.json, <root>/configs/keymap.json.
+keymap_file() {
+  local candidate
+  for candidate in "${CONTROL_KEYMAP:-}" /etc/control-os/keymap.json \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/control-os/keymap.json" "$1/configs/keymap.json"; do
+    if [[ -n $candidate && -f $candidate && -r $candidate ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}

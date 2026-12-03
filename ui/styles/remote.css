@@ -1,0 +1,83 @@
+/* Remote guide (Settings › Controllers & Remotes). */
+.guide-panel { inline-size: min(100%, 60rem); gap: 0.6rem; padding-block: 1.1rem; }
+
+.guide-intro kbd { font-size: 0.86em; }
+
+.remote-guide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.24rem 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-item {
+  display: grid;
+  grid-template-columns: 6.6rem auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.24rem 0.5rem;
+  background: #ffffff07;
+  border: 1px solid #ffffff10;
+  border-radius: 0.5rem;
+}
+
+.guide-button {
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+  grid-row: span 2;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.guide-button i {
+  flex: none;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border-radius: 50%;
+  background: var(--guide-color);
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--guide-color), transparent 40%);
+}
+
+.guide-keys {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  gap: 0.22rem;
+  min-inline-size: 0;
+}
+
+.guide-keys kbd {
+  padding: 0.04rem 0.3rem;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.guide-does {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guide-remote-only { color: var(--muted); font-size: 0.68rem; font-style: italic; }
+
+.guide-source { overflow-wrap: anywhere; }
+.guide-problems { color: #ffcf8a; }
+
+@media (max-width: 900px) {
+  .remote-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .remote-guide { grid-template-columns: minmax(0, 1fr); }
+}

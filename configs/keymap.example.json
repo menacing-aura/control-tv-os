@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Example TV remote",
+  "actions": {
+    "home": { "keys": ["BrowserHome", "F1"], "label": "Home" },
+    "back": { "addKeys": ["F10"] },
+    "menu": { "keys": ["ContextMenu", "F2"] },
+    "info": { "keys": ["Info", "F4"] },
+    "red": { "keys": ["ColorF0Red", "F6"] },
+    "green": { "keys": ["ColorF1Green", "F7"] },
+    "yellow": { "keys": ["ColorF2Yellow", "F8"] },
+    "blue": { "keys": ["ColorF3Blue", "F9"] }
+  },
+  "shortcuts": {
+    "red": "store-youtube",
+    "green": "store-netflix",
+    "yellow": "app-media",
+    "blue": "app-store"
+  }
+}

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Openbox configuration for the Control OS TV session.
+
+  scripts/control-os-xsession.sh starts openbox with this file (its config-file option), installed as
+  /usr/share/control-os/system/openbox/rc.xml. To customize it for a TV, copy it to
+  /etc/control-os/openbox/rc.xml, which the session prefers, or set CONTROL_OPENBOX_CONFIG.
+
+  Home, the remote's Home button (XF86HomePage), and Super+H run control-os-home from any window:
+  it closes the streaming and Browser windows Control OS opened and brings Control OS back.
+  Binding plain Home means the Home key no longer moves the cursor in text fields of those apps;
+  remove that keybind if your remote sends XF86HomePage.
+-->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <resistance>
+    <strength>10</strength>
+    <screen_edge_strength>20</screen_edge_strength>
+  </resistance>
+  <focus>
+    <focusNew>yes</focusNew>
+    <followMouse>no</followMouse>
+    <focusLast>yes</focusLast>
+    <underMouse>no</underMouse>
+  </focus>
+  <placement>
+    <policy>Smart</policy>
+    <center>yes</center>
+  </placement>
+  <theme>
+    <keepBorder>no</keepBorder>
+    <animateIconify>no</animateIconify>
+  </theme>
+  <desktops>
+    <number>1</number>
+    <firstdesk>1</firstdesk>
+  </desktops>
+  <resize>
+    <drawContents>yes</drawContents>
+    <popupShow>Never</popupShow>
+  </resize>
+  <margins>
+    <top>0</top>
+    <left>0</left>
+    <right>0</right>
+    <bottom>0</bottom>
+  </margins>
+  <dock>
+    <autoHide>yes</autoHide>
+    <noStrut>yes</noStrut>
+  </dock>
+  <keyboard>
+    <chainQuitKey>C-g</chainQuitKey>
+    <keybind key="XF86HomePage">
+      <action name="Execute">
+        <command>sh -c 'exec "${CONTROL_OS_ROOT:-/usr/share/control-os}/scripts/control-os-home.sh"'</command>
+      </action>
+    </keybind>
+    <keybind key="Home">
+      <action name="Execute">
+        <command>sh -c 'exec "${CONTROL_OS_ROOT:-/usr/share/control-os}/scripts/control-os-home.sh"'</command>
+      </action>
+    </keybind>
+    <keybind key="W-h">
+      <action name="Execute">
+        <command>sh -c 'exec "${CONTROL_OS_ROOT:-/usr/share/control-os}/scripts/control-os-home.sh"'</command>
+      </action>
+    </keybind>
+    <keybind key="A-F4">
+      <action name="Close"/>
+    </keybind>
+    <keybind key="A-Tab">
+      <action name="NextWindow"/>
+    </keybind>
+  </keyboard>
+  <mouse>
+    <dragThreshold>8</dragThreshold>
+    <doubleClickTime>500</doubleClickTime>
+    <context name="Client">
+      <mousebind button="Left" action="Press">
+        <action name="Focus"/>
+        <action name="Raise"/>
+      </mousebind>
+    </context>
+  </mouse>
+  <menu>
+    <file>menu.xml</file>
+  </menu>
+  <applications>
+    <!-- Every window full screen without decorations: the interface, streaming apps, and Browser pages. -->
+    <application class="*">
+      <decor>no</decor>
+      <maximized>yes</maximized>
+      <focus>yes</focus>
+    </application>
+  </applications>
+</openbox_config>

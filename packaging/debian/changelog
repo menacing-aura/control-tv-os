@@ -1,3 +1,22 @@
+control-os (0.4.0) unstable; urgency=medium
+
+  * Remote keys: a central keymap (ui/core/keymap.js) of logical actions
+    for every remote button: Home, Back, Menu, Search, Info, Channel up
+    and down, media keys, volume and mute, color keys, and digits. TV
+    makers can remap it with /etc/control-os/keymap.json.
+  * Home returns to the start screen from anywhere. In the login session,
+    openbox runs the new control-os-home from any window, which closes
+    the streaming and Browser windows Control OS opened and brings
+    Control OS back (new POST and GET /home bridge requests).
+  * Settings > Controllers & Remotes shows a Remote guide, and the first
+    start shows a Home tip.
+  * New App Store apps: Twitch, Spotify, Prime Video, Disney+, and Plex
+    launchers, Trivia Night, Four in a Row, Network Check, and System Info
+    with a remote button tester.
+  * Docs: docs/REMOTE.md and docs/OEM-INTEGRATION.md.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Wed, 02 Dec 2026 21:30:00 -0500
+
 control-os (0.3.0) unstable; urgency=medium
 
   * New look: animated boot sequence, a living home background (photo

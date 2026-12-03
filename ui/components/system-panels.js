@@ -1,4 +1,7 @@
+import { getApp } from '../core/app-registry.js';
+import { currentKeymap, displayKeys } from '../core/keymap.js';
 import { canExitSession } from '../core/launcher.js';
+import { getStoreApp } from '../store/catalog.js';
 import { inputs, settingsCategories } from '../scripts/catalog.js';
 import { icon } from '../scripts/icons.js';
 import { actionButton, actions, button, escapeHTML, panel } from './markup.js';
@@ -151,7 +154,56 @@ function wireless(id, state, values) {
       : toggle(state, 'bluetoothEnabled', 'Bluetooth', 'bluetooth'))}`);
 }
 
+const guideColors = { red: '#ff6b6b', green: '#7ee081', yellow: '#f5d76e', blue: '#6fa8ff' };
+
+// The Remote guide: every remote button, the keyboard keys that do the same, and what it does.
+// It reads the active keymap, so a TV maker's remapping shows here too.
+function guideEntries(keymap) {
+  const all = keymap.list();
+  const arrows = all.filter(({ id }) => ['up', 'down', 'left', 'right'].includes(id));
+  const entries = [{
+    id: 'arrows', label: 'Arrows', does: 'Move focus',
+    keys: arrows.every(({ keys }) => keys.length === 1 && keys[0].startsWith('Arrow')) ? ['↑ ↓ ← →']
+      : arrows.flatMap(({ keys }) => displayKeys(keys)),
+  }];
+  for (const action of all) {
+    if (arrows.includes(action)) continue;
+    let does = action.does;
+    if (action.group === 'color') {
+      const target = keymap.shortcuts[action.id];
+      const app = target && (getApp(target) ?? getStoreApp(target));
+      does = app ? `Opens ${app.name}` : 'Not set';
+    }
+    const keys = action.id === 'digit' ? ['0–9'] : displayKeys(action.keys);
+    entries.push({ id: action.id, label: action.label, does, keys, color: guideColors[action.id] });
+  }
+  return entries;
+}
+
+function remoteGuide() {
+  const keymap = currentKeymap();
+  const entries = guideEntries(keymap);
+  const items = entries.map(({ id, label, does, keys, color }) => `<li class="guide-item" data-guide-action="${id}">
+      <span class="guide-button"${color ? ` style="--guide-color:${color}"` : ''}>${color ? '<i aria-hidden="true"></i>' : ''}${escapeHTML(label)}</span>
+      <span class="guide-keys">${keys.length ? keys.slice(0, 3).map((key) => `<kbd>${escapeHTML(key)}</kbd>`).join('')
+        : '<span class="guide-remote-only">Remote button</span>'}</span>
+      <span class="guide-does">${escapeHTML(does)}</span>
+    </li>`).join('');
+  const source = keymap.custom
+    ? `Keymap: ${escapeHTML(keymap.name || 'Custom')} · ${escapeHTML(keymap.source)}`
+    : 'Default keymap. TV makers can remap buttons with configs/keymap.json (see docs/REMOTE.md).';
+  const problems = keymap.problems.length
+    ? `<p class="panel-note guide-problems" role="status">${keymap.problems.slice(0, 3).map(escapeHTML).join(' ')}</p>` : '';
+  return detail('Remote guide', 'remote', `
+    <p class="panel-copy guide-intro">Press <kbd>Home</kbd> or <kbd>H</kbd> on any screen to come back to the start. Keyboard keys are listed next to each button.</p>
+    <ul class="remote-guide" aria-label="Remote buttons">${items}</ul>
+    <p class="panel-note guide-source" data-keymap-source>${source}</p>${problems}
+    ${actions(actionButton('close', 'done', 'Done', 'check', true, 'data-initial-focus'),
+      actionButton('control', 'settings', 'All settings', 'settings'))}`, { width: 'guide-panel', kind: 'guide' });
+}
+
 function settings(id, state, values) {
+  if (id === 'controllers' || id === 'remote-guide') return remoteGuide();
   if (id === 'network' || id === 'bluetooth') return wireless(id, state, values);
   if (id === 'display' || id === 'display-sound') return display(state, values, id === 'display-sound');
 
@@ -166,7 +218,7 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="brand-mark">${icon('brand')}</span>
-        <strong>Control OS</strong><p>Version 0.3.0 Development Preview</p>
+        <strong>Control OS</strong><p>Version 0.4.0 Development Preview</p>
       </div>`);
   }
 
@@ -174,10 +226,6 @@ function settings(id, state, values) {
   if (!item) return detail('Settings', 'settings', actions(actionButton('section', 'settings', 'Open Settings', 'chevron-right')));
 
   const help = {
-    controllers: {
-      message: 'Use the arrow keys to move, Enter to select, and Escape or Backspace to go back.',
-      buttons: [actionButton('quick', 'quick', 'Open Control Center', 'quick')],
-    },
     'app-management': {
       message: 'The launcher lists the apps included with Control OS and apps you install from the App Store.',
       buttons: [actionButton('section', 'apps', 'Browse apps', 'apps'), actionButton('app', 'app-store', 'Open App Store', 'store')],

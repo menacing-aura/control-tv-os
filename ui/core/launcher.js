@@ -37,6 +37,30 @@ export async function exitSession() {
   }
 }
 
+// The launch bridge counts Home hotkey presses (POST /home from scripts/control-os-home.sh). Each
+// successful launch reports the count, and checkHomeRequest() asks whether it moved since.
+let homeCount = null;
+
+function noteHome(result) {
+  if (Number.isInteger(result?.home)) homeCount = result.home;
+}
+
+// Resolves to true when the Home hotkey was pressed since the last launch. Asks the bridge only after
+// it has started an app or a web page, so nothing is requested in the browser preview.
+export async function checkHomeRequest() {
+  const endpoint = bridgeEndpoint(globalThis.location, '/home');
+  if (!endpoint || homeCount === null) return false;
+  try {
+    const response = await fetch(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(bridgeTimeout) });
+    const result = response.ok ? await response.json() : null;
+    if (!Number.isInteger(result?.home) || result.home === homeCount) return false;
+    homeCount = result.home;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function launchNative(app, signal) {
   const endpoint = bridgeEndpoint();
   if (!endpoint) return false;
@@ -50,6 +74,7 @@ async function launchNative(app, signal) {
     });
     if (!response.ok) return false;
     const result = await response.json();
+    noteHome(result);
     return result?.ok === true;
   } catch {
     return false;
@@ -104,7 +129,10 @@ async function browseNative(url) {
       body: JSON.stringify({ url }),
       signal: AbortSignal.timeout(bridgeTimeout),
     });
-    return response.ok && (await response.json())?.ok === true;
+    if (!response.ok) return false;
+    const result = await response.json();
+    noteHome(result);
+    return result?.ok === true;
   } catch {
     return false;
   }

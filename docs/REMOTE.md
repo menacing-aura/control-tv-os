@@ -1,0 +1,85 @@
+# Remote and keyboard guide
+
+Control OS is built to be driven by a TV remote, and every button has a keyboard key that does the same thing. This page lists them all. The same list is on the TV itself: open **Settings › Controllers & Remotes** to see the **Remote guide**.
+
+> **Lost? Press Home.** Home (or **H** on a keyboard) takes you back to the start screen from anywhere: an app, a game, the player, the App Store, or a settings panel. In the Control OS TV session it also closes YouTube, Netflix, and other streaming or Browser windows.
+
+TV makers who build Control OS into a TV, set-top box, or stick can change any of these keys. See [OEM-INTEGRATION.md](OEM-INTEGRATION.md).
+
+## Every button
+
+"Remote key" is the name the browser gives the button (`KeyboardEvent.key`), which is what Control OS listens for. Some remotes only send the keyboard key; that works too.
+
+### Moving around
+
+| Remote button | Keyboard | Remote key | What it does |
+| --- | --- | --- | --- |
+| Up, Down, Left, Right | Arrow keys | `ArrowUp` `ArrowDown` `ArrowLeft` `ArrowRight` | Move the focus. In a text field, Left and Right move the cursor. |
+| OK / Select | Enter | `Enter`, `Accept` | Press the focused button. |
+| Back | Esc or Backspace | `Escape`, `Backspace`, `BrowserBack`, `GoBack` | Close a panel, or go to the previous screen. In a search field, Backspace deletes a letter and goes back only when the field is empty. |
+| Home | H, F1, or Home | `BrowserHome`, `Home`, `F1`, `h` | Go to the start screen from anywhere, closing panels, the player, and apps. |
+| Menu | Q or F2 | `ContextMenu`, `F2`, `q` | Open or close Control Center (Wi-Fi, sound, picture, sleep timer, inputs, power). |
+| Search | F3 or / | `BrowserSearch`, `F3`, `/` | Open Search. |
+| Info | I or F4 | `Info`, `F4`, `i` | Show details for the focused title or app. |
+| Channel + | Page Up | `ChannelUp`, `PageUp` | Jump up three rows. |
+| Channel − | Page Down | `ChannelDown`, `PageDown` | Jump down three rows. |
+| 0–9 | 0–9 | `0` … `9` | Start a search with that number. Inside apps that use numbers (Calculator, Trivia Night, Four in a Row), the numbers go to the app. |
+
+### Playing media
+
+These work in the Media player and in apps that play something (Night Radio, Ambient).
+
+| Remote button | Keyboard | Remote key | What it does |
+| --- | --- | --- | --- |
+| Play/Pause | P | `MediaPlayPause` | Play or pause. |
+| Play | (remote only) | `MediaPlay` | Play. |
+| Pause | Pause | `MediaPause`, `Pause` | Pause. |
+| Stop | (remote only) | `MediaStop` | Stop and close the player. |
+| Fast forward | ] | `MediaFastForward` | Skip forward 10 seconds. |
+| Rewind | [ | `MediaRewind` | Skip back 10 seconds. |
+| Next | . or > | `MediaTrackNext` | Next scene or item (Ambient). |
+| Previous | , or < | `MediaTrackPrevious` | Previous scene or item (Ambient). |
+
+### Sound
+
+| Remote button | Keyboard | Remote key | What it does |
+| --- | --- | --- | --- |
+| Volume + | + or = | `AudioVolumeUp` | Turn the Control OS volume up by 10. |
+| Volume − | − or _ | `AudioVolumeDown` | Turn it down by 10. |
+| Mute | M | `AudioVolumeMute` | Mute or unmute. |
+
+While you type in a text field, letter and number keys (H, Q, M, P, + and so on) type text, and a keyboard's Home, End, Page Up, and Page Down keys move the cursor. The remote's own buttons (Home, Menu, Volume, …), Esc, and F1–F4 keep working.
+
+### Color buttons
+
+| Remote button | Keyboard | Remote key | Opens (default) |
+| --- | --- | --- | --- |
+| Red | F6 | `ColorF0Red` | Media |
+| Green | F7 | `ColorF1Green` | App Store |
+| Yellow | F8 | `ColorF2Yellow` | Browser |
+| Blue | F9 | `ColorF3Blue` | Settings |
+
+The TV maker can choose other apps for the color buttons. The Remote guide on the TV shows what each one opens.
+
+## In streaming apps and Browser pages
+
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Plex, and Browser pages run in their own full-screen browser window, so their own controls apply: arrows, Enter, and Back (Esc) move around inside the service.
+
+To come back to Control OS:
+
+- **In the Control OS TV session** (chosen at the login screen): press **Home** on the remote, **Home** on a keyboard, or **Super+H**. The app window closes and the Control OS start screen comes back.
+- **Anywhere else**: close the window with **Alt+F4** or **Ctrl+Shift+Q**. In the browser preview, switch back to the Control OS tab.
+
+## Games
+
+- **Snake, Tile Merge:** press Enter to play, the arrows to steer or slide, Enter or Esc to pause.
+- **Four in a Row:** Left and Right choose a column, Enter drops a disc, or press 1–7. Up and Down leave the board.
+- **Trivia Night:** the arrows and Enter choose an answer, or press 1–4.
+
+## Check a remote
+
+**System Info › Remote test** (from the App Store) shows the key name, code, and Control OS action for every button you press. Start it with Enter. While it runs, buttons do nothing else; press Back twice quickly to stop. If a button shows "No Control OS action", it is not mapped yet; see [OEM-INTEGRATION.md](OEM-INTEGRATION.md).
+
+## Exit Control OS
+
+Press Menu (**Q** or **F2**) to open Control Center, then choose **Power › Exit Control OS**. In the TV session this logs out and returns to the login screen.

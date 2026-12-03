@@ -56,6 +56,16 @@ const drawings = {
   pause: '<path d="M9 5v14m6-14v14" stroke-width="2.5"/>',
   'stream-play': '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
   'stream-letter': '<rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M9 16.5v-9l6 9v-9"/>',
+  'stream-live': '<rect x="2.5" y="6" width="13.5" height="12" rx="2.5"/><path d="m16 10.4 5.5-3.1v9.4L16 13.6"/><circle cx="7" cy="10" r="1.35" fill="currentColor" stroke="none"/>',
+  'stream-wave': '<path d="M4 14v3m4-8v10m4-14v14m4-9v9m4-6v6"/>',
+  'stream-film': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14m9-14v14M3 9.5h4.5m9 0H21M3 14.5h4.5m9 0H21"/>',
+  'stream-star': '<path d="m11 3.5 1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15v5m-2.5-2.5h5"/>',
+  'stream-server': '<rect x="3.5" y="4" width="17" height="7" rx="1.75"/><rect x="3.5" y="13" width="17" height="7" rx="1.75"/><path d="m11 5.9 3.2 1.6-3.2 1.6z" fill="currentColor" stroke="none"/><path d="M7 7.5h.5m-.5 9h.5m4 0h6"/>',
+  trivia: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M10 7.9a2 2 0 1 1 2.9 1.8c-.6.3-.9.7-.9 1.3v.3"/><circle cx="12" cy="13.4" r=".85" fill="currentColor" stroke="none"/>',
+  four: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8" cy="9.25" r="1.6"/><circle cx="12" cy="9.25" r="1.6"/><circle cx="16" cy="9.25" r="1.6" fill="currentColor"/><circle cx="8" cy="14.75" r="1.6" fill="currentColor"/><circle cx="12" cy="14.75" r="1.6" fill="currentColor"/><circle cx="16" cy="14.75" r="1.6"/>',
+  speed: '<path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0"/><path d="m12 13.5 4.2-4.7"/><circle cx="12" cy="13.5" r="1.4" fill="currentColor" stroke="none"/><path d="M6.8 7.6l.9.9m9.6-.9-.9.9M12 5v1.3"/>',
+  sysinfo: '<rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 17v3.5M12 10.2v4"/><circle cx="12" cy="7.7" r=".9" fill="currentColor" stroke="none"/>',
+  'remote-test': '<rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="8.5" r="2.25"/><path d="M10.5 15h3m-3 3h3M3.5 7a6 6 0 0 0 0 6m17-6a6 6 0 0 1 0 6"/>',
   refresh: '<path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/>',
 };
 

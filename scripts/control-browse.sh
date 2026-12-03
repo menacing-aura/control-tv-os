@@ -64,4 +64,6 @@ if dry_run; then
   exit 0
 fi
 mkdir -p -- "$profile"
+# exec keeps this pid, so the record points at the browser (scripts/control-os-home.sh closes it).
+record_window browser "$profile"
 exec "${cmd[@]}"

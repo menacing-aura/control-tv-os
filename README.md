@@ -1,6 +1,10 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.3 Development Preview runs in a browser and includes the launcher, Media Center, App Store, settings, profiles, Control Center, and notifications.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.4 Development Preview runs in a browser and includes the launcher, Media Center, App Store, settings, profiles, Control Center, notifications, and full TV-remote support.
+
+**Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
+
+> This repository has no license yet, so no rights to copy, modify, or distribute it are granted until the owner adds one.
 
 ## Run the preview
 
@@ -14,14 +18,23 @@ Open forwarded port **8000** from the **Ports** panel in GitHub Codespaces. Loca
 
 ## Keyboard and remote controls
 
-| Control | Action |
-| --- | --- |
-| Arrow keys | Move focus between controls. Left and Right adjust a focused player slider or move a text cursor. |
-| Enter | Activate the focused control. |
-| Escape or Backspace | Close an overlay or go to the previous screen. In Search and Browser, Backspace edits text and goes back when the field is empty. |
-| Q or F2 | Open or close Control Center. Use F2 while editing text. |
-| + or − | Adjust media volume outside text fields. |
-| M | Toggle mute outside text fields. |
+Every remote button has a keyboard key. The full list, including media, volume, color, and number keys, is in [docs/REMOTE.md](docs/REMOTE.md) and on the TV in **Settings › Controllers & Remotes › Remote guide**.
+
+| Remote button | Keyboard | Action |
+| --- | --- | --- |
+| Arrows | Arrow keys | Move focus between controls. Left and Right adjust a focused player slider or move a text cursor. |
+| OK | Enter | Activate the focused control. |
+| Back | Escape or Backspace | Close an overlay or go to the previous screen. In Search and Browser, Backspace edits text and goes back when the field is empty. |
+| **Home** | **H**, F1, or Home | Go to the start screen from anywhere, closing panels and apps. In the TV session it also closes streaming and Browser windows. |
+| Menu | Q or F2 | Open or close Control Center. Use F2 while editing text. |
+| Search / Info | F3 or / / I or F4 | Open Search / show details for the focused title or app. |
+| Channel + / − | Page Up / Page Down | Jump three rows. |
+| Play/Pause, Fast forward, Rewind, Stop | P, ], [ | Control the player and apps that play something. |
+| Volume + / − / Mute | + / − / M | Adjust media volume outside text fields. |
+| Red, Green, Yellow, Blue | F6, F7, F8, F9 | Open Media, App Store, Browser, Settings (TV makers can change these). |
+| 0–9 | 0–9 | Start a search with that number. |
+
+All keys go through one table, [ui/core/keymap.js](ui/core/keymap.js). TV makers remap buttons with `/etc/control-os/keymap.json` without changing code; see [docs/OEM-INTEGRATION.md](docs/OEM-INTEGRATION.md#3-the-keymap-and-configskeymapjson). The first start shows a short tip about the Home key.
 
 Search and Browser also offer an on-screen keyboard. Add media through **Add local media** in Media Center or **Choose files** in Files. The browser provides the file picker. Open any title to use the on-screen playback, seek, volume, and full-screen controls.
 
@@ -76,15 +89,24 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 | App | Category | What you can do |
 | --- | --- | --- |
 | YouTube | Entertainment · Streaming | Opens YouTube’s TV interface (`youtube.com/tv`). See [Streaming apps](#streaming-apps). |
-| Netflix | Entertainment · Streaming | Opens Netflix (`netflix.com/browse`). See [Streaming apps](#streaming-apps). |
+| Netflix | Entertainment · Streaming | Opens Netflix (`netflix.com/browse`). Needs DRM. |
+| Twitch | Entertainment · Streaming | Opens Twitch (`twitch.tv`). Watching needs no account. |
+| Spotify | Entertainment · Streaming | Opens the Spotify web player (`open.spotify.com`). Needs DRM. |
+| Prime Video | Entertainment · Streaming | Opens Prime Video (`primevideo.com`). Needs DRM. |
+| Disney+ | Entertainment · Streaming | Opens Disney+ (`disneyplus.com`). Needs DRM. |
+| Plex | Entertainment · Streaming | Opens the Plex web app (`app.plex.tv`) for your own Plex Media Server. |
 | Night Radio | Entertainment | Play the bundled late-night station with a live audio visualizer. Follows system volume and mute. |
 | Ambient | Entertainment | Show a slow landscape slideshow with a clock. Previous and Next change the scene. Full screen hides the bars; Esc exits it. |
 | Snake | Gaming | Press Enter to play, steer with the arrow keys, and press Enter or Esc to pause. Best score is saved per profile. |
 | Tile Merge | Gaming | Slide tiles with the arrow keys to reach 2048. Press Enter to play or pause. |
+| Trivia Night | Gaming | Ten multiple-choice questions per round from 50 original questions in eight topics. Answer with the arrows and Enter or with 1–4. Best round saved per profile. |
+| Four in a Row | Gaming | Drop discs against an easy or hard computer opponent. Left and Right choose a column, Enter drops, or press 1–7. Wins, losses, and draws saved per profile. |
 | Clock & Timers | Utilities | World clock, stopwatch with laps, and a countdown timer that notifies you when it ends. |
 | Calculator | Utilities | Remote-friendly keypad. Number keys, `*`, `/`, and `=` also work; `+` and `−` keep adjusting volume. |
 | Notes | Utilities | Write short notes with a keyboard or the on-screen keyboard. |
 | Unit Converter | Utilities | Convert length, weight, temperature, and volume. |
+| Network Check | Utilities | Latency, jitter, and download speed against the free `speed.cloudflare.com` test service (no account), with what the connection can stream. Runs only when you select **Run check**. |
+| System Info | Utilities | Control OS version, display (resolution, refresh rate, HDR), device, and storage details, plus **Remote test**, which shows the key name, code, and action of every button you press. |
 | Weather | Lifestyle | Current conditions and a five-day forecast from the free [Open-Meteo](https://open-meteo.com/) API, which needs no key. Shows the last loaded forecast when offline. |
 | Breathe | Lifestyle | A guided breathing session of one, three, or five minutes. |
 
@@ -92,16 +114,16 @@ While a game is playing, the arrow keys control the game. Press Enter or Esc to 
 
 ### Streaming apps
 
-YouTube and Netflix are real services, and both refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, and Plex are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
 
 - **On a Control OS device** (started with `scripts/control-os-session.sh`), the [launch bridge](#linux-launcher) opens the service full screen in its own Chromium or Chrome window.
 - **In the browser preview**, the service opens in a new window. If the browser blocks the pop-up, a notification appears and the launch screen focuses an **Open** button that tries again. You can also allow pop-ups for the preview.
 
-Press **Back** on the launch screen to return to Control OS, or **Open again** to bring the service back. Both apps need an internet connection and your own account: a Google account for YouTube and a Netflix membership for Netflix. Control OS never sees your sign-in. Tiles use original artwork; YouTube and Netflix are trademarks of their owners, and Control OS is not affiliated with either.
+Press **Back** on the launch screen to return to Control OS, or **Open again** to bring the service back. In the TV session, **Home** on the remote closes the service window and returns to the start screen. The apps need an internet connection and, except for watching Twitch, your own account or subscription. Control OS never sees your sign-in. Tiles use original artwork; the service names are trademarks of their owners, and Control OS is not affiliated with any of them.
 
 Notes:
 
-- **Netflix needs Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or Netflix shows a playback error. The launcher prefers Google Chrome for Netflix when it is installed.
+- **Netflix, Spotify, Prime Video, and Disney+ need Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or the service shows a playback error. The launcher prefers Google Chrome for these apps when it is installed (`"drm": true` in `configs/apps.json`).
 - **YouTube’s TV interface** redirects ordinary desktop browsers to the regular site. The Linux launcher sends a TV user agent for YouTube (set in `configs/apps.json`), so it stays in the remote-friendly interface. In the browser preview you may land on regular YouTube.
 
 ### Add a store app
@@ -111,7 +133,7 @@ Notes:
 3. Register the module in [ui/store/apps/index.js](ui/store/apps/index.js).
 4. Add any new icon to [ui/scripts/icons.js](ui/scripts/icons.js) and styles to [ui/styles/store-apps.css](ui/styles/store-apps.css).
 
-The `context` passed to `mount` includes `root`, `store`, `notify`, `focus`, `on(target, type, listener)` for listeners that are removed when the app closes, `signal`, and `load()` and `save(value)` for the app's per-profile data. `mount` can return `unmount()` for cleanup, `pause()` for standby, and `back()`, which returns `true` when the app handles Esc itself, such as leaving full screen.
+The `context` passed to `mount` includes `root`, `store`, `notify`, `focus`, `on(target, type, listener)` for listeners that are removed when the app closes, `signal`, and `load()` and `save(value)` for the app's per-profile data. `mount` can return `unmount()` for cleanup, `pause()` for standby, and `back()`, which returns `true` when the app handles Esc itself, such as leaving full screen. It can also return `remote(action)` for remote media keys (`playPause`, `fastForward`, `next`, … from [ui/core/keymap.js](ui/core/keymap.js)), or mark a button with `data-remote="playPause next"` to have those keys press it. Apps that use number or arrow keys listen on `window` in the capture phase and call `preventDefault()`, as Calculator and Four in a Row do. Home always leaves the app.
 
 ## Linux launcher
 
@@ -123,8 +145,11 @@ These scripts run Control OS on a Linux device with Chromium or Google Chrome. T
 | [scripts/control-os-xsession.sh](scripts/control-os-xsession.sh) | The login-screen session: keeps the screen awake, starts a small window manager if one is installed (`openbox`, for example), and runs the session script with `--session`. |
 | [scripts/control-launch.sh](scripts/control-launch.sh) | `control-launch.sh <app-id>` starts one streaming app full screen. Only ids in `configs/apps.json` are accepted. |
 | [scripts/control-browse.sh](scripts/control-browse.sh) | `control-browse.sh <url>` opens one http or https page full screen for the Browser app, with its own profile. |
+| [scripts/control-os-home.sh](scripts/control-os-home.sh) | The Home hotkey (`control-os-home`): closes the streaming and Browser windows Control OS opened and brings Control OS back. `--dry-run` shows what it would do. |
 | [scripts/launch-bridge.py](scripts/launch-bridge.py) | A small local service the interface calls to start an app. |
 | [configs/apps.json](configs/apps.json) | The allowed apps: id, URL, launch mode (`kiosk` or `app`), optional user agent, and whether the app needs DRM. |
+| [configs/keymap.example.json](configs/keymap.example.json) | An example remote keymap. Copy it to `/etc/control-os/keymap.json` to remap buttons. |
+| [system/openbox/rc.xml](system/openbox/rc.xml) | The TV session's openbox configuration: Home, XF86HomePage, and Super+H run `control-os-home` from any window. |
 
 The launcher looks for `chromium`, `chromium-browser`, `google-chrome-stable`, `google-chrome`, and then Flatpak `org.chromium.Chromium` (Google Chrome first for apps that need DRM). Each app gets its own browser profile under `~/.local/share/control-os/profiles/<app-id>`, so sign-ins persist between launches. Snap Chromium (Ubuntu) and Flatpak Chromium keep profiles in their own folders, `~/snap/chromium/common/control-os` and `~/.var/app/org.chromium.Chromium/data/control-os`. The session log is `~/.local/share/control-os/logs/session.log`. Set these variables to adjust it:
 
@@ -146,11 +171,11 @@ The session opens the interface at `http://127.0.0.1:8000/?bridge=8787`. When th
 The bridge is deliberately narrow:
 
 - It listens on `127.0.0.1` only, and rejects requests whose `Host` or `Origin` is not this machine.
-- It accepts `POST /launch` with a JSON `id`, `POST /browse` with a JSON `url`, and `GET /health`. Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
+- It accepts `POST /launch` with a JSON `id`, `POST /browse` with a JSON `url`, `GET /health`, `POST /home` and `GET /home` (the Home hotkey count), and `GET /keymap` (the TV maker's keymap, read only from fixed paths). Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
 - It runs `scripts/control-launch.sh` with the id as a single argument, without a shell. Streaming URLs and commands always come from `configs/apps.json`, never from the request.
 - `POST /browse` parses the address with Python's `urllib.parse` and accepts it only when the scheme is `http` or `https`, it has a host, no user name or password, no spaces, control characters, or backslashes, and at most 2048 characters. Anything else, such as `file:`, `javascript:`, `chrome:`, `data:`, or `about:`, gets `403`. The normalized address goes to `scripts/control-browse.sh` as a single argument, without a shell, and the script checks it again.
 
-Run the bridge tests with `python3 -m unittest discover -s tests -v` (standard library only; no browser starts).
+Run the bridge and Home hotkey tests with `python3 -m unittest discover -s tests -v` (standard library only; no browser starts). The full API and security notes are in [docs/OEM-INTEGRATION.md](docs/OEM-INTEGRATION.md#11-launch-bridge-api).
 
 To add a streaming app, add it to `storeApps` in [ui/store/catalog.js](ui/store/catalog.js) with `module: 'streaming'`, `streaming: true`, and a `launch` URL, and add the same id and URL to `configs/apps.json`.
 
@@ -161,16 +186,16 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.3.0_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.4.0_all.deb
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.3.0_all.deb
+sudo apt install ./dist/control-os_0.4.0_all.deb
 ```
 
-The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, an application menu entry, and a login-screen session. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).
+The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).
 
 ### Launch
 
@@ -184,6 +209,7 @@ Only one Control OS runs per user. It uses ports 8000 and 8787 on `127.0.0.1`, a
 1. Log out of Cinnamon.
 2. On the login screen, select your name, then choose **Control OS** from the session menu (the icon next to the password field on Linux Mint).
 3. Sign in. Control OS starts full screen. If the browser crashes, it restarts; after five crashes in a minute the session ends.
+4. Press **Home** on the remote (or Home, or Super+H, on a keyboard) to come back to Control OS from YouTube, Netflix, or any app it opened.
 
 To get back to Cinnamon, exit Control OS, which logs you out, then choose **Cinnamon** in the session menu and sign in again. The login screen remembers the last session you chose.
 
@@ -192,7 +218,7 @@ To get back to Cinnamon, exit Control OS, which logs you out, then choose **Cinn
 - Press **Q** (or **F2** while typing) to open Control Center, then choose **Power › Exit Control OS**.
 - Or press **Ctrl+Shift+Q**, the browser's quit shortcut. In a window, Alt+F4 also works.
 
-In the TV session, exiting logs out. Streaming apps opened from Control OS run in their own windows; close them with Ctrl+Shift+Q or Alt+F4.
+In the TV session, exiting logs out. Streaming apps opened from Control OS run in their own windows; press Home to close them, or use Ctrl+Shift+Q or Alt+F4.
 
 ### Uninstall
 
@@ -212,13 +238,14 @@ The centralized settings store saves volume, mute, theme, display mode, accessib
 
 ## Preview limits
 
-Wi-Fi, Bluetooth, and source changes are simulated. The network indicator also reports the browser’s own online status. App Store downloads are simulated, and every catalog app except YouTube and Netflix is bundled with the preview. YouTube and Netflix open the real services and need an internet connection. Weather needs an internet connection for new forecasts. Sleep, Restart, and Power off affect the preview session. Volume and mute affect playback inside Control OS.
+Wi-Fi, Bluetooth, and source changes are simulated. The network indicator also reports the browser’s own online status. App Store downloads are simulated, and every catalog app except the streaming launchers is bundled with the preview. The streaming apps open the real services and need an internet connection. Network Check needs one too. Weather needs an internet connection for new forecasts. Sleep, Restart, and Power off affect the preview session. Volume and mute affect playback inside Control OS.
 
 Bundled media is original. Control OS reads files only after you choose them. Imported files are available to the profile that chose them until the preview reloads or restarts. Guest imports also clear when leaving Guest Mode. Media format support depends on the browser. Full screen uses the browser’s full-screen mode where available and expands the player inside the preview otherwise.
 
 ## Repository structure
 
 - `ui/` holds the TV interface, built-in apps, shared components, services, styles, and media. `ui/store/` holds the App Store, its catalog, and the store apps.
-- `scripts/` holds the Linux session, launchers, and launch bridge. `tests/` holds the launch bridge tests. `configs/apps.json` lists the apps the launcher may start.
+- `scripts/` holds the Linux session, launchers, the Home hotkey, and launch bridge. `tests/` holds the launch bridge and Home hotkey tests. `configs/apps.json` lists the apps the launcher may start; `configs/keymap.example.json` is an example remote keymap.
+- `docs/` holds the [remote guide](docs/REMOTE.md) and the [integration guide for TV makers](docs/OEM-INTEGRATION.md). `system/openbox/` holds the TV session's window manager configuration.
 - `packaging/` holds the Debian package: `build-deb.sh`, the package metadata, desktop entries, icon, and manual pages. `VERSION` holds the version, which the build checks against the interface.
-- `services/`, `system/`, `assets/`, and `docs/` hold the wider project structure.
+- `services/` and `assets/` hold the wider project structure.
