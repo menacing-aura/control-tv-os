@@ -1,4 +1,4 @@
-# Control OS boot menu theme (GRUB gfxmenu)
+# Control Room TV OS boot menu theme (GRUB gfxmenu)
 title-text: ""
 desktop-image: "background.png"
 desktop-color: "#05080e"
@@ -27,7 +27,7 @@ terminal-box: "terminal_box_*.png"
   align = "center"
   font = "Unifont Regular 16"
   color = "#6f86a6"
-  text = "Control OS @VERSION@   ·   ↑ ↓ to choose, Enter to start"
+  text = "Control Room TV OS @VERSION@   ·   ↑ ↓ to choose, Enter to start"
 }
 
 + label {
@@ -38,5 +38,5 @@ terminal-box: "terminal_box_*.png"
   align = "center"
   font = "Unifont Regular 16"
   color = "#4f6585"
-  text = "Starting Control OS in %d s"
+  text = "Starting Control Room TV OS in %d s"
 }

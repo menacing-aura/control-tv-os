@@ -1,9 +1,9 @@
-# Flashing and booting Control OS
+# Flashing and booting Control Room TV OS
 
 `control-os-0.8.0-amd64.iso` is a complete, bootable system for ordinary 64-bit PCs and mini PCs
 (Intel or AMD, "x86-64" / "amd64"). It carries its own kernel, boot loader, drivers, firmware and
-the Control OS interface. Write it to a USB stick, boot from the stick, and the PC starts straight
-into Control OS Home. Nothing on the PC's disk is touched unless you choose **Install Control OS to
+the Control Room TV OS interface. Write it to a USB stick, boot from the stick, and the PC starts straight
+into Control Room TV OS Home. Nothing on the PC's disk is touched unless you choose **Install Control Room TV OS to
 disk**.
 
 It does **not** run on ARM boards (Raspberry Pi and similar) or on Macs with Apple silicon.
@@ -63,14 +63,14 @@ On macOS use `/dev/rdiskN` and `bs=4m`, and run `diskutil unmountDisk /dev/diskN
    keys: **F12** (Dell, Lenovo, Acer), **F11** (MSI, ASRock), **F8** (ASUS), **F9** (HP), **F7**
    or **F11** on many mini PCs, **Esc** on some. Choose the USB stick (it may be listed twice,
    once as "UEFI: <stick name>": prefer the UEFI entry).
-2. The **Control OS 0.8.0** boot menu appears:
-   - **Start Control OS** — the normal choice; starts automatically after a few seconds.
-   - **Start Control OS (safe graphics)** — use this if the screen stays black or garbled
+2. The **Control Room TV OS 0.8.0** boot menu appears:
+   - **Start Control Room TV OS** — the normal choice; starts automatically after a few seconds.
+   - **Start Control Room TV OS (safe graphics)** — use this if the screen stays black or garbled
      after the logo (adds `nomodeset`, see below).
-   - **Install Control OS to disk** — opens the installer (see section 5).
+   - **Install Control Room TV OS to disk** — opens the installer (see section 5).
    - **More options** — copy the system to memory (then the stick can be removed), show boot
      messages for troubleshooting, UEFI firmware settings, restart, power off.
-3. The Control OS logo shows while the system starts, then Control OS Home opens full screen.
+3. The Control Room TV OS logo shows while the system starts, then Control Room TV OS Home opens full screen.
    The first boot from a slow USB 2.0 stick can take a minute or two.
 
 ### UEFI and legacy BIOS
@@ -82,7 +82,7 @@ boot menu, open the firmware settings (often **Del** or **F2** at power-on) and 
 
 ### Secure Boot
 
-Control OS boots with **Secure Boot on**: it starts through the shim and GRUB boot loaders signed
+Control Room TV OS boots with **Secure Boot on**: it starts through the shim and GRUB boot loaders signed
 for the Microsoft UEFI CA and a signed kernel, the same chain the major Linux distributions
 use. If a PC refuses to boot the stick with Secure Boot on (some PCs ship with only the Windows
 key enabled), either enable "Allow Microsoft 3rd party UEFI CA" / "Other OS" in the firmware's
@@ -95,11 +95,11 @@ prohibited by secure boot policy" flashes once), so the themed menu cannot draw.
 ### Black screen? Use safe graphics (nomodeset)
 
 If the logo appears and then the screen goes black, or the picture is garbled, restart and pick
-**Start Control OS (safe graphics)**. It disables the graphics driver's mode setting
+**Start Control Room TV OS (safe graphics)**. It disables the graphics driver's mode setting
 (`nomodeset`) and uses a basic display mode. Video playback is slower in this mode, but it gets
-you to Control OS on unusual or very new graphics hardware.
+you to Control Room TV OS on unusual or very new graphics hardware.
 
-## 4. First steps in Control OS
+## 4. First steps in Control Room TV OS
 
 - **Wi-Fi**: Settings › Network (or Control Center › Wi-Fi). Pick your network with the arrows and
   OK, type the password with the on-screen keyboard (or a USB keyboard), and choose Connect.
@@ -113,12 +113,12 @@ you to Control OS on unusual or very new graphics hardware.
 ## 5. Installing to the PC's disk (optional)
 
 The live USB system forgets settings and Wi-Fi passwords when the PC restarts. To keep them,
-install Control OS to the PC's internal disk:
+install Control Room TV OS to the PC's internal disk:
 
-1. Pick **Install Control OS to disk** in the boot menu (or press **Ctrl+Alt+I** in Control OS).
+1. Pick **Install Control Room TV OS to disk** in the boot menu (or press **Ctrl+Alt+I** in Control Room TV OS).
 2. The installer asks for language, time zone, keyboard, which disk to use (**the whole disk is
    erased** if you choose "Erase disk"), and a user name and password. Leave "Log in
-   automatically" ticked so the PC starts straight into Control OS.
+   automatically" ticked so the PC starts straight into Control Room TV OS.
 3. When it finishes, remove the USB stick and restart. Installation needs about 10 GB of disk.
 
 Technical details for the installer: it is Calamares on Debian 12. It installs GRUB for the way the
@@ -132,10 +132,10 @@ USB stick, so no internet connection is needed.
   media and most web video work. Google Chrome includes Widevine; Google does not allow Chrome to
   be redistributed inside another system image, so it is **not** bundled. On an installed system
   with internet, a technician can run `sudo control-os-install-chrome` (installs Chrome from
-  Google's apt repository); Control OS then uses Chrome for streaming apps.
+  Google's apt repository); Control Room TV OS then uses Chrome for streaming apps.
 - **Live session is not persistent**: settings, Wi-Fi passwords and installed store apps reset at
-  every restart unless Control OS is installed to disk.
-- **Bluetooth pairing** has no Control OS screen yet; Bluetooth keyboards and remotes that come
+  every restart unless Control Room TV OS is installed to disk.
+- **Bluetooth pairing** has no Control Room TV OS screen yet; Bluetooth keyboards and remotes that come
   with a USB receiver work.
 - **NVIDIA GPUs** use the open `nouveau` driver; it works for the interface, video may be slower.
 
