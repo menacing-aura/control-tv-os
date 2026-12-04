@@ -79,12 +79,38 @@ jobs:
           xorriso -indev dist/control-os-0.7.5-amd64.iso -report_el_torito plain
           cat dist/control-os-0.7.5-amd64.iso.sha256
 
-      - name: Upload ISO and SHA256
+      - name: Split ISO for private artifact transfer
+        run: |
+          split -b 300M -d -a 2 dist/control-os-0.7.5-amd64.iso dist/control-os-0.7.5-amd64.iso.part-
+          test -s dist/control-os-0.7.5-amd64.iso.part-00
+          test -s dist/control-os-0.7.5-amd64.iso.part-01
+          test -s dist/control-os-0.7.5-amd64.iso.part-02
+          test ! -e dist/control-os-0.7.5-amd64.iso.part-03
+
+      - name: Upload ISO part 00
         uses: actions/upload-artifact@v4
         with:
-          name: control-os-0.7.5-amd64
+          name: control-os-0.7.5-amd64-part-00
+          path: dist/control-os-0.7.5-amd64.iso.part-00
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+      - name: Upload ISO part 01
+        uses: actions/upload-artifact@v4
+        with:
+          name: control-os-0.7.5-amd64-part-01
+          path: dist/control-os-0.7.5-amd64.iso.part-01
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+      - name: Upload ISO part 02 and SHA256
+        uses: actions/upload-artifact@v4
+        with:
+          name: control-os-0.7.5-amd64-part-02
           path: |
-            dist/control-os-0.7.5-amd64.iso
+            dist/control-os-0.7.5-amd64.iso.part-02
             dist/control-os-0.7.5-amd64.iso.sha256
           if-no-files-found: error
           compression-level: 0
