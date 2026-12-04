@@ -88,6 +88,10 @@ use. If a PC refuses to boot the stick with Secure Boot on (some PCs ship with o
 key enabled), either enable "Allow Microsoft 3rd party UEFI CA" / "Other OS" in the firmware's
 Secure Boot settings, or switch Secure Boot off.
 
+With Secure Boot on, the boot menu is GRUB's plain text menu (same four entries) instead of the
+branded one: Debian's signed GRUB refuses to load fonts from disk under Secure Boot ("error:
+prohibited by secure boot policy" flashes once), so the themed menu cannot draw. It boots the same.
+
 ### Black screen? Use safe graphics (nomodeset)
 
 If the logo appears and then the screen goes black, or the picture is garbled, restart and pick
