@@ -4,9 +4,9 @@ import { currentKeymap } from '../../core/keymap.js';
 import { hasBridge } from '../../core/launcher.js';
 
 // System Info: what the device reports about itself, plus a remote tester that shows the key name,
-// code, and Control OS action for every button pressed. TV makers use it to check a new remote.
+// code, and Control Room TV OS action for every button pressed. TV makers use it to check a new remote.
 const tabs = [
-  { id: 'overview', title: 'Control OS' },
+  { id: 'overview', title: 'Control Room TV OS' },
   { id: 'display', title: 'Display' },
   { id: 'device', title: 'Device' },
   { id: 'remote', title: 'Remote test' },
@@ -43,7 +43,7 @@ function overview() {
   const installed = listApps().filter((app) => app.store).length;
   return facts([
     ['Version', version()],
-    ['Running as', hasBridge() ? 'Control OS device session' : 'Browser preview'],
+    ['Running as', hasBridge() ? 'Control Room TV OS device session' : 'Browser preview'],
     ['Apps', `${listApps().length} (${installed} from App Store)`],
     ['Keymap', keymap.custom ? `${keymap.name || 'Custom'} · ${keymap.source}` : 'Default'],
     ['Session time', '—', 'uptime'],
@@ -72,7 +72,7 @@ function device() {
     ['Platform', platform()],
     ['Processor threads', navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : 'Not reported'],
     ['Memory', navigator.deviceMemory ? `About ${navigator.deviceMemory} GB` : 'Not reported'],
-    ['Storage for Control OS', 'Checking…', 'storage'],
+    ['Storage for Control Room TV OS', 'Checking…', 'storage'],
     ['Time zone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'],
   ]);
 }
@@ -112,7 +112,7 @@ function describe(event) {
     key: event.key === ' ' ? 'Space' : event.key,
     code: event.code || '—',
     keyCode: event.keyCode || 0,
-    action: entry ? entry.label : 'No Control OS action',
+    action: entry ? entry.label : 'No Control Room TV OS action',
   };
 }
 

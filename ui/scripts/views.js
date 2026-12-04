@@ -13,7 +13,7 @@ import { isNineTen } from '../core/easter-eggs.js';
 
 export function renderHeader() {
   return `
-    <div class="brand" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</div>
+    <div class="brand" role="img" aria-label="Control Room TV OS by Conake Studio">${logoLockup()}</div>
     <nav class="primary-nav" aria-label="Main navigation">
       ${sections.map(({ id, title }) => button('section', id, title, 'nav-item')).join('')}
     </nav>
@@ -271,7 +271,7 @@ export function renderPage(sectionId, state, media) {
       ${mostUsedRow(state, used)}
       ${shelf.length && !recent.length ? block('featured-media-title', 'Explore Media', shelf.map(mediaCard), 'media-row') : ''}
       ${launcher()}${sources()}
-      ${block('recommended-title', 'Recommended Control OS features', recommendations, 'feature-row')}
+      ${block('recommended-title', 'Recommended Control Room TV OS features', recommendations, 'feature-row')}
       <section class="content-block" aria-labelledby="quick-title">
         <div class="section-heading"><h2 id="quick-title">Quick controls</h2></div>
         <div class="shelf-grid">
@@ -364,7 +364,7 @@ export function searchResults(query, mediaItems, { eggs = true, kids = false } =
   return `<p class="search-summary" role="status">${suggestions ? 'Suggestions' : `${list.length} result${list.length === 1 ? '' : 's'} for “${escapeHTML(query.trim())}”`}</p>${groups}`;
 }
 
-// 0.7.4: Settings › Remote › Keyboard layout swaps the letter rows of every Control OS keyboard.
+// 0.7.4: Settings › Remote › Keyboard layout swaps the letter rows of every Control Room TV OS keyboard.
 let keyboardLayout = 'qwerty';
 export function setKeyboardLayout(layout) {
   keyboardLayout = layout;

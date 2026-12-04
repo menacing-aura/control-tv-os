@@ -1,4 +1,4 @@
-// Conake Control (Control OS) — © 2026 Conake Studios. All rights reserved.
+// Control Room TV OS — © 2026 Conake Studios. All rights reserved.
 // Panels added in 0.7.0: Notification center, Quick settings, app folders, Kids apps,
 // Bedtime mode, and What's New.
 import { getApp, listApps } from '../core/app-registry.js';
@@ -51,7 +51,7 @@ export function brightnessGroup(state) {
   </div>
   ${actions(actionButton('adjust-brightness', '-10', 'Dimmer', '', false, 'aria-label="Brightness down"'),
     actionButton('adjust-brightness', '10', 'Brighter', '', false, 'aria-label="Brightness up"'))}
-  <p class="panel-note">Brightness dims the Control OS picture only; the TV backlight is not changed in this preview.</p>`;
+  <p class="panel-note">Brightness dims the Control Room TV OS picture only; the TV backlight is not changed in this preview.</p>`;
 }
 
 // ---------- Notification center ----------
@@ -226,7 +226,7 @@ export const whatsNew = Object.freeze({
     { version: '0.8.0', items: [["App Store, upgraded", "Categories, Updates, Android, and age ratings."], ["Android apps", "Install .apk files where this TV supports them."], ["Universal Search", "Files on the TV and the web join the results."], ["Voice Assistant", "Say \u201copen YouTube\u201d or \u201cvolume 30\u201d."], ["Phone remote", "Your phone becomes a remote. Settings \u203a Phone remote."]] },],
   fixesVersion: '0.7.5',
   fixes: [
-    ['No more browser pop-ups when joining Wi-Fi', 'No "Save password?", Translate, sign-in, or "Restore pages?" bubbles over Control OS.'],
+    ['No more browser pop-ups when joining Wi-Fi', 'No "Save password?", Translate, sign-in, or "Restore pages?" bubbles over Control Room TV OS.'],
   ],
   latestVersion: '0.7.4',
   latest: {

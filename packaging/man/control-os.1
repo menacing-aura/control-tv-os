@@ -1,6 +1,6 @@
 .TH CONTROL-OS 1 "December 2026" "control-os 0.8.0" "User Commands"
 .SH NAME
-control-os \- start the Control OS TV interface
+control-os \- start the Control Room TV OS TV interface
 .SH SYNOPSIS
 .B control-os
 .RB [ \-\-windowed ]
@@ -13,7 +13,7 @@ starts a local web server for the interface on 127.0.0.1, the launch bridge
 that opens streaming apps and Browser pages, and the interface in a full-screen Chromium or
 Google Chrome kiosk window. Closing the window stops everything it started.
 .PP
-Only one Control OS runs per user. When port 8000 or 8787 is busy, the next
+Only one Control Room TV OS runs per user. When port 8000 or 8787 is busy, the next
 free port is used. Browser profiles and logs are kept in
 .IR $XDG_DATA_HOME/control-os ,
 by default
@@ -41,7 +41,7 @@ A TV maker can remap buttons with a keymap file; see
 .B FILES
 and docs/OEM-INTEGRATION.md in the source.
 .SH SYSTEM SERVICES
-The launch bridge also runs the Control OS system services under
+The launch bridge also runs the Control Room TV OS system services under
 .BR /sys/ \fIname\fR
 (scripts/controlsys): Android apps through Waydroid, Universal Search of the media folders,
 offline voice commands (arecord and PocketSphinx), and the phone remote. The phone remote is off
@@ -53,12 +53,12 @@ your own login shell, through the launch bridge's fixed
 .B POST /terminal
 request; no command ever comes from the interface. It needs a USB or Bluetooth keyboard. Type
 .B exit
-or press Home to come back to Control OS. Without the bridge, as in the browser preview, the
+or press Home to come back to Control Room TV OS. Without the bridge, as in the browser preview, the
 app runs Control Shell, a sandboxed demo shell that never touches the system.
 .SH EXITING
 Open Control Center with Q (F2 while typing), choose Power, then
-.BR "Exit Control OS" .
-Ctrl+Shift+Q also closes the browser. In the Control OS login session this
+.BR "Exit Control Room TV OS" .
+Ctrl+Shift+Q also closes the browser. In the Control Room TV OS login session this
 logs out and returns to the login screen.
 .SH ENVIRONMENT
 .TP

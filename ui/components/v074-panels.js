@@ -1,4 +1,4 @@
-// Conake Control (Control OS) — © 2026 Conake Studios. All rights reserved.
+// Control Room TV OS — © 2026 Conake Studios. All rights reserved.
 // 0.7.4 panels and Home widgets: Home screen and Power saving settings, the new Accessibility,
 // Remote, Sound, and Screensaver options, Kids screen time, and the Today and Most used rows.
 import { getApp } from '../core/app-registry.js';
@@ -56,14 +56,14 @@ export function homeScreenPanel(state) {
     ${group('Temperature', prefChoice(state, p('weatherUnit'), 'f', '°F'), prefChoice(state, p('weatherUnit'), 'c', '°C'))}
     ${kids ? '' : `<section class="system-option-group" aria-label="Open at start"><h3>Open at start</h3>
       ${actions(actionButton('startup-cycle', 'next', 'Change', 'refresh'), actionButton('startup-cycle', 'none', 'Home only', 'home'))}
-      <p class="panel-note">Control OS opens <strong data-system-value="startup-app">${escapeHTML(startupLabel(state))}</strong> after it starts. Change steps through your installed apps.</p></section>`}
+      <p class="panel-note">Control Room TV OS opens <strong data-system-value="startup-app">${escapeHTML(startupLabel(state))}</strong> after it starts. Change steps through your installed apps.</p></section>`}
     ${done()}`, { glyph: 'home', kind: 'system-panel', width: 'guide-panel' });
 }
 
 // Settings › Power saving.
 export function powerSavingPanel(state) {
   return panel('Power saving', `
-    <p class="panel-copy">With no remote presses, Control OS can dim the picture and later go to standby, like a TV's power saving. Any button wakes the picture. Nothing dims while a title plays in the player.</p>
+    <p class="panel-copy">With no remote presses, Control Room TV OS can dim the picture and later go to standby, like a TV's power saving. Any button wakes the picture. Nothing dims while a title plays in the player.</p>
     ${group('Dim after', ...['off', '1', '3', '5'].map((value) => prefChoice(state, p('idleDim'), value, value === 'off' ? 'Off' : `${value} min`)))}
     ${group('Standby after', ...['off', '1', '2', '4'].map((value) => prefChoice(state, p('autoStandby'), value, value === 'off' ? 'Off' : `${value} h`)))}
     <p class="panel-note">A notification warns one minute before automatic standby.</p>
@@ -80,7 +80,7 @@ export function accessibilityExtras(state) {
 export function remoteExtras(state) {
   return `${group('Buttons', prefToggle(state, p('numberKeys'), 'Number keys open Favorites', 'remote'), prefToggle(state, p('sounds'), 'Button sounds', 'audio'))}
     ${group('Keyboard layout', ...Object.entries(layoutNames).map(([value, title]) => prefChoice(state, p('kbLayout'), value, title)))}
-    <p class="panel-note">With number keys on, 1–9 on Home open the first nine Favorites; 0 still starts a search. The keyboard layout applies to Control OS keyboards (Search, App Store, Browser, Notes).</p>`;
+    <p class="panel-note">With number keys on, 1–9 on Home open the first nine Favorites; 0 still starts a search. The keyboard layout applies to Control Room TV OS keyboards (Search, App Store, Browser, Notes).</p>`;
 }
 
 export function soundExtras(state) {

@@ -14,7 +14,7 @@ const pages = [
   { id: 'search', title: 'Search' },
 ];
 
-// 0.8.0: store apps ship with Control OS, so an app's update arrives with a system update. The store
+// 0.8.0: store apps ship with Control Room TV OS, so an app's update arrives with a system update. The store
 // remembers which version of each app this TV last opened and lists the ones that changed since.
 export function updatesFor(state) {
   return state.installed.map(getStoreApp).filter((app) => app && (state.versions?.[app.id] ?? '1.0') !== app.version);
@@ -147,8 +147,8 @@ function updates(state) {
   return `<section class="content-block" aria-labelledby="store-updates-title">
       <div class="section-heading"><h2 id="store-updates-title">Updates</h2></div>
       <div class="empty-shelf" data-focus-row><p>${list.length
-        ? `${list.length} installed app${list.length === 1 ? ' was' : 's were'} updated with the latest Control OS update. Open an app to start using its new version.`
-        : 'All your apps are up to date. Apps update together with Control OS: Settings › System updates checks for new versions.'}</p>
+        ? `${list.length} installed app${list.length === 1 ? ' was' : 's were'} updated with the latest Control Room TV OS update. Open an app to start using its new version.`
+        : 'All your apps are up to date. Apps update together with Control Room TV OS: Settings › System updates checks for new versions.'}</p>
         ${actionButton('hub-open', 'updates', 'System updates', 'download', !list.length)}</div>
     </section>
     ${list.length ? shelf('store-updated-title', 'Updated apps', list, state) : ''}`;
@@ -157,8 +157,8 @@ function updates(state) {
 function androidPage() {
   return `<section class="content-block" aria-labelledby="store-android-title">
       <div class="section-heading"><h2 id="store-android-title">Android apps</h2></div>
-      <div class="empty-shelf" data-focus-row><p>Android apps (.apk) can run next to Control OS apps through a compatibility layer when this TV supports it.
-        Control OS checks your hardware, lists installed Android apps, and installs .apk files from Downloads or a USB drive.</p>
+      <div class="empty-shelf" data-focus-row><p>Android apps (.apk) can run next to Control Room TV OS apps through a compatibility layer when this TV supports it.
+        Control Room TV OS checks your hardware, lists installed Android apps, and installs .apk files from Downloads or a USB drive.</p>
         ${actionButton('hub-open', 'android', 'Open Android apps', 'apps', true, 'data-initial-focus')}</div>
     </section>`;
 }
@@ -175,7 +175,7 @@ function installed(state) {
           : 'Apps you install appear here and in the launcher.'}</p>
           ${actionButton('store-page', 'discover', 'Discover apps', 'store')}</div>
       </section>`}
-    ${shelf('store-system-title', 'Included with Control OS', builtInApps, state)}`;
+    ${shelf('store-system-title', 'Included with Control Room TV OS', builtInApps, state)}`;
 }
 
 export function storeSearchResults(query, state) {
@@ -216,7 +216,7 @@ function facts(app, state) {
     ...(app.launch ? [['Opens', app.launch.label]] : []),
     ...(app.streaming ? [['DRM', app.drm ? `Widevine · ${info.widevine === null ? 'checking this device' : info.widevine ? 'available here' : 'not found here'}` : 'Not needed']] : []),
     ['Opened', info.usage[app.id] ? `${info.usage[app.id]} time${info.usage[app.id] === 1 ? '' : 's'}${info.opened[app.id] ? ` · last ${openedFormat.format(info.opened[app.id])}` : ''}` : 'Never'],
-    ['Developer', app.developer ?? 'Control OS'],
+    ['Developer', app.developer ?? 'Control Room TV OS'],
     ['Status', statusLabel(app, state) === 'Get' ? 'Not installed' : statusLabel(app, state)],
   ];
   return `<dl class="store-facts${rows.length > 5 ? ' store-facts-wide' : ''}">${rows.map(([term, value]) => `<div><dt>${term}</dt>
@@ -234,7 +234,7 @@ function detail(app, state) {
       <div class="store-detail-copy">
         <p class="hero-label"><span></span> ${categoryTitle(app.category)}</p>
         <h1 id="store-detail-title">${escapeHTML(app.name)}</h1>
-        <p class="store-developer">${escapeHTML(app.developer ?? 'Control OS')}${app.system ? ' · Built-in' : ' · Free'}</p>
+        <p class="store-developer">${escapeHTML(app.developer ?? 'Control Room TV OS')}${app.system ? ' · Built-in' : ' · Free'}</p>
         <p class="store-description">${escapeHTML(app.details ?? app.description)}</p>
         ${installControls(app, state, { initial: true, details: true })}
         ${facts(app, state)}

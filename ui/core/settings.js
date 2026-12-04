@@ -17,7 +17,7 @@ const defaults = Object.freeze({
   selectedInput: null,
   screensaver: '5',
   easterEggs: true,
-  // 0.7.1 Settings › Remote: the cursor on web pages opened from Control OS.
+  // 0.7.1 Settings › Remote: the cursor on web pages opened from Control Room TV OS.
   cursorEnabled: true,
   cursorSpeed: 'normal',
   cursorHold: '600',
