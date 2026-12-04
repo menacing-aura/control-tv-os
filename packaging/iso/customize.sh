@@ -93,6 +93,9 @@ EOF
     if grep -q '^doAutologin:' "$users"; then sed -i 's/^doAutologin:.*/doAutologin: true/' "$users"
     else echo 'doAutologin: true' >> "$users"; fi
   fi
+  # Also install the removable-media boot path (EFI/BOOT/BOOTX64.EFI), which mini PCs that forget
+  # their boot entries fall back to
+  [[ -f /etc/calamares/modules/bootloader.conf ]] && sed -i 's/^installEFIFallback:.*/installEFIFallback: true/' /etc/calamares/modules/bootloader.conf
   # The installed system needs about 5 GB; ask for 10 GB of disk instead of Debian's default
   [[ -f /etc/calamares/modules/welcome.conf ]] && sed -i 's/^\( *requiredStorage: *\).*/\110/' /etc/calamares/modules/welcome.conf
   # The ISO carries the bootloader packages in a small apt repository for "$SUITE"
@@ -110,8 +113,14 @@ systemctl enable lightdm.service || true
 echo /usr/sbin/lightdm > /etc/X11/default-display-manager
 systemctl set-default graphical.target
 
-# Initramfs with the live-boot scripts and the splash
-update-initramfs -u -k all
+# Initramfs with the live-boot scripts and the splash. build-iso.sh replaced update-initramfs with a
+# no-op while the packages were installed, so it is built once here.
+if dpkg-divert --list /usr/sbin/update-initramfs | grep -q update-initramfs.real; then
+  rm -f /usr/sbin/update-initramfs
+  dpkg-divert --local --rename --divert /usr/sbin/update-initramfs.real --remove /usr/sbin/update-initramfs
+fi
+rm -f /boot/initrd.img-*
+update-initramfs -c -k all
 
 # Clean up so every machine gets its own identity
 apt-get clean

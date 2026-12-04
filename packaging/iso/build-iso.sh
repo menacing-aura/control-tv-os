@@ -111,6 +111,8 @@ if [[ ! -f $work/.rootfs-done ]]; then
     --dpkgopt='path-exclude=/usr/share/locale/*' \
     --dpkgopt='path-include=/usr/share/locale/locale.alias' \
     --dpkgopt='path-include=/usr/share/locale/en*' \
+    --essential-hook='chroot "$1" dpkg-divert --local --rename --divert /usr/sbin/update-initramfs.real --add /usr/sbin/update-initramfs' \
+    --essential-hook='printf "#!/bin/sh\n# build-iso.sh: the initramfs is built once, in customize.sh\nexit 0\n" > "$1/usr/sbin/update-initramfs" && chmod 0755 "$1/usr/sbin/update-initramfs"' \
     --skip=cleanup/apt/lists \
     "$SUITE" "$rootfs" \
     "deb $MIRROR $SUITE main contrib non-free non-free-firmware" \
