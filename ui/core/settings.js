@@ -21,6 +21,8 @@ const defaults = Object.freeze({
   cursorEnabled: true,
   cursorSpeed: 'normal',
   cursorHold: '600',
+  // 0.7.3 Settings › Remote: the on-screen keyboard for text fields on web pages.
+  cursorKeyboard: true,
 });
 
 const choices = {

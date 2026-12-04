@@ -1,5 +1,5 @@
 // Conake Control (Control OS) — © 2026 Conake Studios. All rights reserved.
-// Remote cursor for web pages (0.7.1).
+// Remote cursor for web pages (0.7.1) with an on-screen keyboard (0.7.3).
 //
 // A TV-style pointer driven by the remote:
 //   Arrow keys        move the cursor; it speeds up while a key is held
@@ -8,6 +8,12 @@
 //                     arrows scroll the page (faster while held). OK or Back leaves Scroll mode.
 //   Back              browser back (Escape, Backspace, BrowserBack); closes the window when there is no history
 //   Menu or C         turn the cursor off and on, for sites that use the arrow keys themselves
+//
+// On-screen keyboard (0.7.3): pressing OK on a text field (input, textarea, contenteditable) opens a TV
+// keyboard at the bottom of the screen. Arrows move between keys, OK presses one, Back closes it.
+// Keys type into the field through the browser's own editing commands, so the page gets real
+// beforeinput/input events. Typing on a real keyboard hides it. Settings › Remote › On-screen keyboard
+// turns it off (config.keyboard = false).
 //
 // The same file runs as the content script of the Control OS remote-cursor extension (loaded with
 // --load-extension by scripts/control-launch.sh and scripts/control-browse.sh) and as a plain page
@@ -31,7 +37,7 @@ function start() {
   root.setAttribute('data-control-cursor', 'on');
 
   const speeds = { slow: 520, normal: 860, fast: 1300 }; // pixels a second before acceleration
-  const defaults = { enabled: true, speed: 'normal', hold: 600, motion: 'full' };
+  const defaults = { enabled: true, speed: 'normal', hold: 600, motion: 'full', keyboard: true };
   const config = { ...defaults };
   const BACK = new Set(['Escape', 'Backspace', 'BrowserBack', 'GoBack']);
   const OK = new Set(['Enter', 'NumpadEnter', 'Select']);
@@ -58,6 +64,8 @@ function start() {
     if (Object.hasOwn(speeds, values.speed)) config.speed = values.speed;
     if (Number.isFinite(values.hold)) config.hold = Math.round(Math.max(300, Math.min(1500, values.hold)));
     if (['full', 'reduced', 'off'].includes(values.motion)) config.motion = values.motion;
+    if (typeof values.keyboard === 'boolean') config.keyboard = values.keyboard;
+    if (!config.keyboard && kb?.open) closeKeyboard(false);
     if (host) host.dataset.motion = motion();
     return { ...config };
   }
@@ -108,6 +116,35 @@ function start() {
     :host([data-motion="reduced"]) .ring.go, :host([data-motion="reduced"]) .cursor.scroll.pulse .scroller { animation: none; }
     :host([data-motion="off"]) * { transition: none !important; animation: none !important; }
     .hidden { display: none; }
+    .kb { position: fixed; left: 50%; bottom: 3vh; width: min(1180px, 94vw); transform: translate(-50%, 24px); opacity: 0;
+      padding: 18px 20px 20px; box-sizing: border-box; pointer-events: auto; color: #eaf6ff;
+      font: 700 24px/1 "Inter", "Segoe UI", Ubuntu, Arial, sans-serif;
+      background: linear-gradient(180deg, rgba(16,27,42,.97), rgba(6,11,19,.98));
+      box-shadow: inset 0 0 0 2px rgba(56,225,255,.55), inset 0 -4px 0 var(--accent), 0 24px 70px rgba(0,0,0,.7);
+      clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+      transition: opacity .2s, transform .2s; }
+    .kb.show { opacity: 1; transform: translate(-50%, 0); }
+    .kb-head { display: flex; align-items: center; gap: 12px; margin: 0 4px 14px; font-size: 15px; letter-spacing: .16em; color: #8fb4c9; }
+    .kb-head i { width: 10px; height: 10px; background: var(--accent); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+    .kb-head b { color: var(--accent); font-weight: 800; }
+    .kb-head span { margin-left: auto; letter-spacing: .04em; font-weight: 600; }
+    .kb-head kbd { font: inherit; color: #eaf6ff; padding: 1px 6px; border: 1px solid rgba(56,225,255,.5); }
+    .kb-row { display: flex; gap: 8px; margin-top: 8px; }
+    .kb button { all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; height: 62px; display: flex; align-items: center;
+      justify-content: center; gap: 8px; cursor: pointer; color: #eaf6ff; font: inherit; white-space: nowrap;
+      background: linear-gradient(180deg, rgba(40,58,82,.9), rgba(22,34,50,.92)); box-shadow: inset 0 0 0 1px rgba(143,180,201,.22);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: transform .1s ease-out, background-color .1s, box-shadow .1s, color .1s; }
+    .kb button.wide { flex-grow: 1.6; font-size: 18px; letter-spacing: .06em; }
+    .kb button.space { flex-grow: 5.2; font-size: 16px; letter-spacing: .2em; color: #8fb4c9; }
+    .kb button.on { color: #021219; background: var(--accent); }
+    .kb button.go { color: #021219; background: linear-gradient(180deg, #5fe9ff, #1d9fd0); }
+    .kb button.focus { box-shadow: inset 0 0 0 3px var(--accent), 0 0 0 2px rgba(56,225,255,.35), 0 0 22px rgba(56,225,255,.55);
+      transform: scale(1.07); z-index: 1; color: #fff; background: linear-gradient(180deg, rgba(56,92,128,.95), rgba(28,48,72,.95)); }
+    .kb button.go.focus, .kb button.on.focus { color: #021219; background: #9ff3ff; }
+    .kb button.hit { transform: scale(.94); }
+    :host([data-motion="reduced"]) .kb, :host([data-motion="reduced"]) .kb button { transition-duration: .05s; }
+    :host([data-motion="reduced"]) .kb button.focus { transform: none; }
   </style>
   <div class="cursor" part="cursor">
     <span class="ring"></span>
@@ -123,12 +160,14 @@ function start() {
     </svg>
     <span class="badge">SCROLL</span>
   </div>
-  <div class="toast" role="status"><i></i><span></span></div>`;
+  <div class="toast" role="status"><i></i><span></span></div>
+  <div class="kb hidden" role="group" aria-label="On-screen keyboard"></div>`;
   const cursor = shadow.querySelector('.cursor');
   const ring = shadow.querySelector('.ring');
   const toastBox = shadow.querySelector('.toast');
   const toastText = toastBox.querySelector('span');
   let toastTimer = 0;
+  const kbBox = shadow.querySelector('.kb');
 
   function mount() {
     if (!host.isConnected) (document.body || root).appendChild(host);
@@ -149,7 +188,7 @@ function start() {
   }
 
   function render() {
-    cursor.classList.toggle('hidden', !state.on || !config.enabled);
+    cursor.classList.toggle('hidden', !state.on || !config.enabled || kb.open);
     cursor.classList.toggle('scroll', state.scroll);
     cursor.classList.toggle('pulse', state.scroll && motion() === 'full');
     host.dataset.motion = motion();
@@ -230,8 +269,239 @@ function start() {
     mouse('pointerup', target);
     mouse('mouseup', target);
     mouse('click', target, { detail: 1 });
+    if (config.keyboard) {
+      const field = deepActive();
+      if (textField(field) && (field === target || field.contains(target) || target.contains?.(field) || focusable === field)) openKeyboard(field);
+    }
     if (target.tagName === 'IFRAME') toast('This frame is from another site: use its own buttons with the arrow keys, or press <b>Menu</b> to hand them the remote.');
   }
+
+
+  // ---------- On-screen keyboard (0.7.3) ----------
+  const layouts = {
+    letters: ['1234567890', 'qwertyuiop', 'asdfghjkl@', ['shift', ...'zxcvbnm.', 'back'], ['symbols', ',', 'space', '-', 'enter', 'close']],
+    symbols: ['1234567890', '!@#$%^&*()', '-_=+[]{};:', ['shift', ...'"\'/\\|?<>', 'back'], ['letters', ',', 'space', '.', 'enter', 'close']],
+  };
+  const labels = { shift: '⇧ Shift', back: '⌫', symbols: '?123', letters: 'ABC', space: 'SPACE', enter: 'Enter ⏎', close: 'Close ✕' };
+  const kb = { open: false, target: null, layout: 'letters', shift: false, caps: false, row: 1, col: 0, keys: [] };
+
+  const textField = (element) => Boolean(element && (element.isContentEditable || element.tagName === 'TEXTAREA'
+    || (element.tagName === 'INPUT' && /^(text|search|email|url|tel|password|number|)$/i.test(element.getAttribute('type') || '')))
+    && !element.disabled && !element.readOnly);
+
+  // The focused element, looking into open shadow roots (some sites put their search box in one).
+  function deepActive() {
+    let element = document.activeElement;
+    while (element?.shadowRoot?.activeElement) element = element.shadowRoot.activeElement;
+    return element;
+  }
+
+  function drawKeyboard() {
+    const rows = layouts[kb.layout];
+    const upper = kb.shift || kb.caps;
+    const enterLabel = kb.target?.tagName === 'INPUT' ? (kb.target.type === 'search' || kb.target.form ? 'Go ⏎' : labels.enter) : labels.enter;
+    kb.keys = rows.map((row) => [...row]);
+    const head = `<div class="kb-head"><i></i><b>KEYBOARD</b>${kb.layout === 'symbols' ? '· SYMBOLS' : ''}
+      <span><kbd>OK</kbd> type · <kbd>Back</kbd> close · or use a real keyboard</span></div>`;
+    kbBox.innerHTML = head + kb.keys.map((row, r) => `<div class="kb-row">${row.map((key, c) => {
+      const special = Object.hasOwn(labels, key) && key.length > 1;
+      const text = special ? (key === 'enter' ? enterLabel : labels[key]) : (upper ? key.toUpperCase() : key);
+      const cls = [special ? (key === 'space' ? 'space' : 'wide') : '', key === 'enter' ? 'go' : '',
+        key === 'shift' && (kb.shift || kb.caps) ? 'on' : '', r === kb.row && c === kb.col ? 'focus' : ''].join(' ').trim();
+      const name = key === 'space' ? 'Space' : special ? labels[key].replace(/[^\w ]/g, '').trim() || key : text;
+      return `<button type="button" tabindex="-1" data-r="${r}" data-c="${c}" class="${cls}" aria-label="${name.replace(/"/g, '&quot;')}">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</button>`;
+    }).join('')}</div>`).join('');
+  }
+
+  function focusKey(row, col) {
+    kb.row = Math.max(0, Math.min(kb.keys.length - 1, row));
+    kb.col = Math.max(0, Math.min(kb.keys[kb.row].length - 1, col));
+    kbBox.querySelector('button.focus')?.classList.remove('focus');
+    kbBox.querySelector(`button[data-r="${kb.row}"][data-c="${kb.col}"]`)?.classList.add('focus');
+  }
+
+  // Up and Down land on the key nearest in x, since the bottom rows have wide keys.
+  function moveKey(dx, dy) {
+    if (dx) {
+      const length = kb.keys[kb.row].length;
+      focusKey(kb.row, (kb.col + dx + length) % length);
+      return;
+    }
+    const row = kb.row + dy;
+    if (row < 0 || row >= kb.keys.length) return;
+    const from = kbBox.querySelector(`button[data-r="${kb.row}"][data-c="${kb.col}"]`)?.getBoundingClientRect();
+    const middle = from ? from.left + from.width / 2 : 0;
+    let best = 0;
+    let distance = Infinity;
+    kbBox.querySelectorAll(`button[data-r="${row}"]`).forEach((button) => {
+      const box = button.getBoundingClientRect();
+      const gap = Math.abs(box.left + box.width / 2 - middle);
+      if (gap < distance) { distance = gap; best = Number(button.dataset.c); }
+    });
+    focusKey(row, best);
+  }
+
+  function openKeyboard(target) {
+    if (!config.keyboard || !textField(target)) return;
+    mount();
+    kb.target = target;
+    kb.layout = target.tagName === 'INPUT' && /^(number|tel)$/i.test(target.type) ? 'symbols' : 'letters';
+    kb.shift = false;
+    kb.caps = false;
+    kb.row = 1;
+    kb.col = 0;
+    drawKeyboard();
+    kb.open = true;
+    kbBox.classList.remove('hidden');
+    root.setAttribute('data-control-keyboard', 'open');
+    if (motion() === 'off') kbBox.classList.add('show');
+    else requestAnimationFrame(() => kbBox.classList.add('show'));
+    render();
+    // Keep the field visible above the keyboard.
+    const box = target.getBoundingClientRect();
+    const top = kbBox.getBoundingClientRect().top || innerHeight * 0.55;
+    if (box.bottom > top - 16 || box.top < 0) target.scrollIntoView({ block: 'center', behavior: motion() === 'full' ? 'smooth' : 'instant' });
+  }
+
+  function closeKeyboard(refocus = true) {
+    if (!kb.open) return;
+    kb.open = false;
+    kbBox.classList.remove('show');
+    kbBox.classList.add('hidden');
+    root.removeAttribute('data-control-keyboard');
+    if (refocus && kb.target?.isConnected) kb.target.focus({ preventScroll: true });
+    kb.target = null;
+    render();
+  }
+
+  // Types through the browser's editing commands so the page sees real beforeinput/input events,
+  // with a value-setter fallback (that frameworks such as React also notice) when they are refused.
+  function insert(text) {
+    const target = kb.target;
+    if (!target?.isConnected) { closeKeyboard(false); return; }
+    if (deepActive() !== target) target.focus({ preventScroll: true });
+    let done = false;
+    try { done = document.execCommand('insertText', false, text); } catch { done = false; }
+    if (done || target.isContentEditable) return;
+    const proto = target.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+    let start = target.value.length;
+    let end = start;
+    try { start = target.selectionStart ?? start; end = target.selectionEnd ?? end; } catch { /* email and number fields have no selection */ }
+    setter.call(target, target.value.slice(0, start) + text + target.value.slice(end));
+    try { target.setSelectionRange(start + text.length, start + text.length); } catch { /* see above */ }
+    target.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText', data: text }));
+  }
+
+  function erase() {
+    const target = kb.target;
+    if (!target?.isConnected) { closeKeyboard(false); return; }
+    if (deepActive() !== target) target.focus({ preventScroll: true });
+    let done = false;
+    try { done = document.execCommand('delete', false); } catch { done = false; }
+    if (done || target.isContentEditable) return;
+    const setter = Object.getOwnPropertyDescriptor(target.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set;
+    let start = target.value.length;
+    let end = start;
+    try { start = target.selectionStart ?? start; end = target.selectionEnd ?? end; } catch { /* no selection API */ }
+    if (start === end && start > 0) start -= 1;
+    setter.call(target, target.value.slice(0, start) + target.value.slice(end));
+    try { target.setSelectionRange(start, start); } catch { /* no selection API */ }
+    target.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'deleteContentBackward' }));
+  }
+
+  // Enter: a new line in a textarea or rich editor; in a one-line field, the form is sent (or the
+  // page's own Enter handler runs, for search boxes without a form) and the keyboard closes.
+  function submit() {
+    const target = kb.target;
+    if (!target?.isConnected) { closeKeyboard(false); return; }
+    if (target.tagName === 'TEXTAREA' || target.isContentEditable) {
+      if (target.isContentEditable) { try { document.execCommand('insertParagraph', false); } catch { insert('\n'); } } else insert('\n');
+      return;
+    }
+    closeKeyboard(true);
+    const init = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
+    const allowed = target.dispatchEvent(new KeyboardEvent('keydown', init));
+    target.dispatchEvent(new KeyboardEvent('keypress', init));
+    target.dispatchEvent(new KeyboardEvent('keyup', init));
+    if (allowed && target.form) {
+      if (typeof target.form.requestSubmit === 'function') target.form.requestSubmit();
+      else target.form.submit();
+    }
+  }
+
+  function pressKey(row = kb.row, col = kb.col) {
+    const key = kb.keys[row]?.[col];
+    if (key === undefined) return;
+    const button = kbBox.querySelector(`button[data-r="${row}"][data-c="${col}"]`);
+    if (button && motion() !== 'off') {
+      button.classList.add('hit');
+      setTimeout(() => button.classList.remove('hit'), 90);
+    }
+    if (key === 'close') { closeKeyboard(true); return; }
+    if (key === 'enter') { submit(); return; }
+    if (key === 'back') { erase(); return; }
+    if (key === 'space') { insert(' '); return; }
+    if (key === 'symbols' || key === 'letters') {
+      kb.layout = key;
+      kb.shift = false;
+      drawKeyboard();
+      focusKey(kb.row, kb.col);
+      return;
+    }
+    if (key === 'shift') {
+      // One press shifts the next letter; a second press locks capitals; a third turns them off.
+      if (kb.caps) { kb.caps = false; kb.shift = false; } else if (kb.shift) { kb.caps = true; kb.shift = false; } else kb.shift = true;
+      drawKeyboard();
+      return;
+    }
+    insert(kb.shift || kb.caps ? key.toUpperCase() : key);
+    if (kb.shift) { kb.shift = false; drawKeyboard(); }
+  }
+
+  // A real mouse (or touch) can use the keys too; mousedown is cancelled so the field keeps focus.
+  kbBox.addEventListener('mousedown', (event) => event.preventDefault());
+  kbBox.addEventListener('click', (event) => {
+    const button = event.target.closest?.('button[data-r]');
+    if (!button) return;
+    focusKey(Number(button.dataset.r), Number(button.dataset.c));
+    pressKey(Number(button.dataset.r), Number(button.dataset.c));
+  });
+
+  // Keys while the keyboard is open. Returns true when the key was used.
+  const KB_BACK = new Set(['Escape', 'BrowserBack', 'GoBack']);
+  function keyboardKey(event) {
+    const key = event.key;
+    if (Object.hasOwn(ARROWS, key)) {
+      swallow(event);
+      const [x, y] = ARROWS[key];
+      moveKey(x, y);
+      return true;
+    }
+    if (OK.has(key)) {
+      swallow(event);
+      pressKey();
+      return true;
+    }
+    if (KB_BACK.has(key)) {
+      swallow(event);
+      if (!event.repeat) closeKeyboard(true);
+      return true;
+    }
+    // Anything else is a real keyboard: hide ours and let the key reach the field.
+    closeKeyboard(false);
+    return false;
+  }
+
+  // The field lost focus to something else on the page: put the keyboard away.
+  document.addEventListener('focusout', () => {
+    if (!kb.open) return;
+    setTimeout(() => {
+      if (!kb.open) return;
+      const active = deepActive();
+      if (active !== kb.target && active !== document.body && active !== null) closeKeyboard(false);
+    }, 0);
+  }, true);
 
   // The element that scrolls under the cursor: the nearest scrollable ancestor, else the page.
   function scroller(dx, dy) {
@@ -300,7 +570,7 @@ function start() {
 
   function setOn(on, announce = true) {
     state.on = on;
-    if (!on) { state.held.clear(); state.scroll = false; clearTimeout(state.okTimer); state.okDown = 0; }
+    if (!on) { state.held.clear(); state.scroll = false; clearTimeout(state.okTimer); state.okDown = 0; closeKeyboard(false); }
     root.setAttribute('data-control-cursor', on ? 'on' : 'off');
     render();
     if (announce) toast(on ? 'Remote cursor <b>on</b> · hold OK to scroll' : 'Remote cursor <b>off</b> · press <b>Menu</b> or <b>C</b> to turn it back on');
@@ -317,8 +587,9 @@ function start() {
   }
 
   function onKeyDown(event) {
-    if (!config.enabled) return;
-    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (!config.enabled || !event.isTrusted) return;
+    if (event.ctrlKey || event.altKey || event.metaKey) { if (kb.open) closeKeyboard(false); return; }
+    if (kb.open && keyboardKey(event)) return;
     const active = document.activeElement;
     const typing = editable(active);
     const key = event.key;
@@ -367,8 +638,9 @@ function start() {
   }
 
   function onKeyUp(event) {
-    if (!config.enabled || !state.on) return;
+    if (!config.enabled || !state.on || !event.isTrusted) return;
     const key = event.key;
+    if (kb.open && (Object.hasOwn(ARROWS, key) || OK.has(key) || KB_BACK.has(key))) { swallow(event); return; }
     if (Object.hasOwn(ARROWS, key)) {
       if (state.held.delete(key)) swallow(event);
       return;
@@ -410,9 +682,13 @@ function start() {
   // A small handle for the test page and the Control OS settings preview.
   const api = {
     configure: (values) => { const next = configure(values); render(); return next; },
-    state: () => ({ on: state.on && config.enabled, scroll: state.scroll, x: Math.round(state.x), y: Math.round(state.y), ...config }),
+    state: () => ({ on: state.on && config.enabled, scroll: state.scroll, keyboardOpen: kb.open, x: Math.round(state.x), y: Math.round(state.y), ...config }),
     moveTo: (x, y) => { state.x = x; state.y = y; clamp(); place(); },
     toggle: () => setOn(!state.on),
+    keyboard: () => ({ open: kb.open, layout: kb.layout, shift: kb.shift, caps: kb.caps, row: kb.row, col: kb.col,
+      key: kb.keys[kb.row]?.[kb.col] ?? null }),
+    openKeyboard: (element) => openKeyboard(element ?? deepActive()),
+    closeKeyboard: () => closeKeyboard(true),
   };
   try {
     Object.defineProperty(window, 'controlCursor', { value: Object.freeze(api), configurable: true });

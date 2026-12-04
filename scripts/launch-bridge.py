@@ -15,7 +15,7 @@ scripts/control-terminal.sh. It listens on 127.0.0.1 only and accepts these requ
     GET  /home          {"home": <count>}: the interface compares it when it gets focus back
     GET  /keymap        the TV maker's keymap override, if one exists (see docs/OEM-INTEGRATION.md)
     GET  /cursor        the remote cursor settings the launch scripts give the cursor extension
-    POST /cursor   {"enabled": true, "speed": "normal", "hold": 600, "motion": "full"}
+    POST /cursor   {"enabled": true, "speed": "normal", "hold": 600, "motion": "full", "keyboard": true}
                         saves them (Settings › Remote) to $XDG_DATA_HOME/control-os/cursor.json;
                         only these four values, checked against fixed choices, are ever written
     POST /exit     {}   only with --allow-exit: asks the Control OS session that started the
@@ -69,7 +69,7 @@ WEB_SCHEMES = ("http", "https")
 
 CURSOR_SPEEDS = ("slow", "normal", "fast")
 CURSOR_MOTION = ("full", "reduced", "off")
-CURSOR_DEFAULTS = {"enabled": True, "speed": "normal", "hold": 600, "motion": "full"}
+CURSOR_DEFAULTS = {"enabled": True, "speed": "normal", "hold": 600, "motion": "full", "keyboard": True}
 
 
 def cursor_file():
@@ -83,7 +83,7 @@ def clean_cursor(values):
         return None
     merged = {**CURSOR_DEFAULTS, **values}
     hold = merged["hold"]
-    if (not isinstance(merged["enabled"], bool) or merged["speed"] not in CURSOR_SPEEDS
+    if (not isinstance(merged["enabled"], bool) or not isinstance(merged["keyboard"], bool) or merged["speed"] not in CURSOR_SPEEDS
             or merged["motion"] not in CURSOR_MOTION or isinstance(hold, bool) or not isinstance(hold, int)
             or not 300 <= hold <= 1500):
         return None

@@ -31,12 +31,12 @@
 <body>
   <header>
     <h1>Remote cursor · <b>Co</b>nake Control</h1>
-    <p>Move with the arrow keys, press <kbd>OK</kbd> to click, and hold <kbd>OK</kbd> to switch to Scroll mode. <kbd>Back</kbd> leaves Scroll mode. <kbd>Menu</kbd> or <kbd>C</kbd> turns the cursor off and on.</p>
+    <p>Move with the arrow keys, press <kbd>OK</kbd> to click, and hold <kbd>OK</kbd> to switch to Scroll mode. <kbd>Back</kbd> leaves Scroll mode. <kbd>Menu</kbd> or <kbd>C</kbd> turns the cursor off and on. <kbd>OK</kbd> on a text field opens the on-screen keyboard.</p>
   </header>
   <main>
     <section class="card"><h2>Click me</h2><button id="clicker" type="button">Press OK here</button><p>Clicks: <span class="count" id="clicks">0</span></p></section>
     <section class="card"><h2>Scroll inside</h2><ol class="scrollbox" id="list"></ol></section>
-    <section class="card"><h2>Type</h2><input id="field" type="text" placeholder="Click, then type"><p>Escape gives the keys back to the cursor.</p></section>
+    <section class="card"><h2>Type</h2><input id="field" type="text" placeholder="Press OK here, then type"><p>OK on a field opens the on-screen keyboard; <kbd>Back</kbd> closes it. A real keyboard works too.</p></section>
     <section class="tall" id="tall"></section>
   </main>
   <script>
@@ -52,6 +52,7 @@
       speed: query.get('speed') || 'normal',
       hold: Number(query.get('hold')) || 600,
       motion: query.get('motion') || 'full',
+      keyboard: query.get('keyboard') !== 'off',
     };
   </script>
   <script src="core/remote-cursor.js"></script>

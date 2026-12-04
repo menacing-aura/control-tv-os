@@ -651,8 +651,9 @@ class CursorSettings(unittest.TestCase):
 
     def test_defaults_then_save(self):
         status, body, _ = self.bridge.request("GET", "/cursor")
-        self.assertEqual((status, body["cursor"]), (200, {"enabled": True, "speed": "normal", "hold": 600, "motion": "full"}))
-        wanted = {"enabled": True, "speed": "fast", "hold": 800, "motion": "reduced"}
+        self.assertEqual((status, body["cursor"]), (200, {"enabled": True, "speed": "normal", "hold": 600, "motion": "full",
+                                                          "keyboard": True}))
+        wanted = {"enabled": True, "speed": "fast", "hold": 800, "motion": "reduced", "keyboard": False}
         status, body, _ = self.bridge.request("POST", "/cursor", wanted)
         self.assertEqual((status, body["cursor"]), (200, wanted))
         saved = json.loads((Path(self.data.name) / "control-os" / "cursor.json").read_text(encoding="utf-8"))
@@ -660,7 +661,7 @@ class CursorSettings(unittest.TestCase):
         self.assertEqual(self.bridge.request("GET", "/cursor")[1]["cursor"], wanted)
 
     def test_rejects_anything_else(self):
-        for bad in ({"speed": "warp"}, {"hold": 5000}, {"hold": True}, {"enabled": "yes"}, {"motion": "wild"},
+        for bad in ({"speed": "warp"}, {"hold": 5000}, {"hold": True}, {"enabled": "yes"}, {"motion": "wild"}, {"keyboard": "on"},
                     {"path": "/etc/passwd"}, ["fast"]):
             with self.subTest(body=bad):
                 status, body, _ = self.bridge.request("POST", "/cursor", bad)

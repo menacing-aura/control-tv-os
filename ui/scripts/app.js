@@ -68,6 +68,7 @@ const systemToggles = {
   highContrast: ['High contrast', 'accessibility'],
   easterEggs: ['Easter eggs', 'robot'],
   cursorEnabled: ['Remote cursor', 'cursor'],
+  cursorKeyboard: ['On-screen keyboard', 'keyboard'],
 };
 const settingChoices = {
   theme: { control: 'Control', midnight: 'Classic', dusk: 'Classic Dusk' },
@@ -484,14 +485,15 @@ function toggleSetting(id) {
 // 0.7.1 Settings › Remote, in the shape the launch bridge saves for the cursor extension.
 function cursorSettings(settings) {
   const motionLevel = settings.reducedMotion && settings.animations === 'full' ? 'reduced' : settings.animations;
-  return { enabled: settings.cursorEnabled, speed: settings.cursorSpeed, hold: Number(settings.cursorHold), motion: motionLevel };
+  return { enabled: settings.cursorEnabled, speed: settings.cursorSpeed, hold: Number(settings.cursorHold), motion: motionLevel,
+    keyboard: settings.cursorKeyboard };
 }
 
 // Opens the cursor test page: full screen with the cursor extension on a device, a new tab in the preview.
 async function tryCursor() {
   const values = cursorSettings(store.get().settings);
   await saveCursorSettings(values);
-  const query = new URLSearchParams({ speed: values.speed, hold: String(values.hold), motion: values.motion });
+  const query = new URLSearchParams({ speed: values.speed, hold: String(values.hold), motion: values.motion, keyboard: values.keyboard ? 'on' : 'off' });
   const result = await openWebPage(new URL(`cursor-test.html?${query}`, location.href).href);
   notify('Remote cursor test', { detail: result === 'native' ? 'Opened full screen' : 'Opened in a new tab', icon: 'cursor', key: 'cursor-try' });
 }
@@ -1335,6 +1337,16 @@ document.addEventListener('input', ({ target }) => {
   else if (target.id === 'store-query') appStore.updateSearch(target);
 });
 
+// 0.7.3: with Settings › Remote › On-screen keyboard on, OK on the Browser app's empty address field
+// opens its keyboard instead of trying to send an empty address.
+view.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.target?.id !== 'browser-address' || event.target.value) return;
+  const keyboard = view.querySelector('#browser-keyboard');
+  if (!keyboard?.hidden || !store.get().settings.cursorKeyboard) return;
+  event.preventDefault();
+  if (!event.repeat) toggleKeyboard(view, '#browser-keyboard', 'browser-keyboard', 'toggle', '#browser-address');
+}, true);
+
 document.addEventListener('submit', (event) => {
   if (event.target.id === 'search-form') {
     event.preventDefault();
@@ -1391,7 +1403,7 @@ store.subscribe((next, previous) => {
     syncPanels();
     media.syncSettings();
   }
-  if (['cursorEnabled', 'cursorSpeed', 'cursorHold', 'animations', 'reducedMotion'].some((key) => next.settings[key] !== previous.settings[key])) {
+  if (['cursorEnabled', 'cursorSpeed', 'cursorHold', 'cursorKeyboard', 'animations', 'reducedMotion'].some((key) => next.settings[key] !== previous.settings[key])) {
     saveCursorSettings(cursorSettings(next.settings));
   }
   if (next.settings.sleepUntil !== previous.settings.sleepUntil) {

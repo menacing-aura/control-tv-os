@@ -160,10 +160,11 @@ values = {
     "speed": saved.get("speed") if saved.get("speed") in ("slow", "normal", "fast") else "normal",
     "hold": hold if isinstance(hold, int) and not isinstance(hold, bool) and 300 <= hold <= 1500 else 600,
     "motion": saved.get("motion") if saved.get("motion") in ("full", "reduced", "off") else "full",
+    "keyboard": saved.get("keyboard") is not False,
 }
 print(json.dumps(values))
 PY
-) || config='{"enabled": true, "speed": "normal", "hold": 600, "motion": "full"}'
+) || config='{"enabled": true, "speed": "normal", "hold": 600, "motion": "full", "keyboard": true}'
   [[ $config == *'"enabled": false'* ]] && return 0
   dest="$(dirname -- "$(profile_dir x)")/../extensions/remote-cursor"
   dest=$(realpath -m -- "$dest")

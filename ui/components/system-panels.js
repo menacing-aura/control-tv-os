@@ -252,8 +252,8 @@ function settings(id, state, values) {
   if (id === 'bedtime') return bedtimePanel(state);
   if (id === 'remote') {
     return detail('Remote', 'cursor', `
-      <p class="panel-copy">Web pages you open from Control OS, such as Conake and the Browser app, show a cursor. Arrows move it and speed up while held, <kbd>OK</kbd> clicks, and holding <kbd>OK</kbd> switches to Scroll mode, where the arrows scroll the page. Press <kbd>OK</kbd> or <kbd>Back</kbd> to leave Scroll mode. On sites that use the arrow keys themselves, such as video players, press <kbd>Menu</kbd> or <kbd>C</kbd> to turn the cursor off and on.</p>
-      ${actions(toggle(state, 'cursorEnabled', 'Cursor on web pages', 'cursor'))}
+      <p class="panel-copy">Web pages you open from Control OS, such as Conake and the Browser app, show a cursor. Arrows move it and speed up while held, <kbd>OK</kbd> clicks, and holding <kbd>OK</kbd> switches to Scroll mode, where the arrows scroll the page. Press <kbd>OK</kbd> or <kbd>Back</kbd> to leave Scroll mode. On sites that use the arrow keys themselves, such as video players, press <kbd>Menu</kbd> or <kbd>C</kbd> to turn the cursor off and on. With the on-screen keyboard on, pressing <kbd>OK</kbd> on a text field opens a TV keyboard: arrows pick a key, <kbd>OK</kbd> types it, and <kbd>Back</kbd> closes it. Typing on a real keyboard hides it.</p>
+      ${actions(toggle(state, 'cursorEnabled', 'Cursor on web pages', 'cursor'), toggle(state, 'cursorKeyboard', 'On-screen keyboard', 'keyboard'))}
       ${optionGroup('Cursor speed', choice(state, 'cursorSpeed', 'slow', 'Slow'), choice(state, 'cursorSpeed', 'normal', 'Normal'),
         choice(state, 'cursorSpeed', 'fast', 'Fast'))}
       ${optionGroup('Hold OK to scroll', choice(state, 'cursorHold', '400', '0.4 s'), choice(state, 'cursorHold', '600', '0.6 s'),
