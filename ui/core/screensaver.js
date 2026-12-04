@@ -5,7 +5,11 @@
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
-export function createScreensaver({ minutes, canStart, artwork, onWake = () => {} }) {
+// 0.7.4: Settings › Screensaver › Style picks the robot core, a slideshow of the bundled landscapes, or a
+// large clock alone; Settings › Home screen › 24-hour clock sets the clock format.
+const photos = ['assets/coast.webp', 'assets/desert.webp', 'assets/night.webp', 'assets/ridge.webp'];
+
+export function createScreensaver({ minutes, canStart, artwork, onWake = () => {}, style = () => 'robot', format = () => timeFormat }) {
   let lastActive = Date.now();
   let node = null;
   let clockTimer = 0;
@@ -13,18 +17,26 @@ export function createScreensaver({ minutes, canStart, artwork, onWake = () => {
   function tick() {
     if (!node) return;
     const now = new Date();
-    node.querySelector('[data-saver-time]').textContent = timeFormat.format(now);
+    node.querySelector('[data-saver-time]').textContent = format().format(now);
+    const slides = node.querySelectorAll('.saver-photo');
+    if (slides.length && now.getSeconds() % 12 === 0) {
+      const index = [...slides].findIndex((slide) => slide.classList.contains('is-on'));
+      slides[index]?.classList.remove('is-on');
+      slides[(index + 1) % slides.length].classList.add('is-on');
+    }
     node.querySelector('[data-saver-date]').textContent = dateFormat.format(now);
   }
 
   function show() {
     if (node) return;
+    const kind = ['photos', 'clock'].includes(style()) ? style() : 'robot';
     node = document.createElement('div');
-    node.className = 'screensaver';
+    node.className = `screensaver saver-${kind}`;
     node.setAttribute('role', 'dialog');
     node.setAttribute('aria-label', 'Screensaver. Press any button to wake.');
-    node.innerHTML = `<div class="screensaver-drift">
-        <div class="screensaver-core">${artwork()}</div>
+    node.innerHTML = `${kind === 'photos' ? `<div class="saver-photos" aria-hidden="true">${photos.map((src, index) =>
+      `<img class="saver-photo${index ? '' : ' is-on'}" src="${src}" alt="">`).join('')}</div>` : ''}<div class="screensaver-drift">
+        ${kind === 'robot' ? `<div class="screensaver-core">${artwork()}</div>` : ''}
         <p class="screensaver-clock"><time data-saver-time></time><span data-saver-date></span></p>
       </div>
       <p class="screensaver-hint">Press any button to wake</p>`;

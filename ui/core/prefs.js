@@ -4,6 +4,8 @@
 // Guest lives for the session only. A few household values (the apps a parent ticked for Kids,
 // the last version whose What's New was shown) are shared by every profile.
 
+import { normalizeExtras, normalizeKidsTime } from './extras.js';
+
 const storageKey = 'control-os.prefs.v1';
 
 export const accents = Object.freeze({
@@ -44,6 +46,8 @@ const defaults = Object.freeze({
   usage: {},
   brightness: 100,
   bedtime: { enabled: false, start: '22:00', end: '07:00', autoSleep: false },
+  // 0.7.4 TV features (ui/core/extras.js).
+  extras: normalizeExtras(),
 });
 
 function normalize(values = {}) {
@@ -77,6 +81,7 @@ function normalize(values = {}) {
       end: time(bed.end, defaults.bedtime.end),
       autoSleep: bed.autoSleep === true,
     },
+    extras: normalizeExtras(values.extras),
   };
 }
 
@@ -86,6 +91,8 @@ function normalizeShared(values = {}) {
       ? [...new Set(values.kidsApps.filter((id) => validId(id) && !kidsBlocked.includes(id)))].slice(0, 60)
       : [...defaultKidsApps],
     whatsNew: typeof values.whatsNew === 'string' ? values.whatsNew.slice(0, 16) : '',
+    // 0.7.4: the Kids daily screen-time limit and today's use, set in Parental controls.
+    kidsTime: normalizeKidsTime(values.kidsTime),
   };
 }
 

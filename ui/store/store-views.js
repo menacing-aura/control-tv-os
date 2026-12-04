@@ -3,12 +3,20 @@ import { actionButton, actions, button, escapeHTML, panel } from '../components/
 import { icon } from '../scripts/icons.js';
 import { pinButton, renderKeyboard } from '../scripts/views.js';
 import { getStoreApp, storeApps, storeCategories, streamingRows } from './catalog.js';
+import { newAppsVersion } from '../core/extras.js';
 
 const pages = [
   { id: 'discover', title: 'Discover' },
   { id: 'installed', title: 'My Apps' },
   { id: 'search', title: 'Search' },
 ];
+
+// 0.7.4 App info: whether this device plays Widevine DRM, and how often and when each app was opened.
+const info = { widevine: null, usage: {}, opened: {} };
+export function setStoreInfo(values) {
+  Object.assign(info, values);
+}
+const openedFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 const categoryTitle = (id) => storeCategories.find((item) => item.id === id)?.title ?? 'System';
 
@@ -28,6 +36,7 @@ function storeCard(app, state) {
     <span class="app-icon">${icon(app.icon)}</span>
     <span class="card-title">${escapeHTML(app.name)}</span>
     <span class="card-meta">${escapeHTML(app.meta)}</span>
+    ${app.added === newAppsVersion ? '<span class="store-new-badge">New</span>' : ''}
     <span class="store-badge" data-store-status="${app.id}" data-state="${status === 'Get' ? 'get' : 'owned'}">${escapeHTML(status)}</span>`,
   `app-card store-card tone-${app.tone}`, `aria-label="${escapeHTML(`${app.name} · ${status}`)}"`);
 }
@@ -106,6 +115,7 @@ function discover(state) {
       <span class="store-hero-halo tone-${featured.tone}" aria-hidden="true"></span>
       <span class="store-hero-icon tone-${featured.tone}" aria-hidden="true">${icon(featured.icon)}</span>
     </section>
+    ${shelf('store-new-title', `New in ${newAppsVersion}`, storeApps.filter((app) => app.added === newAppsVersion), state)}
     ${streamingRows.map(({ id, title }) => shelf(id === 'video' ? 'store-streaming-title' : `store-streaming-${id}-title`, title,
       storeApps.filter((app) => app.streaming && app.row === id), state)).join('')}
     ${storeCategories.map(({ id, title }) => shelf(`store-${id}-title`, title,
@@ -162,6 +172,8 @@ function facts(app, state) {
     ['Size', app.system ? 'Included' : app.size],
     ['Category', categoryTitle(app.category)],
     ...(app.launch ? [['Opens', app.launch.label]] : []),
+    ...(app.streaming ? [['DRM', app.drm ? `Widevine · ${info.widevine === null ? 'checking this device' : info.widevine ? 'available here' : 'not found here'}` : 'Not needed']] : []),
+    ['Opened', info.usage[app.id] ? `${info.usage[app.id]} time${info.usage[app.id] === 1 ? '' : 's'}${info.opened[app.id] ? ` · last ${openedFormat.format(info.opened[app.id])}` : ''}` : 'Never'],
     ['Developer', app.developer ?? 'Control OS'],
     ['Status', statusLabel(app, state) === 'Get' ? 'Not installed' : statusLabel(app, state)],
   ];

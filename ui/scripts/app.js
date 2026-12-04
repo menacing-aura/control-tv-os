@@ -17,16 +17,25 @@ import { createAppData } from '../store/app-data.js';
 import { createAppStore } from '../store/app-store.js';
 import { createDigitSequence, eggsEnabled, nineTenToast, showTwentyOne } from '../core/easter-eggs.js';
 import { getStoreApp } from '../store/catalog.js';
+import { setStoreInfo } from '../store/store-views.js';
+import {
+  capVolume, clockFormatter, colorMatrix, describeControl, detectWidevine, idleState, kidsMinutesLeft, nightLightLevels, parseWeather,
+  weatherCities, weatherUrl,
+} from '../core/extras.js';
+import { todayRow } from '../components/v074-panels.js';
 import { inputs, kidsSettings, sections } from './catalog.js';
 import { createRemote } from './remote.js';
-import { pinButton, renderContentPanel, renderHeader, renderPage, renderSettingsMenu, robotCore, searchResults, syncHomeControls, tileFor } from './views.js';
+import {
+  pinButton, renderContentPanel, renderHeader, renderPage, renderSettingsMenu, robotCore, searchResults, setKeyboardLayout, syncHomeControls, tileFor,
+} from './views.js';
 
 const shell = document.querySelector('#shell');
 const topBar = document.querySelector('#top-bar');
 const view = document.querySelector('#view');
 const overlay = document.querySelector('#overlay');
 const sleepStatus = document.querySelector('#sleep-status');
-const clockFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+// 0.7.4: Settings › Home screen › 24-hour clock picks the format.
+const clockFormats = { true: clockFormatter(true), false: clockFormatter(false) };
 
 const store = createSettingsStore();
 const parental = createParental();
@@ -48,6 +57,9 @@ let unreadNotifications = 0;
 let nowPlaying = null;
 let bedtimeActive = false;
 let folderPending = null;
+// 0.7.4: the last Weather reading and whether Power saving has dimmed the picture.
+let weather = null;
+let idleDimmed = false;
 const currentPrefs = () => prefs.get(store.get().profile);
 const updatePrefs = (patch) => prefs.update(store.get().profile, patch);
 
@@ -124,6 +136,7 @@ let tileState = null;
 
 function viewState() {
   const snapshot = store.get();
+  setStoreInfo({ usage: currentPrefs().usage, opened: currentPrefs().extras.opened });
   return {
     ...snapshot,
     selectedInput: snapshot.settings.selectedInput,
@@ -138,6 +151,9 @@ function viewState() {
     kidsApps: prefs.shared().kidsApps,
     allApps: isKids() ? [] : allApps(),
     bedtimeActive,
+    weather,
+    kidsTime: prefs.shared().kidsTime,
+    kidsVolumeLimit: prefs.get('kids').extras.volumeLimit,
   };
 }
 
@@ -223,6 +239,7 @@ function direction(from, to) {
 }
 
 function navigate(next, { trigger, nav = false } = {}) {
+  if (kidsTimeUp()) return false;
   if (route.type === next.type && route.id === next.id && route.category === next.category && !overlays.current()) {
     if (nav) focusCurrentView({ nav: true });
     return;
@@ -265,6 +282,7 @@ function selectSection(id, trigger) {
 }
 
 function goBack() {
+  if (kidsTimeUp() && overlays.current()?.type !== 'pin') return;
   if (overlays.current()) {
     const { opener } = overlays.close();
     if (!overlays.current() && document.activeElement === document.body) focusCurrentView({ anchor: opener });
@@ -296,6 +314,7 @@ function launchApp(id, trigger) {
   store.recordApp(id);
   countUse(id);
   notify(`${app.name} opened`, { icon: app.icon, key: 'app' });
+  restoreAppVolume(id);
 }
 
 function isLibraryRoute() {
@@ -361,7 +380,7 @@ function getSleepLabel() {
 
 function refreshClock() {
   const now = new Date();
-  const time = clockFormat.format(now);
+  const time = clockFormats[currentPrefs().extras.clock24].format(now);
   if (clock.textContent !== time) {
     motion.setClock(clock, time);
     clock.dateTime = now.toTimeString().slice(0, 5);
@@ -460,8 +479,10 @@ async function leaveSession() {
 // shows it and the built-in players follow it.
 function adjustVolume(delta) {
   const { volume } = store.get().settings;
-  const next = store.updateSettings({ volume: volume + delta }).settings;
+  const limit = Number(currentPrefs().extras.volumeLimit);
+  const next = store.updateSettings({ volume: delta > 0 ? capVolume(volume + delta, Math.max(limit, volume)) : volume + delta }).settings;
   if (next.volume === volume) showVolume(next.volume, next.muted);
+  if (delta > 0 && limit < 100 && next.volume >= limit) notify('Volume limit', { detail: `${limit}% on this profile`, icon: 'audio', key: 'volume-limit' });
 }
 
 // Brightness dims the Control OS picture (an overlay); it does not touch the TV backlight.
@@ -607,6 +628,7 @@ function openQuick(trigger) {
 // Home: back to the start screen from anywhere. Closes panels, the player, and store apps, and
 // clears the Back history, like the Home button on a TV remote.
 function goHome() {
+  if (kidsTimeUp()) return;
   parental.relock();
   if (route.type === 'section' && route.id === 'home' && !overlays.current()) {
     window.scrollTo(0, 0);
@@ -730,7 +752,7 @@ function handleAction(action, event) {
     case 'red': case 'green': case 'yellow': case 'blue': return colorShortcut(action);
     case 'digit':
       if (overlays.current()?.type === 'pin') { pinKey(event.key); return true; }
-      return homeDigit(event.key) || quickSearch(event.key);
+      return favoriteDigit(event.key) || homeDigit(event.key) || quickSearch(event.key);
     default: return mediaKey(action);
   }
 }
@@ -857,6 +879,11 @@ function submitPin() {
     }
     if (next?.type === 'kids-apps') {
       overlays.replace('kids-apps', 'kids');
+      return;
+    }
+    if (next?.type === 'kids-extend') {
+      parental.relock();
+      extendKidsTime(30);
       return;
     }
     overlays.close();
@@ -1001,8 +1028,15 @@ function applyPrefs() {
   root.dataset.homeBg = activeBackground(current);
   root.dataset.profile = store.get().profile;
   root.toggleAttribute('data-bedtime', bedtimeActive);
-  const dim = (100 - current.brightness) / 100 * 0.75 + (bedtimeActive ? 0.14 : 0);
-  tint.style.setProperty('--dim', Math.min(0.8, dim).toFixed(3));
+  const dim = (100 - current.brightness) / 100 * 0.75 + (bedtimeActive ? 0.14 : 0) + (idleDimmed ? 0.45 : 0);
+  tint.style.setProperty('--dim', Math.min(0.85, dim).toFixed(3));
+  // 0.7.4: Night light, color filter, bold focus, and the keyboard layout.
+  const { extras } = current;
+  tint.style.setProperty('--warm', Math.max(nightLightLevels[extras.nightLight], bedtimeActive ? 0.2 : 0).toFixed(2));
+  if (extras.colorFilter === 'none') delete root.dataset.colorFilter;
+  else root.dataset.colorFilter = extras.colorFilter;
+  root.toggleAttribute('data-bold-focus', extras.boldFocus);
+  setKeyboardLayout(extras.kbLayout);
 }
 
 function checkBedtime(now = new Date()) {
@@ -1051,7 +1085,8 @@ function captureNowPlaying() {
 function countUse(id) {
   const usage = { ...currentPrefs().usage };
   usage[id] = (usage[id] ?? 0) + 1;
-  updatePrefs({ usage });
+  const { extras } = currentPrefs();
+  updatePrefs({ usage, extras: { ...extras, opened: { ...extras.opened, [id]: Date.now() } } });
 }
 
 function showWhatsNewOnce() {
@@ -1228,6 +1263,297 @@ prefs.subscribe(() => {
   syncPanels();
 });
 
+// ---------- 0.7.4 ----------
+
+const extras = () => currentPrefs().extras;
+
+// Weather on Home: open-meteo.com (no key), cached for 30 minutes in this browser.
+const weatherKey = 'control-os.weather.v1';
+let weatherLoading = '';
+try {
+  weather = JSON.parse(localStorage.getItem(weatherKey));
+} catch {
+  weather = null;
+}
+
+async function loadWeather(force = false) {
+  const { weather: enabled, weatherCity, weatherUnit } = extras();
+  if (!enabled) return;
+  const same = weather?.cityId === weatherCity && weather?.unit === weatherUnit;
+  if (!force && same && !weather.error && Date.now() - weather.at < 30 * 60_000) return;
+  const tag = `${weatherCity}:${weatherUnit}`;
+  if (weatherLoading === tag) return;
+  weatherLoading = tag;
+  try {
+    const response = await fetch(weatherUrl(weatherCity, weatherUnit), { cache: 'no-store' });
+    const parsed = response.ok ? parseWeather(await response.json(), weatherCity, weatherUnit) : null;
+    if (!parsed) throw new Error('No weather');
+    weather = parsed;
+    try { localStorage.setItem(weatherKey, JSON.stringify(weather)); } catch { /* session only */ }
+  } catch {
+    weather = same && weather.temp !== '--' ? { ...weather, error: true } : {
+      cityId: weatherCity, unit: weatherUnit, city: weatherCities.find(({ id }) => id === weatherCity)?.name ?? '',
+      temp: '--', label: 'Unavailable', glyph: 'weather', range: '', error: true, at: Date.now(),
+    };
+  } finally {
+    weatherLoading = '';
+  }
+  updateWeatherCard();
+}
+
+function updateWeatherCard() {
+  const card = view.querySelector('[data-weather-card]');
+  if (!card) return;
+  const holder = document.createElement('div');
+  holder.innerHTML = todayRow(viewState());
+  const next = holder.querySelector('[data-weather-card]');
+  if (!next) return;
+  const focused = document.activeElement === card;
+  card.replaceWith(next);
+  if (focused) remote.focus(next, { scroll: false });
+}
+setInterval(() => void loadWeather(), 5 * 60_000);
+
+// Offline badge in the top bar (Settings › Home screen › Offline badge & alerts).
+const offlineBadge = document.createElement('span');
+offlineBadge.className = 'offline-badge';
+offlineBadge.id = 'offline-badge';
+offlineBadge.textContent = 'Offline';
+offlineBadge.setAttribute('role', 'status');
+offlineBadge.hidden = true;
+topBar.querySelector('.system-status')?.prepend(offlineBadge);
+function syncOfflineBadge() {
+  offlineBadge.hidden = navigator.onLine || !extras().networkBadge;
+}
+
+// Volume limit and per-app volume.
+function enforceVolumeLimit() {
+  const limit = Number(extras().volumeLimit);
+  if (store.get().settings.volume > limit) store.updateSettings({ volume: limit });
+}
+let restoringVolume = false;
+function restoreAppVolume(id) {
+  const { appVolume, appVolumes, volumeLimit } = extras();
+  if (!appVolume || !Number.isFinite(appVolumes[id])) return;
+  const level = capVolume(appVolumes[id], Number(volumeLimit));
+  if (level === store.get().settings.volume) return;
+  restoringVolume = true;
+  store.updateSettings({ volume: level });
+  restoringVolume = false;
+}
+function rememberAppVolume(level) {
+  const { appVolume, appVolumes } = extras();
+  if (restoringVolume || !appVolume || route.type !== 'app') return;
+  setPref('extras.appVolumes', { ...appVolumes, [route.id]: level });
+}
+
+// Number keys 1–9 on Home open the first nine Favorites.
+function favoriteDigit(key) {
+  if (!extras().numberKeys || !/^[1-9]$/.test(key) || route.type !== 'section' || route.id !== 'home' || overlays.current()) return false;
+  const id = store.get().activity.pinned[Number(key) - 1];
+  if (!id) {
+    notify(`No favorite ${key}`, { detail: 'Pin apps or titles to Home with Menu › Pin to Home.', icon: 'pin', key: 'favorite-digit' });
+    return true;
+  }
+  if (getApp(id)) launchApp(id, document.activeElement);
+  else openMedia(id, document.activeElement);
+  return true;
+}
+
+// Button sounds: a soft tick on focus and a click on OK, at the Control OS volume.
+let audioContext = null;
+function beep(frequency, length, gain) {
+  const { settings } = store.get();
+  if (!extras().sounds || settings.muted || !settings.volume) return;
+  try {
+    audioContext ??= new AudioContext();
+    const oscillator = audioContext.createOscillator();
+    const level = audioContext.createGain();
+    const now = audioContext.currentTime;
+    oscillator.frequency.value = frequency;
+    level.gain.setValueAtTime(gain * settings.volume / 100, now);
+    level.gain.exponentialRampToValueAtTime(0.0001, now + length);
+    oscillator.connect(level).connect(audioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + length);
+  } catch {
+    // No audio output: stay silent.
+  }
+}
+
+// Speak focused items (speechSynthesis), like a TV screen reader.
+let lastSpoken = '';
+function speakFocus(element) {
+  if (!extras().speak || !globalThis.speechSynthesis || !(element instanceof HTMLElement)) return;
+  const text = describeControl({
+    label: element.getAttribute('aria-label') ?? '',
+    text: element.querySelector('.card-title')?.textContent || element.textContent || '',
+    pressed: element.getAttribute('aria-pressed'),
+    disabled: element.disabled === true,
+  });
+  if (!text || text === lastSpoken) return;
+  lastSpoken = text;
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 1.05;
+  speechSynthesis.speak(utterance);
+}
+document.addEventListener('focusin', ({ target }) => {
+  beep(1800, 0.03, 0.04);
+  speakFocus(target);
+});
+document.addEventListener('click', ({ target }) => {
+  if (target.closest?.('[data-action]')) beep(980, 0.06, 0.07);
+}, true);
+
+// Color filters: SVG color matrices the root element points at (CSS, :root[data-color-filter]).
+const filterDefs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+filterDefs.setAttribute('aria-hidden', 'true');
+filterDefs.setAttribute('width', '0');
+filterDefs.setAttribute('height', '0');
+filterDefs.style.position = 'absolute';
+filterDefs.innerHTML = ['protan', 'deutan', 'tritan'].map((type) => `<filter id="cf-${type}" color-interpolation-filters="linearRGB">
+  <feColorMatrix type="matrix" values="${colorMatrix(type).join(' ')}"/></filter>`).join('');
+document.body.append(filterDefs);
+
+// Power saving: dim after a few idle minutes, standby after a few idle hours (with a warning).
+let lastInput = Date.now();
+let standbyWarned = false;
+function wakeFromIdle() {
+  lastInput = Date.now();
+  standbyWarned = false;
+  if (idleDimmed) {
+    idleDimmed = false;
+    applyPrefs();
+  }
+}
+for (const type of ['keydown', 'pointerdown', 'wheel']) window.addEventListener(type, wakeFromIdle, { capture: true, passive: true });
+function checkIdle() {
+  if (overlays.current()?.type === 'standby' || document.hidden) return;
+  const element = view.querySelector('video, audio');
+  const playing = route.type === 'player' && element && !element.paused;
+  if (playing) {
+    lastInput = Date.now();
+    return;
+  }
+  const state = idleState(Date.now() - lastInput, extras());
+  if (state === 'standby') {
+    idleDimmed = false;
+    lastInput = Date.now();
+    enterStandby('auto');
+    return;
+  }
+  if (state === 'warn' && !standbyWarned) {
+    standbyWarned = true;
+    notify('Standby in 1 minute', { detail: 'Power saving. Press any button to stay on.', icon: 'power', key: 'auto-standby', timeout: 15_000 });
+  }
+  const dim = state === 'dim' || state === 'warn';
+  if (dim !== idleDimmed) {
+    idleDimmed = dim;
+    applyPrefs();
+  }
+}
+setInterval(checkIdle, 5000);
+
+// Open at start (Settings › Home screen).
+function openStartupApp() {
+  const id = extras().startupApp;
+  if (!id || overlays.current() || !getApp(id)) return;
+  launchApp(id);
+}
+
+// Kids screen time: a daily limit set in Parental controls, counted while the Kids profile is on screen.
+function kidsTime() {
+  return prefs.shared().kidsTime;
+}
+function kidsTimeUp() {
+  return isKids() && kidsMinutesLeft(kidsTime()) <= 0;
+}
+function checkKidsTime() {
+  if (!kidsTimeUp()) {
+    if (overlays.all().some(({ type }) => type === 'kids-timeup')) overlays.take();
+    return;
+  }
+  if (overlays.current()?.type === 'kids-timeup' || overlays.current()?.type === 'pin') return;
+  screensaver.hide();
+  if (route.type === 'player') media.pause();
+  appStore.pause();
+  overlays.take();
+  overlays.open('kids-timeup', 'kids', document.activeElement);
+}
+setInterval(() => {
+  const time = kidsTime();
+  if (!isKids() || !time.limit || document.hidden || overlays.current()?.type === 'standby' || kidsTimeUp()) return;
+  prefs.updateShared({ kidsTime: { ...time, used: time.used + 1 } });
+  const left = kidsMinutesLeft(prefs.shared().kidsTime);
+  if (left === 5) notify('5 minutes of screen time left', { detail: 'Kids profile', icon: 'clock', key: 'kids-time' });
+  if (route.type === 'section' && route.id === 'home' && !overlays.current()) {
+    const card = view.querySelector('.kids-time-card .card-meta');
+    if (card) card.textContent = `${left} min left today`;
+  }
+  checkKidsTime();
+}, 60_000);
+function extendKidsTime(minutes) {
+  const time = kidsTime();
+  prefs.updateShared({ kidsTime: { ...time, bonus: time.bonus + minutes } });
+  overlays.take();
+  notify('Screen time added', { detail: `${minutes} more minutes today`, icon: 'clock', key: 'kids-time' });
+  renderRoute();
+  focusCurrentView({ nav: true });
+}
+
+function v074Actions() {
+  return {
+    'weather-refresh'() {
+      notify('Weather', { detail: 'Refreshing…', icon: 'weather', key: 'weather' });
+      void loadWeather(true);
+    },
+    'startup-cycle'(id) {
+      const list = allApps().map(({ id: appId }) => appId).filter((appId) => appId !== 'app-settings');
+      const current = extras().startupApp;
+      const next = id === 'none' ? '' : list[(list.indexOf(current) + 1) % list.length] ?? '';
+      setPref('extras.startupApp', next);
+      notify('Open at start', { detail: next ? getApp(next)?.name : 'Home only', icon: 'home', key: 'startup' });
+    },
+    'kids-limit'(id) {
+      prefs.updateShared({ kidsTime: { ...kidsTime(), limit: Number(id) } });
+      const frame = overlays.replace('parental', 'parental');
+      remote.focus(frame.node.querySelector(`[data-action="kids-limit"][data-id="${CSS.escape(id)}"]`));
+      notify('Kids screen time', { detail: Number(id) ? `${id} minutes a day` : 'No daily limit', icon: 'clock', key: 'kids-time' });
+    },
+    'kids-volume'(id) {
+      prefs.update('kids', { extras: { ...prefs.get('kids').extras, volumeLimit: id } });
+      const frame = overlays.replace('parental', 'parental');
+      remote.focus(frame.node.querySelector(`[data-action="kids-volume"][data-id="${CSS.escape(id)}"]`));
+      notify('Kids volume limit', { detail: id === '100' ? 'None' : `${id}%`, icon: 'audio', key: 'kids-volume' });
+    },
+    'kids-extend'(id) {
+      if (!parental.enabled()) {
+        extendKidsTime(Number(id) || 30);
+        return;
+      }
+      requestPin('unlock', { next: { type: 'kids-extend' }, target: 'Add 30 minutes of screen time' });
+    },
+  };
+}
+
+// Home redraws when a Home screen setting it shows changes.
+const homeKey = () => { const e = extras(); return `${e.weather}|${e.weatherCity}|${e.weatherUnit}|${e.mostUsed}`; };
+let lastHomeKey = homeKey();
+prefs.subscribe(() => {
+  enforceVolumeLimit();
+  syncOfflineBadge();
+  void loadWeather();
+  const key = homeKey();
+  if (key !== lastHomeKey) {
+    lastHomeKey = key;
+    if (route.type === 'section' && route.id === 'home') renderRoute();
+  }
+});
+syncOfflineBadge();
+void loadWeather();
+detectWidevine().then((widevine) => setStoreInfo({ widevine }));
+
 const actions = {
   section: selectSection,
   app: launchApp,
@@ -1322,7 +1648,7 @@ actions.setting = (id, trigger) => {
   if (id === 'parental') openParental(trigger);
   else overlays.open('setting', id, trigger);
 };
-Object.assign(actions, v07Actions());
+Object.assign(actions, v07Actions(), v074Actions());
 
 document.addEventListener('click', ({ target }) => {
   const button = target.closest('[data-action]');
@@ -1379,9 +1705,16 @@ view.addEventListener('change', ({ target }) => {
     { detail: 'Available for this session', icon: 'folder', key: 'import' });
 });
 
-function updateConnection() {
+function updateConnection(event) {
   syncIndicators();
   syncPanels();
+  syncOfflineBadge();
+  if (event && currentPrefs().extras.networkBadge) {
+    notify(navigator.onLine ? 'Back online' : 'Connection lost', {
+      detail: navigator.onLine ? 'Streaming apps and Weather work again.' : 'Streaming apps need a connection.', icon: 'wifi', key: 'network-change',
+    });
+  }
+  if (navigator.onLine) void loadWeather(true);
 }
 window.addEventListener('online', updateConnection);
 window.addEventListener('offline', updateConnection);
@@ -1413,6 +1746,12 @@ store.subscribe((next, previous) => {
   if (next.settings.volume !== previous.settings.volume || next.settings.muted !== previous.settings.muted) {
     showVolume(next.settings.volume, next.settings.muted);
   }
+  if (next.settings.volume !== previous.settings.volume) rememberAppVolume(next.settings.volume);
+  if (next.profile !== previous.profile) {
+    enforceVolumeLimit();
+    checkKidsTime();
+    syncOfflineBadge();
+  }
 });
 
 const screensaver = createScreensaver({
@@ -1420,6 +1759,8 @@ const screensaver = createScreensaver({
   canStart: () => !['standby', 'pin'].includes(overlays.current()?.type) && route.type !== 'player'
     && !document.body.classList.contains('is-booting'),
   artwork: () => robotCore().replaceAll('core-eye-gradient', 'saver-eye-gradient'),
+  style: () => currentPrefs().extras.saverStyle,
+  format: () => clockFormats[currentPrefs().extras.clock24],
 });
 
 syncIndicators();
@@ -1432,6 +1773,8 @@ motion.boot({ onReveal: () => {
   motion.enter(view, 'intro');
   showRemoteTip();
   showWhatsNewOnce();
+  openStartupApp();
+  checkKidsTime();
 } });
 
 // A one-time tip on the first start, so nobody is stuck without knowing the Home key.

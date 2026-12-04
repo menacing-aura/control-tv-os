@@ -3,6 +3,8 @@ import { storeApps } from '../store/catalog.js';
 import { actionButton, actions, button, escapeHTML, iconButton, panel } from '../components/markup.js';
 import { featured, inputs, kidsSettings, quickControls, sections, settingsCategories } from './catalog.js';
 import { folderTile, miniPlayer } from '../components/v07-panels.js';
+import { mostUsedRow, todayRow } from '../components/v074-panels.js';
+import { layoutKeyboardRows, mostUsedIds } from '../core/extras.js';
 import { sorts } from '../core/prefs.js';
 import { icon } from './icons.js';
 import { logoLockup } from './brand.js';
@@ -256,13 +258,16 @@ export function renderPage(sectionId, state, media) {
       button('profile', 'profile', `${icon('profile')}<strong>Profiles</strong>`, 'feature-card'),
     ];
     // The Now playing card sits after the hero in focus order (Down from Play), drawn in the corner.
+    const used = mostUsedIds(state.prefs?.usage, state.activity.pinned).map(getApp).filter(Boolean).slice(0, rowSize === 4 ? 4 : 6);
     return `${hero()}${miniPlayer(state.nowPlaying)}
+      ${todayRow(state)}
       ${pinned.length ? mixedBlock('favorites-title', 'Favorites', pinned)
         : block('favorites-title', 'Favorites',
           [emptyRow('Press Menu on any app or title, then choose Pin to Home, to keep it here.', 'section', 'apps', 'Open Apps', 'pin')], '')}
       ${continued.length ? mixedBlock('continue-title', 'Continue', continued)
         : block('continue-title', 'Continue',
           [emptyRow('Titles you watch and apps you open will appear here.', 'app', 'app-media', 'Browse Media', 'media')], '')}
+      ${mostUsedRow(state, used)}
       ${shelf.length && !recent.length ? block('featured-media-title', 'Explore Media', shelf.map(mediaCard), 'media-row') : ''}
       ${launcher()}${sources()}
       ${block('recommended-title', 'Recommended Control OS features', recommendations, 'feature-row')}
@@ -358,8 +363,14 @@ export function searchResults(query, mediaItems, { eggs = true, kids = false } =
   return `<p class="search-summary" role="status">${suggestions ? 'Suggestions' : `${list.length} result${list.length === 1 ? '' : 's'} for “${escapeHTML(query.trim())}”`}</p>${groups}`;
 }
 
+// 0.7.4: Settings › Remote › Keyboard layout swaps the letter rows of every Control OS keyboard.
+let keyboardLayout = 'qwerty';
+export function setKeyboardLayout(layout) {
+  keyboardLayout = layout;
+}
+
 export function renderKeyboard(action, doneAction, rows = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']) {
-  const keys = rows.map((row) => `<div class="keyboard-row" data-focus-row>
+  const keys = layoutKeyboardRows(rows, keyboardLayout).map((row) => `<div class="keyboard-row" data-focus-row>
     ${[...row].map((key) => button(action, key.toLowerCase(), escapeHTML(key), 'keyboard-key')).join('')}
   </div>`).join('');
 

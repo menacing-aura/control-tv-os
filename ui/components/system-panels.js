@@ -11,6 +11,9 @@ import {
   accentGroup, backgroundGroup, bedtimePanel, brightnessGroup, folderPanel, kidsAppsPanel, moveToFolderPanel,
   newFolderPanel, notificationCenter, quickPanel, resolve, whatsNewPanel,
 } from './v07-panels.js';
+import {
+  accessibilityExtras, extraLabels, homeScreenPanel, kidsTimeGroup, kidsTimeUpPanel, powerSavingPanel, remoteExtras, saverExtras, soundExtras,
+} from './v074-panels.js';
 
 const controls = [
   { id: 'wifi', title: 'Wi-Fi', icon: 'wifi' },
@@ -49,6 +52,7 @@ function labelsFor(state) {
     'profile-guest': profile === 'guest' ? 'Active · Guest Mode' : 'Temporary activity',
     'profile-kids': profile === 'kids' ? 'Active · Kids' : 'Only apps a parent ticks',
     ...prefLabels(state),
+    ...extraLabels(state),
     ...Object.fromEntries(inputs.map(({ id, meta }) => [
       `source-${id}`, source?.id === id ? 'Selected in preview' : meta,
     ])),
@@ -174,7 +178,8 @@ function display(state, values, includeAudio) {
     + optionGroup('Display mode', choice(state, 'displayMode', 'standard', 'Standard'), choice(state, 'displayMode', 'cinema', 'Cinema'))
     + animationGroup(state)
     + (state.prefs ? accentGroup(state) + backgroundGroup(state) + brightnessGroup(state) : '')
-    + (includeAudio ? volumeControls(state, values) : ''), { width: 'guide-panel', kind: 'display-panel' });
+    + (includeAudio ? volumeControls(state, values) : '')
+    + (includeAudio && state.prefs ? soundExtras(state) : ''), { width: 'guide-panel', kind: 'display-panel' });
 }
 
 function wireless(id, state, values) {
@@ -247,7 +252,8 @@ function settings(id, state, values) {
       ${actions(toggle(state, 'largeText', 'Larger text', ''),
         toggle(state, 'reducedMotion', 'Reduced motion', ''),
         toggle(state, 'highContrast', 'High contrast', ''))}
-      ${animationGroup(state)}`, { width: 'wide-panel' });
+      ${state.prefs ? accessibilityExtras(state) : ''}
+      ${animationGroup(state)}`, { width: 'guide-panel' });
   }
   if (id === 'bedtime') return bedtimePanel(state);
   if (id === 'remote') {
@@ -258,16 +264,20 @@ function settings(id, state, values) {
         choice(state, 'cursorSpeed', 'fast', 'Fast'))}
       ${optionGroup('Hold OK to scroll', choice(state, 'cursorHold', '400', '0.4 s'), choice(state, 'cursorHold', '600', '0.6 s'),
         choice(state, 'cursorHold', '800', '0.8 s'), choice(state, 'cursorHold', '1000', '1 s'))}
+      ${state.prefs ? remoteExtras(state) : ''}
       <p class="panel-note">The cursor follows Animations (${escapeHTML({ full: 'Full', reduced: 'Reduced', off: 'Off' }[state.settings.animations])}): Off scrolls a step at a time. Changes apply to the next page you open.</p>
       ${actions(actionButton('cursor-try', 'try', 'Try the cursor', 'cursor', true, 'data-initial-focus'),
         actionButton('close', 'done', 'Done', 'check'))}`,
-    { width: 'wide-panel' });
+    { width: 'guide-panel' });
   }
+  if (id === 'home-screen' && state.prefs) return homeScreenPanel(state);
+  if (id === 'power-saving' && state.prefs) return powerSavingPanel(state);
   if (id === 'screensaver') {
     return detail('Screensaver', 'robot', `
       <p class="panel-copy">After a while with no remote presses, the robot core drifts across the screen with the clock, so a still picture never sits on the panel. Any button wakes it. With animations Reduced or Off it stays still.</p>
       ${optionGroup('Start after', choice(state, 'screensaver', 'off', 'Off'), choice(state, 'screensaver', '2', '2 min'),
         choice(state, 'screensaver', '5', '5 min'), choice(state, 'screensaver', '10', '10 min'))}
+      ${state.prefs ? saverExtras(state) : ''}
       ${actions(actionButton('screensaver-preview', 'preview', 'Preview', 'robot'), actionButton('close', 'done', 'Done', 'check'))}`,
     { width: 'wide-panel' });
   }
@@ -410,6 +420,7 @@ function parentalPanel(state) {
     <section class="system-option-group" aria-label="Lock apps"><h3>Apps</h3>
       <div class="parental-grid">${rows.join('')}</div>
     </section>
+    ${kidsTimeGroup(state)}
     ${actions(actionButton('parental-change', 'change', 'Change PIN', 'refresh'), actionButton('parental-off', 'off', 'Turn off', 'close'),
       actionButton('close', 'done', 'Done', 'check', true))}
     ${note}`, { width: 'guide-panel', kind: 'parental-panel' });
@@ -450,6 +461,7 @@ export function renderSystemPanel(entry, state) {
     'folder-move': () => moveToFolderPanel(id, state.prefs),
     'kids-apps': () => kidsAppsPanel(state.kidsApps ?? [], state.allApps),
     'whats-new': whatsNewPanel,
+    'kids-timeup': kidsTimeUpPanel,
     profile: () => account(state, values),
     setting: () => settings(id, state, values),
     sleep: () => sleep(values),

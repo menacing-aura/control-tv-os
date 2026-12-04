@@ -44,6 +44,8 @@ export const settingsCategories = [
   { id: 'app-management', title: 'Apps', description: 'App information and launcher preferences.', icon: 'apps' },
   { id: 'storage', title: 'Storage', description: 'Storage and media location preferences.', icon: 'storage' },
   { id: 'accessibility', title: 'Accessibility', description: 'Text, motion, and navigation preferences.', icon: 'accessibility' },
+  { id: 'home-screen', title: 'Home screen', description: 'Weather, Most used, clock format, and the app that opens at start.', icon: 'home' },
+  { id: 'power-saving', title: 'Power saving', description: 'Dim the picture and go to standby when idle.', icon: 'power' },
   { id: 'privacy', title: 'Privacy', description: 'Activity history and clearing recently used.', icon: 'privacy' },
   { id: 'parental', title: 'Parental controls', description: 'A PIN for chosen apps, the App Store, and Terminal.', icon: 'lock' },
   { id: 'screensaver', title: 'Screensaver', description: 'The robot core screensaver and when it starts.', icon: 'robot' },

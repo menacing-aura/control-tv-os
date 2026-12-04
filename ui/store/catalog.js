@@ -1006,6 +1006,8 @@ export const storeApps = Object.freeze(records.map((record) => Object.freeze({
   ...record,
   launch: record.launch ? Object.freeze({ ...record.launch }) : undefined,
   row: record.streaming ? (record.row ?? 'video') : undefined,
+  // Whether the service needs Widevine DRM (the same apps carry "drm": true in configs/apps.json).
+  drm: Boolean(record.streaming && /Widevine DRM/.test(record.details ?? '')),
   title: record.name,
   entry: 'store-app',
   developer: record.streaming ? 'Launcher by Control OS Labs' : 'Control OS Labs',
