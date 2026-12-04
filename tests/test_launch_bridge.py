@@ -32,12 +32,13 @@ TERMINAL_MARKER = "control-os-terminal"
 # The tools control-terminal.sh needs, linked into a private bin directory so the tests decide
 # exactly which terminal emulators exist.
 BASE_TOOLS = ["bash", "env", "readlink", "dirname", "basename", "sed", "cut", "id", "getent", "mkdir", "sh", "cat"]
-ALL_APPS = ["store-apple-tv", "store-conake", "store-crunchyroll", "store-dailymotion", "store-disney-plus", "store-fubo",
-            "store-haystack-news", "store-hulu", "store-iheartradio", "store-kanopy", "store-kick", "store-max",
-            "store-netflix", "store-pandora", "store-paramount-plus", "store-pbs-kids", "store-peacock",
-            "store-plex", "store-pluto-tv", "store-prime-video", "store-retrocrush", "store-soundcloud",
-            "store-spotify", "store-tubi", "store-twitch", "store-xfinity-stream", "store-youtube",
-            "store-youtube-kids", "store-youtube-music"]
+ALL_APPS = ["store-apple-tv", "store-conake", "store-crunchyroll", "store-curiositystream", "store-dailymotion",
+            "store-disney-plus", "store-fubo", "store-haystack-news", "store-hulu", "store-iheartradio",
+            "store-kanopy", "store-khan-academy", "store-kick", "store-max", "store-nbc-news", "store-netflix",
+            "store-pandora", "store-paramount-plus", "store-pbs-kids", "store-peacock", "store-philo", "store-plex",
+            "store-pluto-tv", "store-prime-video", "store-retrocrush", "store-sling", "store-soundcloud",
+            "store-spotify", "store-ted", "store-tubi", "store-tunein", "store-twitch", "store-vimeo",
+            "store-xfinity-stream", "store-xumo-play", "store-youtube", "store-youtube-kids", "store-youtube-music"]
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -109,7 +110,16 @@ class DryRunBridge(unittest.TestCase):
                             ("store-iheartradio", "https://www.iheart.com/"), ("store-pbs-kids", "https://pbskids.org/videos"),
                             ("store-youtube-kids", "https://www.youtubekids.com/"), ("store-kanopy", "https://www.kanopy.com/"),
                             ("store-fubo", "https://www.fubo.tv/welcome"), ("store-haystack-news", "https://www.haystack.tv/"),
-                            ("store-dailymotion", "https://www.dailymotion.com/")]:
+                            ("store-dailymotion", "https://www.dailymotion.com/"),
+                            ("store-vimeo", "https://vimeo.com/watch-home"),
+                            ("store-sling", "https://www.sling.com/"),
+                            ("store-philo", "https://www.philo.com/"),
+                            ("store-xumo-play", "https://play.xumo.com/live-guide"),
+                            ("store-nbc-news", "https://www.nbcnews.com/watch"),
+                            ("store-tunein", "https://tunein.com/"),
+                            ("store-ted", "https://www.ted.com/"),
+                            ("store-khan-academy", "https://www.khanacademy.org/"),
+                            ("store-curiositystream", "https://curiositystream.com/")]:
             with self.subTest(app=app_id):
                 status, body, _ = self.bridge.request("POST", "/launch", {"id": app_id})
                 self.assertEqual(status, 200, body)

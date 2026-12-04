@@ -188,6 +188,63 @@
       "url": "https://www.dailymotion.com/",
       "mode": "kiosk",
       "notes": "Free to watch; no account or Widevine DRM needed."
+    },
+    "store-vimeo": {
+      "name": "Vimeo",
+      "url": "https://vimeo.com/watch-home",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-sling": {
+      "name": "Sling TV",
+      "url": "https://www.sling.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-philo": {
+      "name": "Philo",
+      "url": "https://www.philo.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-xumo-play": {
+      "name": "Xumo Play",
+      "url": "https://play.xumo.com/live-guide",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-nbc-news": {
+      "name": "NBC News NOW",
+      "url": "https://www.nbcnews.com/watch",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-tunein": {
+      "name": "TuneIn",
+      "url": "https://tunein.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-ted": {
+      "name": "TED",
+      "url": "https://www.ted.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-khan-academy": {
+      "name": "Khan Academy",
+      "url": "https://www.khanacademy.org/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-curiositystream": {
+      "name": "CuriosityStream",
+      "url": "https://curiositystream.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
     }
   }
 }
