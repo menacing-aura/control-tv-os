@@ -251,21 +251,18 @@ export function whatsNewPanel() {
   const { latest } = whatsNew;
   return panel(`What's new in ${whatsNew.version}`, `
     <div class="whatsnew-cols whatsnew-latest">
-      <section aria-label="New in 0.7.1: apps"><h3>New in 0.7.1 · 41 apps in the App Store</h3>
+      <section aria-label="New in 0.7.1: apps"><h3>New app · 41 in the App Store</h3>
         <ul class="whatsnew-apps">${latest.apps.map(([name, kind]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(kind)}</span></li>`).join('')}</ul>
       </section>
       <section aria-label="New in 0.7.1: features"><h3>Remote cursor for web pages</h3>
         <ol class="whatsnew-features">${latest.features.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ol>
       </section>
     </div>
-    <div class="whatsnew-cols">
-      <section aria-label="New apps"><h3>0.7.0 · 7 new apps</h3>
-        <ul class="whatsnew-apps">${whatsNew.apps.map(([name, kind]) => `<li><strong>${name}</strong><span>${kind}</span></li>`).join('')}</ul>
-      </section>
-      <section aria-label="New features"><h3>0.7.0 · 10 new features</h3>
-        <ol class="whatsnew-features">${whatsNew.features.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ol>
-      </section>
-    </div>
+    <section class="whatsnew-earlier" aria-label="Also new in 0.7.0">
+      <h3>Also in 0.7.0</h3>
+      <ul class="whatsnew-chips">${[...whatsNew.apps.map(([name]) => name), ...whatsNew.features.map(([name]) => name)]
+        .map((name) => `<li>${escapeHTML(name)}</li>`).join('')}</ul>
+    </section>
     ${actions(actionButton('close', 'done', 'Got it', 'check', true, 'data-initial-focus'))}`,
   { glyph: 'sparkle', width: 'guide-panel', kind: 'whatsnew-panel' });
 }

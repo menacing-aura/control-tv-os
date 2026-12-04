@@ -14,8 +14,20 @@
 // script on ui/cursor-test.html. Settings come from window.__controlCursorConfig (config.js, written
 // by the launch scripts from Settings › Remote) and can be changed with window.controlCursor.configure().
 (() => {
+  if (window.top !== window) return;
+  // At document_start the page may not have its <html> element yet; start as soon as it does.
+  if (document.documentElement) start();
+  else {
+    new MutationObserver((_, observer) => {
+      if (!document.documentElement) return;
+      observer.disconnect();
+      start();
+    }).observe(document, { childList: true });
+  }
+
+function start() {
   const root = document.documentElement;
-  if (!root || root.hasAttribute('data-control-cursor') || window.top !== window) return;
+  if (root.hasAttribute('data-control-cursor')) return;
   root.setAttribute('data-control-cursor', 'on');
 
   const speeds = { slow: 520, normal: 860, fast: 1300 }; // pixels a second before acceleration
@@ -29,8 +41,8 @@
   const state = {
     on: true,
     scroll: false,
-    x: Math.round(innerWidth / 2),
-    y: Math.round(innerHeight / 2),
+    x: null, // centred the first time the cursor is drawn, once the window has a size
+    y: null,
     held: new Map(), // arrow key -> time it went down
     okDown: 0,
     okTimer: 0,
@@ -62,7 +74,7 @@
   const shadow = host.attachShadow({ mode: 'closed' });
   shadow.innerHTML = `<style>
     :host { --accent: #38e1ff; }
-    .cursor { position: fixed; left: 0; top: 0; width: 44px; height: 44px; will-change: transform;
+    .cursor { position: fixed; left: 0; top: 0; width: 44px; height: 44px; will-change: transform; transform-origin: 0 0;
       filter: drop-shadow(0 2px 3px rgba(0,0,0,.75)) drop-shadow(0 0 6px rgba(56,225,255,.55)); }
     .cursor svg { position: absolute; inset: 0; width: 44px; height: 44px; overflow: visible; }
     .pointer { transform-origin: 3px 3px; transition: transform .12s ease-out, opacity .12s; }
@@ -120,12 +132,20 @@
 
   function mount() {
     if (!host.isConnected) (document.body || root).appendChild(host);
+    if (state.x === null) place();
   }
 
   function place() {
-    // The pointer's tip is the hot spot; the scroll icon is centred on it.
-    const offset = state.scroll ? 22 : 3;
-    cursor.style.transform = `translate3d(${state.x - offset}px, ${state.y - offset}px, 0)`;
+    if (state.x === null || state.y === null) {
+      if (!innerWidth || !innerHeight) return;
+      state.x = Math.round(innerWidth / 2);
+      state.y = Math.round(innerHeight / 2);
+    }
+    // The pointer's tip is the hot spot; the scroll icon is centred on it. The cursor grows with the
+    // screen so it reads from the couch: 44 px at 1280 wide, about 58 px at 1920, at most 76 px.
+    const scale = Math.max(1, Math.min(1.75, innerWidth / 1460));
+    const offset = (state.scroll ? 22 : 3) * scale;
+    cursor.style.transform = `translate3d(${state.x - offset}px, ${state.y - offset}px, 0) scale(${scale.toFixed(3)})`;
   }
 
   function render() {
@@ -145,6 +165,7 @@
   }
 
   function clamp() {
+    if (state.x === null || state.y === null) place();
     state.x = Math.max(0, Math.min(innerWidth - 1, state.x));
     state.y = Math.max(0, Math.min(innerHeight - 1, state.y));
   }
@@ -396,4 +417,5 @@
   try {
     Object.defineProperty(window, 'controlCursor', { value: Object.freeze(api), configurable: true });
   } catch { /* the page already defines it */ }
+}
 })();

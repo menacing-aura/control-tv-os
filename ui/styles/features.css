@@ -645,3 +645,10 @@
 body:has(.overlay .side-panel:not([hidden])) .notifications { inset-inline: var(--gutter) auto; }
 :root[data-home-bg="starfield"] .os-bg { background: #060a14; }
 .kids-panel .action-button[aria-pressed="true"]::after { content: "Allowed"; }
+
+/* 0.7.1 What's New: this release in full, 0.7.0 as a row of chips. */
+.whatsnew-latest h3 { line-height: 1.3; }
+.whatsnew-earlier { margin-block-start: 1.2rem; padding-block-start: 1rem; border-block-start: 1px solid #ffffff14; }
+.whatsnew-earlier h3 { margin: 0 0 0.6rem; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.whatsnew-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.whatsnew-chips li { padding: 0.3rem 0.7rem; font-size: 0.85rem; color: var(--muted); background: #ffffff08; box-shadow: inset 0 0 0 1px #ffffff14; }
