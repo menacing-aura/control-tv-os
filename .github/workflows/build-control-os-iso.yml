@@ -1,0 +1,88 @@
+name: Build Control OS 0.7.5 ISO
+
+on:
+  push:
+    branches:
+      - feature/full-system
+    paths:
+      - .github/workflows/build-control-os-iso.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out feature/full-system
+        uses: actions/checkout@v4
+        with:
+          ref: feature/full-system
+          fetch-depth: 0
+
+      - name: Install image build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y             mmdebstrap squashfs-tools dpkg-dev apt-utils             xorriso mtools dosfstools
+
+      - name: Build Control OS Debian package
+        run: |
+          ./packaging/build-deb.sh
+          test -f dist/control-os_0.7.5_all.deb
+
+      - name: Verify Chromium managed policy is inside the package
+        run: |
+          stage="$(mktemp -d)"
+          dpkg-deb -x dist/control-os_0.7.5_all.deb "$stage"
+          test -f "$stage/etc/chromium/policies/managed/control-os.json"
+          python3 - "$stage/etc/chromium/policies/managed/control-os.json" <<'PY'
+          import json, sys
+          p = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert p.get("PasswordManagerEnabled") is False, p
+          print("Verified PasswordManagerEnabled=false")
+          PY
+
+      - name: Hide broken Calamares install boot entry for this image
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("packaging/iso/grub.cfg")
+          s = p.read_text()
+          pattern = r'\nmenuentry "Install Control OS to disk" --id install \{\n.*?\n\}\n'
+          s2, n = re.subn(pattern, "\n", s, count=1, flags=re.S)
+          if n != 1:
+              raise SystemExit(f"expected one installer menu entry, removed {n}")
+          p.write_text(s2)
+          print("Removed broken Calamares boot-menu entry from build workspace")
+          PY
+          ! grep -Fq 'menuentry "Install Control OS to disk"' packaging/iso/grub.cfg
+
+      - name: Build hybrid BIOS + UEFI + Secure Boot ISO
+        run: |
+          sudo ./packaging/iso/build-iso.sh             dist/control-os_0.7.5_all.deb             dist
+
+      - name: Verify output and boot menu
+        run: |
+          test -s dist/control-os-0.7.5-amd64.iso
+          test -s dist/control-os-0.7.5-amd64.iso.sha256
+          (cd dist && sha256sum -c control-os-0.7.5-amd64.iso.sha256)
+          mkdir -p verify-iso
+          xorriso -osirrox on -indev dist/control-os-0.7.5-amd64.iso             -extract /boot/grub/grub.cfg verify-iso/grub.cfg
+          grep -Fq 'menuentry "Start Control OS"' verify-iso/grub.cfg
+          ! grep -Fq 'menuentry "Install Control OS to disk"' verify-iso/grub.cfg
+          xorriso -indev dist/control-os-0.7.5-amd64.iso -report_el_torito plain
+          cat dist/control-os-0.7.5-amd64.iso.sha256
+
+      - name: Upload ISO and SHA256
+        uses: actions/upload-artifact@v4
+        with:
+          name: control-os-0.7.5-amd64
+          path: |
+            dist/control-os-0.7.5-amd64.iso
+            dist/control-os-0.7.5-amd64.iso.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
