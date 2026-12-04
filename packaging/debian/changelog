@@ -1,3 +1,34 @@
+control-os (0.7.0) unstable; urgency=medium
+
+  * New apps (40 in the App Store): YouTube Music, Kick, and SoundCloud
+    launchers; Block Drop and Mech Pong games; World Clock; Sudoku.
+  * Mini player: leaving a playing title, Night Radio, the visualizer,
+    or a streaming launcher for Home shows a Now playing card with
+    Resume and dismiss. External sites are not controlled.
+  * Notification center: a bell in the top bar (N on Home) lists the
+    last 30 notifications, with an unread badge and Clear all.
+  * Accent colors in Settings > Display & Sound: Cyan, Conake Blue,
+    Lime, Amber, Magenta, Red, applied through CSS variables.
+  * Kids profile: only apps a parent ticks (PIN to edit and to leave),
+    bigger tiles, basic settings only; no App Store, Terminal, Browser,
+    or Files.
+  * Robot volume and brightness HUD: a chamfered segmented readout that
+    fades. Brightness dims the Control OS picture only; volume is the
+    Control OS level (no system mixer call in the bridge).
+  * Home backgrounds: Robot Grid, Circuit, Starfield, Plain dark, or
+    Rotate daily; still when animations are Off.
+  * Quick settings side panel on Q / Menu: animations, sleep timer,
+    accent, easter eggs, network info, Bedtime, Control Center items.
+  * Apps tab: sort A-Z, Recently used, or Most used; up to 6 folders;
+    Menu > Move to folder.
+  * Bedtime mode: a schedule (22:00-07:00 by default) that dims and
+    warms the screen, with an optional 60-minute sleep timer.
+  * What's New screen shown once after an update, reopened from About.
+  * Accent, background, sorting, folders, brightness, and Bedtime are
+    saved per profile.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 19:55:00 -0500
+
 control-os (0.6.1) unstable; urgency=medium
 
   * New game: Blackjack 21. Play the dealer with pretend chips (no

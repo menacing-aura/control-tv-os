@@ -18,7 +18,8 @@ TV makers who build Control OS into a TV, set-top box, or stick can change any o
 | OK / Select | Enter | `Enter`, `Accept` | Press the focused button. |
 | Back | Esc or Backspace | `Escape`, `Backspace`, `BrowserBack`, `GoBack` | Close a panel, or go to the previous screen. In a search field, Backspace deletes a letter and goes back only when the field is empty. |
 | Home | H, F1, or Home | `BrowserHome`, `Home`, `F1`, `h` | Go to the start screen from anywhere, closing panels, the player, and apps. |
-| Menu | Q or F2 | `ContextMenu`, `F2`, `q` | On an app or title tile, opens its options (Open, Pin to Home, Move left or right). Anywhere else, opens or closes Control Center (Wi-Fi, sound, picture, sleep timer, inputs, power). |
+| Menu | Q or F2 | `ContextMenu`, `F2`, `q` | Q always opens Quick settings (animations, sleep timer, accent, easter eggs, network, Bedtime, and the Control Center items). The Menu button on an app or title tile opens its options (Open, Pin to Home, Move left or right, Move to folder); anywhere else it opens Quick settings. |
+| Notifications | N | `n` | Open the notification center: the last 30 notifications. Not inside store apps or the player, which may use the key. |
 | Search | F3 or / | `BrowserSearch`, `F3`, `/` | Open Search. |
 | Info | I or F4 | `Info`, `F4`, `i` | Show details for the focused title or app. |
 | Channel + | Page Up | `ChannelUp`, `PageUp` | Jump up three rows. |
@@ -47,6 +48,8 @@ These work in the Media player and in apps that play something (Night Radio, Amb
 | Volume + | + or = | `AudioVolumeUp` | Turn the Control OS volume up by 10. |
 | Volume − | − or _ | `AudioVolumeDown` | Turn it down by 10. |
 | Mute | M | `AudioVolumeMute` | Mute or unmute. |
+| Brightness + | } | `MonBrightnessUp`, `BrightnessUp` | Brighten the Control OS picture by 10% (it does not change the TV backlight). |
+| Brightness − | { | `MonBrightnessDown`, `BrightnessDown` | Dim it by 10%, down to 30%. |
 
 While you type in a text field, letter and number keys (H, Q, M, P, + and so on) type text, and a keyboard's Home, End, Page Up, and Page Down keys move the cursor. The remote's own buttons (Home, Menu, Volume, …), Esc, and F1–F4 keep working.
 
@@ -92,4 +95,4 @@ With only a remote, choose **Control Shell** on the Terminal screen (it opens by
 
 ## Exit Control OS
 
-Press Menu (**Q** or **F2**) to open Control Center, then choose **Power › Exit Control OS**. In the TV session this logs out and returns to the login screen.
+Press **Q** to open Quick settings, then choose **Power › Exit Control OS**. In the TV session this logs out and returns to the login screen.

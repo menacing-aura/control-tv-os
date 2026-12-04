@@ -1,6 +1,6 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.5 Development Preview runs in a browser and includes the launcher, Media Center, App Store, settings, profiles, Control Center, notifications, and full TV-remote support.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.0 Development Preview runs in a browser and includes the launcher, Media Center, App Store (40 apps), settings, Main/Guest/Kids profiles, Quick settings, a notification center, and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -36,7 +36,9 @@ Every remote button has a keyboard key. The full list, including media, volume, 
 | OK | Enter | Activate the focused control. |
 | Back | Escape or Backspace | Close an overlay or go to the previous screen. In Search and Browser, Backspace edits text and goes back when the field is empty. |
 | **Home** | **H**, F1, or Home | Go to the start screen from anywhere, closing panels and apps. In the TV session it also closes streaming and Browser windows. |
-| Menu | Q or F2 | On an app or title tile, open its options (Open, Pin to Home, Move left/right). Elsewhere, open or close Control Center. Use F2 while editing text. |
+| Menu | Q or F2 | Q always opens Quick settings. The Menu button (F2) on an app or title tile opens its options (Open, Pin to Home, Move left/right, Move to folder); elsewhere it opens Quick settings. Use F2 while editing text. |
+| Notifications | N | Open the notification center (not inside store apps or the player). |
+| Brightness + / − | } / { | Brighten or dim the Control OS picture. |
 | Search / Info | F3 or / / I or F4 | Open Search / show details for the focused title or app. |
 | Channel + / − | Page Up / Page Down | Jump three rows. |
 | Play/Pause, Fast forward, Rewind, Stop | P, ], [ | Control the player and apps that play something. |
@@ -54,6 +56,8 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 - **Continue.** One row on Home mixes the titles you were watching with the apps you opened last. **Settings › Privacy › Clear recently used** empties it (recent apps, titles in progress, and resume positions); Favorites stay.
 - **Sleep timer.** 15, 30, 60, or 90 minutes, with a notification one minute before standby. Standby is in Control OS only; the bridge does not put the device to sleep.
 - **Parental controls.** **Settings › Parental controls** sets a 4-digit PIN that locks the App Store, Terminal, and any apps you choose. Type the PIN with the remote's number buttons or the on-screen pad. Once entered, locked apps stay open until you press Home or the TV goes to standby. It is a convenience lock to keep casual hands out, not security: the salted SHA-256 hash is stored in this browser, so anyone who can clear site data can remove it. Hashing is plain JavaScript, so it works over plain http on the local network.
+- **Kids profile (0.7.0).** **Profiles › Kids** shows only the apps a parent ticks in **Profiles › Choose Kids apps** (Media, Music, Photos, and Game Hub at first), with bigger tiles and only basic settings (Display & Sound, Accessibility, Screensaver, Bedtime mode, About). The App Store, Terminal, Browser, and Files never show there. Choosing apps and leaving Kids need the parental PIN; if no PIN is set yet, Control OS asks you to choose one first. Kids keeps its own history and game saves.
+- **Bedtime mode (0.7.0).** **Settings › Bedtime mode** sets a window (22:00–07:00 by default, in 30-minute steps, device local time). During it the screen dims and warms; **Auto sleep timer** also starts a 60-minute sleep timer when the window begins.
 - **Screensaver.** **Settings › Screensaver** (Off, 2, 5, or 10 minutes; 5 by default). After that long without a button press, outside the player, the robot core drifts slowly across a dark screen with the clock. Any button wakes it without doing anything else. With **Animations** Reduced or Off it stays still.
 
 ## Built-in apps
@@ -68,6 +72,19 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | Game Hub | Practice remote navigation or open the simulated input selector. |
 | App Store | Browse, install, open, and uninstall apps from the Control OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
+
+## New in 0.7.0
+
+- **Mini player.** Leave a playing title, Night Radio, the visualizer, or a streaming launcher for Home and a **Now playing** card sits in the bottom-right corner with **Resume** and a dismiss button. Control OS cannot see or control streaming sites in their own windows, so the card says so and Resume just reopens the app.
+- **Notification center.** The bell in the top bar (or **N** on Home) lists the last 30 notifications with their times; **Clear all** empties it. The badge counts what arrived since you last looked.
+- **Accent colors.** **Settings › Display & Sound › Accent color**: Cyan (default), Conake Blue, Lime, Amber, Magenta, Red. It sets `--accent` for the whole interface.
+- **Robot HUD.** Volume and brightness keys show a chamfered, segmented readout that fades. Volume is the Control OS level (players follow it); the launch bridge has no system mixer call. Brightness dims the Control OS picture only, not the TV backlight.
+- **Home backgrounds.** Robot Grid (default), Circuit, Starfield, Plain dark, or **Rotate daily**. They hold still with Animations Off.
+- **Quick settings.** **Q** (or Menu away from a tile) opens a side panel: Animations, Sleep timer, Accent, Easter eggs, Network info, Bedtime mode, and the Control Center shortcuts. Select cycles each setting.
+- **App folders and sorting.** The Apps tab sorts A–Z, Recently used, or Most used, and holds up to 6 folders. **Menu › Move to folder** on any app files it.
+- **What's New.** Shown once after an update; reopen it from **Settings › About**.
+
+Accent, background, sorting, folders, usage counts, brightness, and Bedtime are saved per profile (Main and Kids; Guest resets with the session).
 
 ## Look and animations
 
@@ -251,13 +268,13 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.6.1_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.7.0_all.deb
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.6.1_all.deb
+sudo apt install ./dist/control-os_0.7.0_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).
@@ -299,7 +316,7 @@ The launcher, search, and recent-app row read the registry at [ui/core/app-regis
 
 ## Settings and profiles
 
-The centralized settings store saves volume, mute, theme, display mode, accessibility, simulated wireless and input preferences, and the sleep timer deadline in browser storage. The Main Profile saves recent apps and media, Favorites, resume positions, installed store apps, pinned Favorites, and the last navigation section. Parental controls are saved for the whole device in this browser, not per profile. Guest activity is temporary and isolated from the Main Profile. The chosen profile stays selected on reload.
+The centralized settings store saves volume, mute, theme, display mode, accessibility, simulated wireless and input preferences, and the sleep timer deadline in browser storage. The Main Profile saves recent apps and media, Favorites, resume positions, installed store apps, pinned Favorites, and the last navigation section. Kids has its own saved activity. 0.7.0 preferences (accent, background, folders, sorting, brightness, Bedtime) are kept per profile in `control-os.prefs.v1`. Parental controls are saved for the whole device in this browser, not per profile. Guest activity is temporary and isolated from the Main Profile. The chosen profile stays selected on reload.
 
 ## Preview limits
 
