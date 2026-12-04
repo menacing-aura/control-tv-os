@@ -18,7 +18,7 @@ export const extraChoices = Object.freeze({
   colorFilter: ['none', 'grayscale', 'protan', 'deutan', 'tritan'],
   nightLight: ['off', 'low', 'medium', 'high'],
   volumeLimit: ['100', '80', '60', '40'],
-  saverStyle: ['robot', 'photos', 'clock'],
+  saverStyle: ['robot', 'photos', 'clock', 'anime', 'ambient', 'weather', 'my-photos'],
   idleDim: ['off', '1', '3', '5'],
   autoStandby: ['off', '1', '2', '4'],
 });

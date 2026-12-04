@@ -62,6 +62,8 @@ export const settingsCategories = [
   { id: 'hub:cec', title: 'HDMI-CEC', description: 'TV power, its remote, and switching HDMI devices.', icon: 'remote' },
   { id: 'hub:pip', title: 'Picture-in-Picture', description: 'Keep a video playing in a corner (W while it plays).', icon: 'media' },
   { id: 'hub:split', title: 'Split screen', description: 'Two videos side by side.', icon: 'tiles' },
+  { id: 'hub:accounts', title: 'People', description: 'Each person gets their own apps, settings, history, and picks.', icon: 'profile' },
+  { id: 'hub:ambient', title: 'Ambient Mode', description: 'Art, scenes, your photos, time, and weather.', icon: 'sparkle' },
   { id: 'hub:android', title: 'Android apps', description: 'Install and open Android apps where this TV supports them.', icon: 'apps' },
   { id: 'about', title: 'About Control OS', description: 'Control OS version information.', icon: 'info' },
 ];

@@ -220,9 +220,10 @@ export function bedtimePanel(state) {
 // 0.7.5 fixes come first, then 0.7.4 (nine launchers and twenty TV features); 0.7.0–0.7.3 follow as a
 // row of chips. A new version opens this screen once after the update (ui/scripts/app.js).
 export const whatsNew = Object.freeze({
-  version: '0.8.2',
+  version: '0.8.3',
   // 0.8: each update adds five system features; the newest release is listed first.
   releases: [
+    { version: '0.8.3', items: [["Sleep timer", "Now 2 hours too, and Add 15 min."], ["Screensavers", "Anime art, ambient scenes, weather, your photos."], ["Ambient Mode", "A calm scene with the time and weather."], ["Ratings & hours", "Rating limits and Kids viewing hours."], ["People", "Everyone gets their own apps and picks."]] },
     { version: '0.8.2', items: [["HDMI devices", "See what is plugged in, with a notice when it changes."], ["HDMI-CEC", "TV power, switching, and volume over HDMI."], ["Picture-in-Picture", "W keeps a video playing in a corner."], ["Split screen", "Two videos side by side."], ["Recent apps", "Hold Home, or press R."]] },
     { version: '0.8.1', items: [["Phone keyboard", "Type on your phone, it appears on the TV."], ["Casting", "Send videos and music from phone apps."], ["Screen Mirroring", "Show an iPhone, iPad, or Mac screen."], ["Wi-Fi manager", "Saved networks, details, and a troubleshooter."], ["Bluetooth", "Pair controllers, headphones, and speakers."]] },
     { version: '0.8.0', items: [["App Store, upgraded", "Categories, Updates, Android, and age ratings."], ["Android apps", "Install .apk files where this TV supports them."], ["Universal Search", "Files on the TV and the web join the results."], ["Voice Assistant", "Say \u201copen YouTube\u201d or \u201cvolume 30\u201d."], ["Phone remote", "Your phone becomes a remote. Settings \u203a Phone remote."]] },],

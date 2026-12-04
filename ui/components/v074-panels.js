@@ -93,7 +93,9 @@ export function soundExtras(state) {
 
 export function saverExtras(state) {
   return group('Style', prefChoice(state, p('saverStyle'), 'robot', 'Robot core'), prefChoice(state, p('saverStyle'), 'photos', 'Photo slideshow'),
-    prefChoice(state, p('saverStyle'), 'clock', 'Clock only'));
+    prefChoice(state, p('saverStyle'), 'clock', 'Clock only'))
+    + group('More styles', prefChoice(state, p('saverStyle'), 'anime', 'Anime art'), prefChoice(state, p('saverStyle'), 'ambient', 'Ambient scene'),
+      prefChoice(state, p('saverStyle'), 'weather', 'Weather'), prefChoice(state, p('saverStyle'), 'my-photos', 'Your photos'));
 }
 
 // Inside Parental controls (after the PIN): Kids screen time and the Kids volume limit.

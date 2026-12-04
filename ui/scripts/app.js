@@ -11,13 +11,13 @@ import { currentKeymap, loadKeymap } from '../core/keymap.js';
 import { createMotion } from '../core/motion.js';
 import { createNotifications } from '../core/notifications.js';
 import { createOverlays } from '../core/overlays.js';
-import { createParental } from '../core/parental.js';
+import { createParental, withinHours } from '../core/parental.js';
 import { createScreensaver } from '../core/screensaver.js';
 import { createSettingsStore } from '../core/settings.js';
 import { createAppData } from '../store/app-data.js';
 import { createAppStore } from '../store/app-store.js';
 import { createDigitSequence, eggsEnabled, nineTenToast, showTwentyOne } from '../core/easter-eggs.js';
-import { getStoreApp } from '../store/catalog.js';
+import { getStoreApp, ratingOf } from '../store/catalog.js';
 import { setStoreInfo } from '../store/store-views.js';
 import {
   capVolume, clockFormatter, colorMatrix, describeControl, detectWidevine, idleState, kidsMinutesLeft, nightLightLevels, parseWeather,
@@ -26,11 +26,13 @@ import {
 import { todayRow } from '../components/v074-panels.js';
 import { inputs, kidsSettings, sections } from './catalog.js';
 import { createRemote } from './remote.js';
-import { createHub, onDevice, sys } from '../core/hub.js';
+import { createHub, fileUrl, onDevice, sys } from '../core/hub.js';
 import { createRemoteListener, features080, runVoiceCommand } from '../components/hub-080.js';
 import { features081 } from '../components/hub-081.js';
 import { createHdmiWatcher, features082 } from '../components/hub-082.js';
 import { createPip } from '../core/pip.js';
+import { features083, readAmbient } from '../components/hub-083.js';
+import { createPeople, recommend } from '../core/people.js';
 import { searchExtras } from '../components/universal-search.js';
 import { storeApps } from '../store/catalog.js';
 import {
@@ -46,7 +48,7 @@ const sleepStatus = document.querySelector('#sleep-status');
 const clockFormats = { true: clockFormatter(true), false: clockFormatter(false) };
 
 const store = createSettingsStore();
-const parental = createParental();
+const parental = createParental({ ratingOf: (id) => (getStoreApp(id) ? ratingOf(getStoreApp(id)) : 'E') });
 const prefs = createPrefs();
 const isKids = () => store.get().profile === 'kids';
 // Kids sees the Main profile's installed store apps, narrowed to the ones a parent ticked.
@@ -147,6 +149,14 @@ const wifi = createWifi({ notify: (...args) => notify(...args), focus: (node) =>
 
 // ---------- 0.8: system panels (ui/core/hub.js) ----------
 // What the system panels, voice commands, and the phone remote may do in the interface.
+const people = createPeople();
+// Your photos (Pictures and USB drives) for the screensaver and Ambient Mode, refreshed every 30 minutes.
+let myPhotos = [];
+async function loadMyPhotos() {
+  const result = await sys('photos', null, { timeout: 15000 });
+  if (result.ok) myPhotos = result.photos.map(({ path }) => fileUrl(path)).filter(Boolean);
+}
+if (onDevice()) { void loadMyPhotos(); setInterval(() => void loadMyPhotos(), 30 * 60_000); }
 const pip = createPip({ volume: () => (store.get().settings.muted ? 0 : store.get().settings.volume / 100) });
 let cecSettings = { tvPower: false, audio: false };
 const hubHost = {
@@ -159,6 +169,26 @@ const hubHost = {
   recentTitles: () => store.get().activity.recentMedia.map((id) => media.getItem(id)).filter(Boolean),
   clearRecentApps: () => store.updateActivity({ recentApps: [] }),
   cecChanged: (values) => { cecSettings = values; },
+  // 0.8.3
+  parental,
+  people,
+  saverStyle: () => currentPrefs().extras.saverStyle,
+  setSaverStyle: (value) => setPref('extras.saverStyle', value),
+  startAmbient: (values) => { overlays.take(); screensaver.show({ kind: 'ambient', ...values }); },
+  openParental: () => openParental(document.activeElement),
+  kidsMinutesLeft: () => { const left = kidsMinutesLeft(kidsTime()); return Number.isFinite(left) ? left : null; },
+  forYou() {
+    const { activity } = store.get();
+    const items = media.searchItems();
+    const picks = recommend({ usage: currentPrefs().usage ?? {}, installed: activity.installedApps, recentMedia: activity.recentMedia,
+      mediaItems: items.filter((item) => item.type !== 'photo'), storeApps });
+    const history = activity.recentMedia.map((id) => items.find((item) => item.id === id)).filter(Boolean).map((item) => {
+      const spot = activity.playback[item.id];
+      return { ...item, progress: spot ? Math.round((spot.currentTime / spot.duration) * 100) : 0 };
+    });
+    return { ...picks, history };
+  },
+  clearWatchHistory: () => store.updateActivity({ recentMedia: [], playback: {} }),
   apps: () => [...allApps(), ...storeApps.filter(({ id }) => !allApps().some((app) => app.id === id))]
     .map(({ id, name, keywords }) => ({ id, name, keywords })),
   titles: () => media.searchItems().map(({ id, title }) => ({ id, title })),
@@ -212,7 +242,7 @@ const hubHost = {
   },
 };
 const hub = createHub({
-  features: [...features080, ...features081, ...features082],
+  features: [...features080, ...features081, ...features082, ...features083],
   notify: (...args) => notify(...args),
   focus: (node) => remote.focus(node),
   currentNode: () => overlays.current()?.node,
@@ -444,6 +474,12 @@ function direction(from, to) {
 
 function navigate(next, { trigger, nav = false } = {}) {
   if (kidsTimeUp()) return false;
+  // 0.8.3: outside the Kids viewing hours, apps and videos stay closed (Home still works).
+  if (isKids() && !parental.isUnlocked() && (next.type === 'app' || next.type === 'player') && !withinHours(parental.hours())) {
+    const { from, to } = parental.hours();
+    notify('Outside viewing hours', { detail: `Kids can watch from ${from} to ${to}.`, icon: 'clock', key: 'kids-hours' });
+    return false;
+  }
   if (route.type === next.type && route.id === next.id && route.category === next.category && !overlays.current()) {
     if (nav) focusCurrentView({ nav: true });
     return;
@@ -619,12 +655,22 @@ function scheduleSleep() {
   }, Math.min(2 ** 31 - 1, Math.max(0, deadline - Date.now())));
 }
 
+// 0.8.3: 15, 30, 60, or 120 minutes (90 still works from saved shortcuts), and Add 15 min while it runs.
 function setSleep(id) {
+  if (id === 'extend') {
+    const { sleepUntil } = store.get().settings;
+    const base = sleepUntil > Date.now() ? sleepUntil : Date.now();
+    store.updateSettings({ sleepUntil: base + 15 * 60_000 });
+    scheduleSleep();
+    notify('Sleep timer', { detail: `Standby in ${Math.ceil((base + 15 * 60_000 - Date.now()) / 60_000)} minutes`, icon: 'clock', key: 'sleep' });
+    syncPanels();
+    return;
+  }
   const minutes = Number(id);
-  if (id !== 'off' && ![15, 30, 60, 90].includes(minutes)) return;
+  if (id !== 'off' && ![15, 30, 60, 90, 120].includes(minutes)) return;
   store.updateSettings({ sleepUntil: minutes ? Date.now() + minutes * 60_000 : 0 });
   notify(minutes ? 'Sleep timer enabled' : 'Sleep timer turned off', {
-    detail: minutes ? `${minutes} minutes` : '', icon: 'clock', key: 'sleep',
+    detail: minutes ? (minutes === 120 ? '2 hours' : `${minutes} minutes`) : '', icon: 'clock', key: 'sleep',
   });
   goBack();
 }
@@ -633,6 +679,7 @@ function enterStandby(id) {
   store.updateSettings({ sleepUntil: 0 });
   pip.stop();
   if (cecSettings.tvPower) cecSend({ action: 'tv-off' });
+  if (onDevice()) void sys('display', { action: 'off' });
   screensaver.hide();
   // Standby ends a parental unlock; a locked app that was open goes back to Home underneath.
   if (parental.enabled()) {
@@ -940,6 +987,7 @@ function handleAction(action, event) {
     if (action !== 'home') return false;
     if (!event.repeat) {
       goHome();
+      if (onDevice()) void sys('display', { action: 'on' });
       if (cecSettings.tvPower) { cecSend({ action: 'tv-on' }); cecSend({ action: 'active' }); }
     }
     return true;
@@ -2020,6 +2068,9 @@ const screensaver = createScreensaver({
   artwork: () => robotCore().replaceAll('core-eye-gradient', 'saver-eye-gradient'),
   style: () => currentPrefs().extras.saverStyle,
   format: () => clockFormats[currentPrefs().extras.clock24],
+  weather: () => weather,
+  myPhotos: () => myPhotos,
+  ambient: () => readAmbient(),
 });
 
 syncIndicators();

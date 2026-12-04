@@ -58,3 +58,34 @@
 .split-label { position: absolute; inset-block-end: 0.4rem; inset-inline-start: 0.6rem; font: 600 0.8rem ui-monospace, monospace; text-shadow: 0 1px 3px #000; }
 .split-empty { opacity: 0.7; }
 .switcher-row .hub-card { flex: 1 1 12rem; }
+/* 0.8.3 Screensaver styles, Ambient Mode scenes, People colors */
+.screensaver { filter: brightness(var(--saver-dim, 1)); }
+.saver-scene, .saver-scene > div { position: fixed; inset: 0; }
+.anime-scene svg { inline-size: 100%; block-size: 100%; display: block; }
+.scene-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.scene-petal { position: absolute; inset-block-start: -2rem; inset-inline-start: var(--x); inline-size: var(--s); block-size: calc(var(--s) * 0.7);
+  border-radius: 80% 0 80% 0; background: #ffc3d6; opacity: 0.85; animation: petal-fall var(--t) linear var(--d) infinite; }
+@keyframes petal-fall { to { transform: translate(-12vw, 110vh) rotate(540deg); } }
+.ambient-scene { background: #020611; overflow: hidden; }
+.ambient-scene i { position: absolute; display: block; }
+.ambient-aurora i { inset: -20% -10%; background: radial-gradient(ellipse at 30% 40%, rgb(64 255 190 / 0.45), transparent 55%),
+  radial-gradient(ellipse at 70% 30%, rgb(120 90 255 / 0.4), transparent 50%); filter: blur(40px); animation: aurora-drift 26s ease-in-out infinite alternate; }
+.ambient-aurora i:nth-child(2) { animation-duration: 34s; animation-direction: alternate-reverse; opacity: 0.7; }
+.ambient-aurora i:nth-child(3) { animation-duration: 41s; opacity: 0.5; transform: scaleX(-1); }
+@keyframes aurora-drift { from { transform: translateX(-8%) skewX(6deg); } to { transform: translateX(8%) skewX(-6deg); } }
+.ambient-ocean { background: linear-gradient(#0a2a4a, #03111f); }
+.ambient-ocean i { inset-inline: -20%; block-size: 40%; inset-block-end: -10%; border-radius: 45%; background: rgb(56 180 225 / 0.22);
+  animation: wave 18s ease-in-out infinite alternate; }
+.ambient-ocean i:nth-child(2) { inset-block-end: -18%; animation-duration: 23s; background: rgb(56 225 255 / 0.16); }
+.ambient-ocean i:nth-child(3) { inset-block-end: -26%; animation-duration: 29s; background: rgb(120 200 255 / 0.12); }
+@keyframes wave { from { transform: translateX(-6%) rotate(-2deg); } to { transform: translateX(6%) rotate(2deg); } }
+.ambient-embers { background: radial-gradient(ellipse at 50% 110%, #5a1a05, #120402 60%, #050101); }
+.ambient-embers i { inset-block-end: -2vh; inset-inline-start: var(--x); inline-size: 5px; block-size: 5px; border-radius: 50%;
+  background: #ffb347; box-shadow: 0 0 10px #ff7b1c; animation: ember-rise var(--t) ease-in var(--d) infinite; }
+@keyframes ember-rise { to { transform: translate(4vw, -105vh); opacity: 0; } }
+.saver-weather { margin: 0.4rem 0 0; font-size: 1.6rem; text-shadow: 0 2px 8px #000; }
+.saver-weather strong { font-size: 2.6rem; margin-inline-end: 0.4rem; }
+.screensaver.saver-anime .screensaver-clock, .screensaver.saver-ambient .screensaver-clock { text-shadow: 0 2px 10px rgb(0 0 0 / 0.7); }
+[data-motion="off"] .scene-petal, [data-motion="off"] .ambient-scene i, [data-motion="reduced"] .scene-petal { animation: none; }
+.hub-cyan { background: #38e1ff; } .hub-violet { background: #a98bff; } .hub-amber { background: #ffc45c; }
+.hub-lime { background: #9dff6b; } .hub-rose { background: #ff7fa8; } .hub-sky { background: #7fc8ff; }

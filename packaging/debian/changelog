@@ -1,3 +1,23 @@
+control-os (0.8.3) unstable; urgency=medium
+
+  * Sleep timer: 15/30/60/120 minutes and Add 15 min; standby turns the
+    picture off with POST /sys/display (xset dpms) and on again on wake.
+    Recommends: x11-xserver-utils.
+  * Screensaver: anime-style art (original SVG scenes in
+    ui/core/scenes.js), ambient scenes, weather, and your photos (GET
+    /sys/photos lists ~/Pictures and USB drives).
+  * Ambient Mode (Settings > Ambient Mode): scene, clock/weather/none,
+    brightness, start now, and use when idle.
+  * Parental controls: maximum app rating (Everyone/Teen/no limit)
+    enforced by the PIN on every profile; Kids viewing hours (may cross
+    midnight) enforced when opening apps and videos.
+  * People (Settings > People): up to six people on the Main profile, each
+    with their own settings, apps, Home, app data, store versions, Ambient
+    settings, watch history, and recommendations; switching swaps the
+    stored data and restarts the interface.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Fri, 04 Dec 2026 21:00:00 -0500
+
 control-os (0.8.2) unstable; urgency=medium
 
   * HDMI devices (Settings > HDMI devices): connectors, EDID name, maker,

@@ -453,7 +453,7 @@ Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the 
 
 ```sh
 packaging/build-deb.sh     # writes dist/control-os_<version>_all.deb; needs dpkg-deb and gzip, downloads nothing
-sudo apt install ./dist/control-os_0.8.2_all.deb
+sudo apt install ./dist/control-os_0.8.3_all.deb
 ```
 
 The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser, `xdotool | wmctrl`, and a terminal emulator (`xterm | x-terminal-emulator`, for the Terminal app), and suggests `openbox`. Devices that must not offer a system terminal can leave the terminal out and start the bridge with `--no-terminal` (or set `CONTROL_NO_TERMINAL=1` for the session); the Terminal app then offers only its sandboxed Control Shell. It installs:
@@ -518,6 +518,8 @@ The launch bridge answers `GET /sys/<name>` and `POST /sys/<name>` for the servi
 | `bluetooth` | `bluetoothctl show/devices [Paired]/info/power/--timeout 10 scan on/pair/trust/connect/disconnect/remove` with a NoInputNoOutput agent | Recommends: bluez |
 | `hdmi` | Reads `/sys/class/drm/card*-{HDMI,DP,eDP,DVI}-*/{status,edid,modes}` (`CONTROL_DRM_ROOT` for tests) and `aplay -l`; lists the CEC devices from the last scan | alsa-utils |
 | `cec` | `cec-client -l`; `cec-client -s -d 1` with one command on stdin: `scan`, `on 0`, `standby 0`, `as`, `standby f`, `volup`, `voldown`, `mute`, `tx 4F:86:AB:CD` (Set Stream Path); settings in `cec.json` | Recommends: cec-utils |
+| `display` | `xset dpms force off` for standby; `xset dpms force on` and `xset s reset` on wake | Recommends: x11-xserver-utils |
+| `photos` | Lists pictures in `~/Pictures`, `/media/$USER`, `/run/media/$USER` (and `CONTROL_MEDIA_ROOTS`), newest first, at most 200; the interface shows them through `/sys/file` | none |
 <!-- end system services -->
 
 ## 12. Testing checklist

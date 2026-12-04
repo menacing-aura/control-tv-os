@@ -1,6 +1,6 @@
 # Control Room TV OS
 
-Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.2 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
+Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.3 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -72,6 +72,14 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | Game Hub | Practice remote navigation or open the simulated input selector. |
 | App Store | Browse, install, open, and uninstall apps from the Control Room TV OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
+
+## New in 0.8.3
+
+- **Sleep timer.** 15, 30, or 60 minutes or 2 hours, plus Add 15 min while it runs. On a Control Room TV OS device, standby now really turns the picture off (and the TV too, with HDMI-CEC), and it comes back with Home.
+- **Screensaver styles.** Besides the robot core, photos, and clock: original anime-style art (three hand-drawn-in-code scenes), ambient scenes, a weather screen, and a slideshow of your own photos from Pictures and USB drives.
+- **Ambient Mode.** Settings › Ambient Mode starts a calm full-screen scene (aurora, ocean, embers, anime art, or your photos) with the clock, the clock and weather, or nothing, at full, dim, or very dim brightness, and can replace the screensaver when the TV is idle.
+- **Parental controls: ratings and viewing hours.** Every App Store app has a rating; choose Up to Everyone or Up to Teen and anything above asks for the PIN. Kids viewing hours keep apps and videos closed outside the hours you choose, next to the daily screen-time limit.
+- **People.** Settings › People gives everyone in the house their own Main profile: apps, Home, favorites, settings, watch history, and For You picks based on what they open and watch. Switching restarts the interface with that person's things; Kids, Guest, and Parental controls are shared.
 
 ## New in 0.8.2
 
@@ -369,14 +377,14 @@ See [docs/FLASHING.md](docs/FLASHING.md) for flashing, boot keys, safe graphics,
 Control Room TV OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.8.2_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.8.3_all.deb
 packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.8.2_all.deb
+sudo apt install ./dist/control-os_0.8.3_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

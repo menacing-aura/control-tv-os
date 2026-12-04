@@ -287,11 +287,11 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control Room TV OS', 'info', `
       <div class="about"><span class="about-logo" role="img" aria-label="Control Room TV OS by Conake Studio">${logoLockup()}</span>
-        <strong>Control Room TV OS</strong><p>by Conake Studios</p><p>Version 0.8.2 Development Preview</p>
+        <strong>Control Room TV OS</strong><p>by Conake Studios</p><p>Version 0.8.3 Development Preview</p>
         <p class="about-credit">© 2026 Conake Studios. All rights reserved.</p>
         <p class="about-credit">Control Room TV OS design by Conake Studio</p>
       </div>
-      ${actions(actionButton('whats-new', '0.8.2', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
+      ${actions(actionButton('whats-new', '0.8.3', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
   }
 
   const item = settingsCategories.find(({ id: key }) => key === id);
@@ -322,8 +322,8 @@ function settings(id, state, values) {
 function sleep(values) {
   return detail('Sleep timer', 'clock', `<p class="panel-copy">The preview enters standby when the timer ends.</p>
     <p class="panel-note">${boundText(values, 'timer')}</p>
-    ${actions(...[15, 30, 60, 90].map((minutes) => actionButton('set-sleep', minutes, `${minutes} min`, 'clock')))}
-    ${actions(actionButton('set-sleep', 'off', 'Turn off', 'close'))}
+    ${actions(...[15, 30, 60, 120].map((minutes) => actionButton('set-sleep', minutes, minutes === 120 ? '2 hours' : `${minutes} min`, 'clock')))}
+    ${actions(actionButton('set-sleep', 'extend', 'Add 15 min', 'clock'), actionButton('set-sleep', 'off', 'Turn off', 'close'))}
     <p class="panel-note">A notification appears one minute before standby.</p>`, { width: 'wide-panel' });
 }
 
@@ -424,6 +424,7 @@ function parentalPanel(state) {
       <div class="parental-grid">${rows.join('')}</div>
     </section>
     ${kidsTimeGroup(state)}
+    ${actions(actionButton('hub-open', 'parental-plus', 'Ratings & viewing hours', 'clock', false))}
     ${actions(actionButton('parental-change', 'change', 'Change PIN', 'refresh'), actionButton('parental-off', 'off', 'Turn off', 'close'),
       actionButton('close', 'done', 'Done', 'check', true))}
     ${note}`, { width: 'guide-panel', kind: 'parental-panel' });

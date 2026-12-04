@@ -54,7 +54,7 @@ function defaultStorage() {
   }
 }
 
-const empty = Object.freeze({ hash: '', salt: '', apps: [], store: true, terminal: true });
+const empty = Object.freeze({ hash: '', salt: '', apps: [], store: true, terminal: true, maxRating: 'M', hours: Object.freeze({ on: false, from: '07:00', to: '20:00' }) });
 
 function read(storage) {
   try {
@@ -66,13 +66,33 @@ function read(storage) {
       apps: Array.isArray(saved.apps) ? saved.apps.filter((id) => typeof id === 'string').slice(0, 64) : [],
       store: saved.store !== false,
       terminal: saved.terminal !== false,
+      // 0.8.3: apps rated above maxRating ask for the PIN; Kids may only watch between hours.from and hours.to.
+      maxRating: ['E', 'T', 'M'].includes(saved.maxRating) ? saved.maxRating : 'M',
+      hours: normalizeHours(saved.hours),
     };
   } catch {
     return { ...empty };
   }
 }
 
-export function createParental({ storage = defaultStorage() } = {}) {
+const ratingOrder = ['E', 'T', 'M'];
+export function normalizeHours(value) {
+  const time = (text, fallback) => (typeof text === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(text) ? text : fallback);
+  return { on: value?.on === true, from: time(value?.from, '07:00'), to: time(value?.to, '20:00') };
+}
+// Whether a clock time (a Date) falls inside the allowed hours; a window may cross midnight.
+export function withinHours(hours, now = new Date()) {
+  if (!hours?.on) return true;
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const [fh, fm] = hours.from.split(':').map(Number);
+  const [th, tm] = hours.to.split(':').map(Number);
+  const from = fh * 60 + fm;
+  const to = th * 60 + tm;
+  return from <= to ? minutes >= from && minutes < to : minutes >= from || minutes < to;
+}
+export const ratingAbove = (rating, limit) => ratingOrder.indexOf(rating) > ratingOrder.indexOf(limit);
+
+export function createParental({ storage = defaultStorage(), ratingOf = () => 'E' } = {}) {
   let config = read(storage);
   let unlocked = false;
 
@@ -94,7 +114,22 @@ export function createParental({ storage = defaultStorage() } = {}) {
     // Whether opening this app needs the PIN right now.
     blocks(id) {
       if (!config.hash || unlocked) return false;
-      return (id === 'app-store' && config.store) || (id === 'store-terminal' && config.terminal) || config.apps.includes(id);
+      return (id === 'app-store' && config.store) || (id === 'store-terminal' && config.terminal) || config.apps.includes(id)
+        || ratingAbove(ratingOf(id), config.maxRating);
+    },
+    rating: () => config.maxRating ?? 'M',
+    hours: () => ({ ...(config.hours ?? normalizeHours()) }),
+    setRating(value) {
+      if (!config.hash || !ratingOrder.includes(value)) return false;
+      config.maxRating = value;
+      persist();
+      return true;
+    },
+    setHours(patch) {
+      if (!config.hash) return false;
+      config.hours = normalizeHours({ ...(config.hours ?? normalizeHours()), ...patch });
+      persist();
+      return true;
     },
     // Whether this app is on the lock list at all, unlocked or not.
     covers(id) {
