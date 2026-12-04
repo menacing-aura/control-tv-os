@@ -63,7 +63,7 @@ The TV maker can choose other apps for the color buttons. The Remote guide on th
 
 ## In streaming apps and Browser pages
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, and Browser pages run in their own full-screen browser window, so their own controls apply: arrows, Enter, and Back (Esc) move around inside the service.
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, and Browser pages run in their own full-screen browser window, so their own controls apply: arrows, Enter, and Back (Esc) move around inside the service.
 
 To come back to Control OS:
 
@@ -81,6 +81,10 @@ With only a remote, choose **Control Shell** on the Terminal screen (it opens by
 - **Snake, Tile Merge:** press Enter to play, the arrows to steer or slide, Enter or Esc to pause.
 - **Four in a Row:** Left and Right choose a column, Enter drops a disc, or press 1–7. Up and Down leave the board.
 - **Trivia Night:** the arrows and Enter choose an answer, or press 1–4.
+- **Block Drop:** Enter plays or pauses. Left and Right move the piece, Up rotates it, Down drops it faster.
+- **Mech Pong:** Enter serves or pauses. Against the robot, Up and Down move your paddle. With two players, the left player uses W and S or Channel + and −, and the right player uses Up and Down.
+- **Sudoku:** the arrows move between cells and the number keys fill them (0, Backspace, or Delete clears; N toggles notes). With only a remote, press Enter on a cell, pick a number on the pad, and Back returns to the board.
+- **World Clock** (utility): **Edit cities**, then Enter adds or removes a city, up to six. Back closes the list.
 
 ## Check a remote
 

@@ -15,12 +15,14 @@ import * as pong from './pong.js';
 import * as radio from './radio.js';
 import * as snake from './snake.js';
 import * as streaming from './streaming.js';
+import * as sudoku from './sudoku.js';
 import * as sysinfo from './sysinfo.js';
 import * as terminal from './terminal.js';
 import * as trivia from './trivia.js';
 import * as weather from './weather.js';
+import * as worldclock from './worldclock.js';
 
 // Each store app module exports render(context) for its markup and mount(context) for its behavior.
 export const appModules = {
-  ambient, blackjack, blockdrop, breathe, calculator, circuit, clock, converter, four, merge, netcheck, notes, paint, pong, radio, snake, streaming, sysinfo, terminal, trivia, weather,
+  ambient, blackjack, blockdrop, breathe, calculator, circuit, clock, converter, four, merge, netcheck, notes, paint, pong, radio, snake, streaming, sudoku, sysinfo, terminal, trivia, weather, worldclock,
 };

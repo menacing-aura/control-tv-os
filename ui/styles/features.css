@@ -352,3 +352,62 @@
   border-radius: 0;
   clip-path: polygon(0.55rem 0, 100% 0, 100% calc(100% - 0.55rem), calc(100% - 0.55rem) 100%, 0 100%, 0 0.55rem);
 }
+.wclock-app { inline-size: min(100%, 88rem); }
+.wclock-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; inline-size: 100%; }
+.wclock-card { display: flex; align-items: center; gap: 1.3rem; padding: 1.1rem 1.3rem; background: linear-gradient(145deg, #0d1a29, #070d15); border: 1px solid #38e1ff2e; border-radius: 0.5rem; }
+.wclock-card[data-daylight="night"] { background: linear-gradient(145deg, #0a1120, #05080f); }
+.wclock-dial { flex: none; inline-size: 7rem; block-size: 7rem; }
+.wclock-rim { fill: #070d15; stroke: #38e1ff55; stroke-width: 1.5; }
+.wclock-card[data-daylight="day"] .wclock-rim { fill: #0e2033; }
+.wclock-ticks line { stroke: #8fa3bb; stroke-width: 1.4; stroke-linecap: round; }
+.wclock-ticks .wclock-major { stroke: var(--accent, #38e1ff); stroke-width: 2.6; }
+.wclock-hour { stroke: #e7f4ff; stroke-width: 4; stroke-linecap: round; }
+.wclock-minute { stroke: #e7f4ff; stroke-width: 2.6; stroke-linecap: round; }
+.wclock-second { stroke: #ff7f8e; stroke-width: 1.2; stroke-linecap: round; }
+.wclock-hub { fill: var(--accent, #38e1ff); }
+.wclock-no-seconds .wclock-second { display: none; }
+.wclock-copy { display: grid; gap: 0.25rem; min-inline-size: 0; }
+.wclock-copy h3 { margin: 0; color: var(--muted); font-size: 1.15rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.wclock-time { color: var(--text); font-size: 2.1rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap; }
+.wclock-meta { color: var(--muted); font-size: 1rem; }
+.wclock-picker { display: grid; gap: 0.7rem; inline-size: 100%; }
+.wclock-picker-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem; }
+.wclock-city { text-align: center; }
+.wclock-city[aria-pressed="true"]::before { content: '✓ '; }
+:root[data-motion="full"] .wclock-card { animation: wclock-in 0.3s ease both; }
+@keyframes wclock-in { from { opacity: 0; translate: 0 0.6rem; } }
+
+.sudoku-app { inline-size: min(100%, 72rem); }
+.sudoku-layout { display: flex; gap: 2rem; align-items: flex-start; justify-content: center; }
+.sudoku-app { --cell: min(3.6rem, 5.7vh); }
+.sudoku-board { display: grid; grid-template-columns: repeat(9, var(--cell)); padding: 0.35rem; background: #38e1ff66; gap: 1px; border: 2px solid var(--accent, #38e1ff); }
+.sudoku-row { display: contents; }
+.sudoku-cell {
+  position: relative; display: grid; place-items: center; block-size: var(--cell); padding: 0;
+  color: var(--accent, #38e1ff); font: inherit; font-size: calc(var(--cell) * 0.52); font-weight: 600;
+  background: #08111c; border: 0; border-radius: 0;
+}
+.sudoku-cell[data-column="2"], .sudoku-cell[data-column="5"] { margin-inline-end: 0.25rem; }
+.sudoku-row:nth-child(3) .sudoku-cell, .sudoku-row:nth-child(6) .sudoku-cell { margin-block-end: 0.25rem; }
+.sudoku-cell[data-given] { color: #e7f4ff; background: #0c1826; }
+.sudoku-cell.is-peer { background: #0f2032; }
+.sudoku-cell.is-same { background: #134058; }
+.sudoku-cell.is-selected { background: #1a4f6b; }
+.sudoku-cell.is-wrong { color: #ff8f86; background: #3a141c; }
+.sudoku-cell:focus { outline: 3px solid var(--accent, #38e1ff); outline-offset: -3px; z-index: 1; }
+.sudoku-value:empty { display: none; }
+.sudoku-notes { position: absolute; inset: 0.2rem; display: grid; grid-template-columns: repeat(3, 1fr); color: #9fb8d0; font-size: calc(var(--cell) * 0.24); font-weight: 500; line-height: 1; }
+.sudoku-notes i { display: grid; place-items: center; font-style: normal; }
+.sudoku-notes:empty { display: none; }
+.sudoku-side { display: grid; gap: 1rem; inline-size: 19rem; }
+.sudoku-pad { display: grid; gap: 0.5rem; }
+.sudoku-pad-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.sudoku-digit { min-block-size: min(3.6rem, 6vh); font-size: 1.6rem; font-weight: 600; }
+.sudoku-erase { grid-column: 1 / -1; font-size: 1.1rem; }
+.sudoku-tools { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.sudoku-notes-mode .sudoku-digit:not(.sudoku-erase) { color: #9fb8d0; font-size: 1.2rem; font-style: italic; }
+.sudoku-notes-mode [data-action="sudoku-notes"] { color: #04121c; background: var(--accent, #38e1ff); }
+:root[data-motion="full"] .sudoku-board.is-solved .sudoku-cell { animation: sudoku-solved 0.6s ease calc((var(--d, 0)) * 1ms) both; }
+:root[data-motion="reduced"] .sudoku-board.is-solved { box-shadow: 0 0 0 3px #5ef2b3; }
+.sudoku-board.is-solved .sudoku-cell { color: #5ef2b3; }
+@keyframes sudoku-solved { 50% { background: #1d5a49; } }

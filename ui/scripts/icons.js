@@ -86,6 +86,8 @@ const drawings = {
   circuit: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/><path d="M11 7.5h4.5a1 1 0 0 1 1 1V13M13 16.5H8.5a1 1 0 0 1-1-1V11"/><circle cx="16.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="7.5" cy="16.5" r="1" fill="currentColor" stroke="none"/>',
   blocks: '<path d="M9.5 3.5h5v5h-5zM4.5 15.5h5v5h-5zm5 0h5v5h-5zm5 0h5v5h-5zm0-5h5v5h-5z"/>',
   pong: '<path d="M3.5 7v6m17-2v6"/><path d="M12 3.5v2m0 3v2m0 3v2m0 3v2" stroke-width="1.2"/><path d="m15.5 9.5 1.5 1.5-1.5 1.5L14 11z" fill="currentColor"/>',
+  sudoku: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M9.2 3.5v17m5.6-17v17M3.5 9.2h17m-17 5.6h17"/><path d="M5.6 5.4h1.6l-1.2 2.4M16.6 16.6h1.6m-.8-1v2.4" stroke-width="1.2"/>',
+  'world-clock': '<circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18" opacity=".45"/><path d="M12 7.5V12l3 2" stroke-width="2"/>',
   refresh: '<path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/>',
 };
 

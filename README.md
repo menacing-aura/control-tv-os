@@ -104,7 +104,7 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 
 ### Store apps
 
-The App Store catalog has 33 apps, alongside the 8 included with Control OS.
+The App Store catalog has 40 apps, alongside the 8 included with Control OS.
 
 | App | Category | What you can do |
 | --- | --- | --- |
@@ -123,6 +123,9 @@ The App Store catalog has 33 apps, alongside the 8 included with Control OS.
 | HBO Max | Entertainment · Streaming | Opens HBO Max (`hbomax.com`) with your own plan. Search finds it as Max too. Needs DRM. |
 | Paramount+ | Entertainment · Streaming | Opens Paramount+ (`paramountplus.com`) with your own plan. Needs DRM. |
 | Apple TV | Entertainment · Streaming | Opens Apple TV on the web (`tv.apple.com`) with your own Apple Account. Needs DRM. |
+| YouTube Music | Entertainment · Streaming | Opens YouTube Music (`music.youtube.com`) with your own Google account. Free with ads, or ad-free with Premium. |
+| Kick | Entertainment · Streaming | Opens Kick (`kick.com`) for live channels. Watching needs no account. |
+| SoundCloud | Entertainment · Streaming | Opens SoundCloud (`soundcloud.com`) for tracks and mixes. Listening is free; your own account is optional. |
 | Night Radio | Entertainment | Play the bundled late-night station with a live audio visualizer. Follows system volume and mute. |
 | Ambient | Entertainment | Show a slow landscape slideshow with a clock. Previous and Next change the scene. Full screen hides the bars; Esc exits it. |
 | Snake | Gaming | Press Enter to play, steer with the arrow keys, and press Enter or Esc to pause. Best score is saved per profile. |
@@ -130,8 +133,12 @@ The App Store catalog has 33 apps, alongside the 8 included with Control OS.
 | Trivia Night | Gaming | Ten multiple-choice questions per round from 50 original questions in eight topics. Answer with the arrows and Enter or with 1–4. Best round saved per profile. |
 | Circuit Match | Gaming | A 4×4 memory game with robot and circuit symbols. Arrows move, Enter flips. Best game (fewest moves) saved per profile. |
 | Blackjack 21 | Gaming | Blackjack against the dealer with pretend chips (no money). Hit, Stand, or Double with the arrows and Enter; dealer stands on 17, blackjack pays 3:2. Chips, high chips, and best winning streak saved per profile. |
+| Block Drop | Gaming | A falling-block puzzle. Left and Right move, Up rotates, Down drops faster, Enter pauses. Levels speed up every ten rows. Best score saved per profile. |
+| Mech Pong | Gaming | Paddle tennis against an easy, normal, or hard robot (Up and Down), or two players on one remote or keyboard (W/S or Channel +/− and Up/Down). First to 7. Record and best streak against the robot saved per profile. |
+| Sudoku | Gaming | A new puzzle with one solution every game, at Easy, Medium, or Hard. Number keys fill cells, or press Enter and use the on-screen pad. Notes mode and Check. Game in progress and best time per level saved per profile. |
 | Four in a Row | Gaming | Drop discs against an easy or hard computer opponent. Left and Right choose a column, Enter drops, or press 1–7. Wins, losses, and draws saved per profile. |
 | Clock & Timers | Utilities | World clock, stopwatch with laps, and a countdown timer that notifies you when it ends. |
+| World Clock | Utilities | Up to six of 24 cities, each with an analog dial, digital time, day, and UTC offset from the browser’s time zone data. Cities saved per profile. |
 | Calculator | Utilities | Remote-friendly keypad. Number keys, `*`, `/`, and `=` also work; `+` and `−` keep adjusting volume. Try 9 + 10. |
 
 **Easter egg.** Ask Control OS what 9 + 10 is: Calculator and Search both say 21 (nineteen, actually), and pressing 9, 1, 0 quickly on Home makes the robot core flash 21. It stays still with animations Reduced or Off. Turn it off in **Settings › System › Easter eggs**.
@@ -166,12 +173,12 @@ Up and Down recall earlier commands, Tab completes commands and app names, Esc c
 
 ### Streaming apps
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, and Apple TV are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, and SoundCloud are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
 
 - **On a Control OS device** (started with `scripts/control-os-session.sh`), the [launch bridge](#linux-launcher) opens the service full screen in its own Chromium or Chrome window.
 - **In the browser preview**, the service opens in a new window. If the browser blocks the pop-up, a notification appears and the launch screen focuses an **Open** button that tries again. You can also allow pop-ups for the preview.
 
-Press **Back** on the launch screen to return to Control OS, or **Open again** to bring the service back. In the TV session, **Home** on the remote closes the service window and returns to the start screen. The apps need an internet connection and, except for watching Twitch, Pluto TV, and Tubi, your own account or subscription. Control OS never sees your sign-in. Tiles use original artwork; the service names are trademarks of their owners, and Control OS is not affiliated with any of them.
+Press **Back** on the launch screen to return to Control OS, or **Open again** to bring the service back. In the TV session, **Home** on the remote closes the service window and returns to the start screen. The apps need an internet connection and, except for watching Twitch, Kick, Pluto TV, and Tubi and listening on YouTube Music and SoundCloud, your own account or subscription. Control OS never sees your sign-in. Tiles use original artwork; the service names are trademarks of their owners, and Control OS is not affiliated with any of them.
 
 Notes:
 
