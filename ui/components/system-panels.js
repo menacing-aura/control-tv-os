@@ -287,11 +287,11 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control Room TV OS', 'info', `
       <div class="about"><span class="about-logo" role="img" aria-label="Control Room TV OS by Conake Studio">${logoLockup()}</span>
-        <strong>Control Room TV OS</strong><p>by Conake Studios</p><p>Version 0.8.3 Development Preview</p>
+        <strong>Control Room TV OS</strong><p>by Conake Studios</p><p>Version 0.8.4 Development Preview</p>
         <p class="about-credit">© 2026 Conake Studios. All rights reserved.</p>
         <p class="about-credit">Control Room TV OS design by Conake Studio</p>
       </div>
-      ${actions(actionButton('whats-new', '0.8.3', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
+      ${actions(actionButton('whats-new', '0.8.4', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
   }
 
   const item = settingsCategories.find(({ id: key }) => key === id);

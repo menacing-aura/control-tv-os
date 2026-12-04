@@ -1,0 +1,4 @@
+# Control Room TV OS: members of the control-os group may install Control Room TV OS updates they
+# downloaded (Settings › System updates), without a password. The helper accepts only control-os
+# packages from the caller's own ~/.local/share/control-os/updates folder.
+%control-os ALL=(root) NOPASSWD: /usr/share/control-os/scripts/control-update.sh

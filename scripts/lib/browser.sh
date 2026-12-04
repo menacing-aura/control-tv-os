@@ -71,6 +71,8 @@ profile_dir() {
     snap-chromium) base="$HOME/snap/chromium/common/control-os/profiles" ;;
     *) base="$(data_dir)/profiles" ;;
   esac
+  # 0.8.4 Guest Mode: during a guest session apps get separate profiles that are deleted when it ends.
+  [[ -f "$(data_dir)/guest-session" ]] && base="${base%/profiles}/guest-profiles"
   printf '%s/%s\n' "$base" "$1"
 }
 

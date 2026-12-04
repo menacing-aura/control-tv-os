@@ -4,20 +4,25 @@ The bridge (scripts/launch-bridge.py, 127.0.0.1 only) hands GET /sys/<name>?... 
 {json} here. Each module answers with (status, json). Only the names in ROUTES exist. The one network-
 facing piece, the phone remote (remote.py), is off until the user turns it on.
 """
-from . import android, bluetooth, cast, cec, display, hdmi, photos, input as keyboard_input, network, remote, search, voice
+from . import android, backup, bluetooth, cast, cec, display, guest, hdmi, photos, storage, sync, updates, input as keyboard_input, network, remote, search, voice
 
 ROUTES = {
     "android": android,
+    "backup": backup,
     "bluetooth": bluetooth,
     "cast": cast,
     "cec": cec,
     "display": display,
+    "guest": guest,
     "hdmi": hdmi,
     "input": keyboard_input,
     "network": network,
     "photos": photos,
     "remote": remote,
     "search": search,
+    "storage": storage,
+    "sync": sync,
+    "updates": updates,
     "voice": voice,
 }
 
@@ -48,3 +53,4 @@ def start():
     """Things that come back on by themselves when the bridge starts (a phone remote left on)."""
     remote.autostart()
     cast.autostart()
+    guest.autostart()

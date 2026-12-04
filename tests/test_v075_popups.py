@@ -62,7 +62,7 @@ class Package(unittest.TestCase):
         self.assertEqual(installed.read_bytes(), POLICY.read_bytes())
 
     def test_policy_is_a_conffile(self):
-        self.assertEqual((self.root / "DEBIAN" / "conffiles").read_text().split(), ["/" + INSTALLED])
+        self.assertEqual((self.root / "DEBIAN" / "conffiles").read_text().split(), ["/" + INSTALLED, "/etc/sudoers.d/control-os"])
 
 
 class KioskFlags(unittest.TestCase):

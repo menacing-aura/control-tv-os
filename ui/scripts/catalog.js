@@ -64,6 +64,11 @@ export const settingsCategories = [
   { id: 'hub:split', title: 'Split screen', description: 'Two videos side by side.', icon: 'tiles' },
   { id: 'hub:accounts', title: 'People', description: 'Each person gets their own apps, settings, history, and picks.', icon: 'profile' },
   { id: 'hub:ambient', title: 'Ambient Mode', description: 'Art, scenes, your photos, time, and weather.', icon: 'sparkle' },
+  { id: 'hub:guest', title: 'Guest Mode', description: 'A temporary session that clears itself, sign-ins included.', icon: 'profile' },
+  { id: 'hub:sync', title: 'Cloud Sync', description: 'Keep your TVs in step through your own folder or WebDAV.', icon: 'refresh' },
+  { id: 'hub:backup', title: 'Backup & Restore', description: 'Save your whole setup and bring it back.', icon: 'download' },
+  { id: 'hub:updates', title: 'System updates', description: 'Check, download, install, and roll back updates.', icon: 'download' },
+  { id: 'hub:storage-manager', title: 'Storage Manager', description: 'What uses space, and cleaning caches and downloads.', icon: 'storage' },
   { id: 'hub:android', title: 'Android apps', description: 'Install and open Android apps where this TV supports them.', icon: 'apps' },
   { id: 'about', title: 'About Control OS', description: 'Control OS version information.', icon: 'info' },
 ];

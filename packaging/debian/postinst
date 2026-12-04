@@ -2,6 +2,10 @@
 set -e
 
 if [ "$1" = "configure" ]; then
+    # 0.8.4: members of this group may install Control Room TV OS updates (/etc/sudoers.d/control-os).
+    if ! getent group control-os >/dev/null 2>&1 && command -v addgroup >/dev/null 2>&1; then
+        addgroup --system control-os >/dev/null || true
+    fi
     if command -v update-desktop-database >/dev/null 2>&1; then
         update-desktop-database -q /usr/share/applications || true
     fi

@@ -453,7 +453,7 @@ Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the 
 
 ```sh
 packaging/build-deb.sh     # writes dist/control-os_<version>_all.deb; needs dpkg-deb and gzip, downloads nothing
-sudo apt install ./dist/control-os_0.8.3_all.deb
+sudo apt install ./dist/control-os_0.8.4_all.deb
 ```
 
 The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser, `xdotool | wmctrl`, and a terminal emulator (`xterm | x-terminal-emulator`, for the Terminal app), and suggests `openbox`. Devices that must not offer a system terminal can leave the terminal out and start the bridge with `--no-terminal` (or set `CONTROL_NO_TERMINAL=1` for the session); the Terminal app then offers only its sandboxed Control Shell. It installs:
@@ -520,6 +520,11 @@ The launch bridge answers `GET /sys/<name>` and `POST /sys/<name>` for the servi
 | `cec` | `cec-client -l`; `cec-client -s -d 1` with one command on stdin: `scan`, `on 0`, `standby 0`, `as`, `standby f`, `volup`, `voldown`, `mute`, `tx 4F:86:AB:CD` (Set Stream Path); settings in `cec.json` | Recommends: cec-utils |
 | `display` | `xset dpms force off` for standby; `xset dpms force on` and `xset s reset` on wake | Recommends: x11-xserver-utils |
 | `photos` | Lists pictures in `~/Pictures`, `/media/$USER`, `/run/media/$USER` (and `CONTROL_MEDIA_ROOTS`), newest first, at most 200; the interface shows them through `/sys/file` | none |
+| `guest` | Writes `$XDG_DATA_HOME/control-os/guest-session`; `scripts/lib/browser.sh` then uses `guest-profiles`; ending removes them (also at bridge start) | none |
+| `sync` | Reads and writes `control-room-sync.json` in a folder inside the media folders or on a WebDAV server (GET/PUT with Basic auth); settings in `sync.json` (0600) | none |
+| `backup` | Snapshots in `$XDG_DATA_HOME/control-os/backups/*.json` (0600, newest 10); USB copies `ControlRoomTVOS-backup-*.json` on `/media/$USER/*` | none |
+| `updates` | GitHub releases API, https download with `.sha256` check into `$XDG_DATA_HOME/control-os/updates`; `sudo -n scripts/control-update.sh install <deb>` (`apt-get install --allow-downgrades`); `apt list --upgradable` | sudo, /etc/sudoers.d/control-os, group control-os |
+| `storage` | `df -B1`, folder sizes, deletes Chromium cache folders inside the Control Room TV OS profiles, `~/.cache/thumbnails`, Trash, `~/Downloads`, older update packages | none |
 <!-- end system services -->
 
 ## 12. Testing checklist

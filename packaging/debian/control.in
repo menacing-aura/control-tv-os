@@ -7,7 +7,7 @@ Depends: python3
 Recommends: google-chrome-stable | chromium | chromium-browser, xdotool | wmctrl, xterm | x-terminal-emulator, network-manager,
  alsa-utils, pocketsphinx, pocketsphinx-en-us, qrencode, bluez, uxplay, gmediarender,
  gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav, iputils-ping,
- cec-utils, x11-xserver-utils
+ cec-utils, x11-xserver-utils, sudo
 Suggests: openbox, libnotify-bin, cage
 Section: video
 Priority: optional

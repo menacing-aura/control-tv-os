@@ -33,6 +33,7 @@ import { createHdmiWatcher, features082 } from '../components/hub-082.js';
 import { createPip } from '../core/pip.js';
 import { features083, readAmbient } from '../components/hub-083.js';
 import { createPeople, recommend } from '../core/people.js';
+import { features084, guestLength, runSync, syncAutoKey } from '../components/hub-084.js';
 import { searchExtras } from '../components/universal-search.js';
 import { storeApps } from '../store/catalog.js';
 import {
@@ -150,6 +151,52 @@ const wifi = createWifi({ notify: (...args) => notify(...args), focus: (node) =>
 // ---------- 0.8: system panels (ui/core/hub.js) ----------
 // What the system panels, voice commands, and the phone remote may do in the interface.
 const people = createPeople();
+// 0.8.4 Guest Mode: a timed, self-cleaning session (scripts/controlsys/guest.py deletes guest sign-ins).
+let guestEndsAt = 0;
+function startGuestSession() {
+  const minutes = guestLength();
+  guestEndsAt = minutes ? Date.now() + minutes * 60_000 : 0;
+  if (onDevice()) void sys('guest', { action: 'start', minutes });
+}
+function endGuestSession() {
+  guestEndsAt = 0;
+  if (onDevice()) void sys('guest', { action: 'end' });
+}
+setInterval(() => {
+  if (store.get().profile === 'guest' && guestEndsAt && Date.now() > guestEndsAt) {
+    selectProfile('main', null);
+    notify('Guest session ended', { detail: 'Everything the guest did was cleared.', icon: 'profile', key: 'guest' });
+  }
+}, 20_000);
+if (onDevice() && store.get().profile === 'guest') {
+  void sys('guest').then((state) => {
+    if (state.active) guestEndsAt = state.endsAt ? state.endsAt * 1000 : 0;
+    else startGuestSession();
+  });
+}
+// 0.8.4 Cloud Sync every 15 minutes when it is on; settings from another TV apply on Home.
+let syncPending = false;
+async function autoSync() {
+  if (!onDevice() || globalThis.localStorage?.getItem(syncAutoKey) !== 'on' || store.get().profile !== 'main') return;
+  const result = await runSync({ name: people.active()?.name ?? 'TV' });
+  if (result.ok && result.changed) {
+    syncPending = true;
+    notify('Synced from another TV', { detail: 'Applies when you are back on Home.', icon: 'refresh', key: 'sync' });
+  }
+}
+setTimeout(() => void autoSync(), 20_000);
+setInterval(() => void autoSync(), 15 * 60_000);
+setInterval(() => {
+  if (syncPending && !overlays.current() && route.type === 'section' && route.id === 'home') location.reload();
+}, 10_000);
+// 0.8.4 System updates: a daily check when Check daily is on.
+if (onDevice()) {
+  void sys('updates').then(async (state) => {
+    if (!state.auto || Date.now() / 1000 - (state.checked ?? 0) < 86_400) return;
+    const checked = await sys('updates', { action: 'check' }, { timeout: 70_000 });
+    if (checked.available) notify('Update available', { detail: `Control Room TV OS ${checked.latest.version} · Settings › System updates`, icon: 'download', key: 'update' });
+  });
+}
 // Your photos (Pictures and USB drives) for the screensaver and Ambient Mode, refreshed every 30 minutes.
 let myPhotos = [];
 async function loadMyPhotos() {
@@ -189,6 +236,11 @@ const hubHost = {
     return { ...picks, history };
   },
   clearWatchHistory: () => store.updateActivity({ recentMedia: [], playback: {} }),
+  // 0.8.4
+  isGuest: () => store.get().profile === 'guest',
+  guestEndsAt: () => guestEndsAt,
+  selectProfile: (id) => selectProfile(id, null),
+  deviceName: () => people.active()?.name ?? 'TV',
   apps: () => [...allApps(), ...storeApps.filter(({ id }) => !allApps().some((app) => app.id === id))]
     .map(({ id, name, keywords }) => ({ id, name, keywords })),
   titles: () => media.searchItems().map(({ id, title }) => ({ id, title })),
@@ -242,7 +294,7 @@ const hubHost = {
   },
 };
 const hub = createHub({
-  features: [...features080, ...features081, ...features082, ...features083],
+  features: [...features080, ...features081, ...features082, ...features083, ...features084],
   notify: (...args) => notify(...args),
   focus: (node) => remote.focus(node),
   currentNode: () => overlays.current()?.node,
@@ -676,6 +728,11 @@ function setSleep(id) {
 }
 
 function enterStandby(id) {
+  // 0.8.4: standby ends a guest session and clears it.
+  if (store.get().profile === 'guest') {
+    selectProfile('main', null);
+    notify('Guest session ended', { detail: 'Everything the guest did was cleared.', icon: 'profile', key: 'guest' });
+  }
   store.updateSettings({ sleepUntil: 0 });
   pip.stop();
   if (cecSettings.tvPower) cecSend({ action: 'tv-off' });
@@ -1216,7 +1273,9 @@ function selectProfile(id, _trigger, { verified = false } = {}) {
   if (store.get().profile === 'guest') {
     media.clearImports('guest');
     appData.clearGuest();
+    endGuestSession();
   }
+  if (id === 'guest') startGuestSession();
   appStore.reset();
   clearNotifications();
   overlays.take();

@@ -53,7 +53,7 @@ install -m 0644 -- "$root/configs/apps.json" "$app/configs/apps.json"
 install -m 0644 -- "$root/configs/keymap.example.json" "$app/configs/keymap.example.json"
 install -m 0644 -- "$root/system/openbox/rc.xml" "$app/system/openbox/rc.xml"
 install -m 0644 -- "$root/VERSION" "$app/VERSION"
-for script in control-os-session.sh control-os-xsession.sh control-launch.sh control-browse.sh control-terminal.sh control-os-home.sh launch-bridge.py; do
+for script in control-os-session.sh control-os-xsession.sh control-launch.sh control-browse.sh control-terminal.sh control-os-home.sh control-update.sh launch-bridge.py; do
   install -m 0755 -- "$root/scripts/$script" "$app/scripts/$script"
 done
 install -m 0644 -- "$root/scripts/lib/browser.sh" "$app/scripts/lib/browser.sh"
@@ -76,6 +76,10 @@ find "$app/ui" -type f -exec chmod 0644 {} +
 policy=etc/chromium/policies/managed/control-os.json
 mkdir -p -- "$stage/$(dirname -- "$policy")"
 install -m 0644 -- "$root/configs/chromium-policy.json" "$stage/$policy"
+# 0.8.4: members of the control-os group may install downloaded Control Room TV OS updates (Settings ›
+# System updates) through scripts/control-update.sh. The group starts empty; images add the TV user.
+mkdir -p -- "$stage/etc/sudoers.d"
+install -m 0440 -- "$here/sudoers/control-os" "$stage/etc/sudoers.d/control-os"
 
 install -m 0755 -- "$here/bin/control-os" "$stage/usr/bin/control-os"
 install -m 0755 -- "$here/bin/control-os-launch" "$stage/usr/bin/control-os-launch"
@@ -100,7 +104,7 @@ installed_size=$(du -sk --exclude=DEBIAN -- "$stage" | cut -f1)
 sed -e "s/@VERSION@/$version/" -e "s/@INSTALLED_SIZE@/$installed_size/" \
   "$here/debian/control.in" >"$stage/DEBIAN/control"
 (cd "$stage" && find usr -type f -print0 | sort -z | xargs -0 md5sum) >"$stage/DEBIAN/md5sums"
-printf '/%s\n' "$policy" >"$stage/DEBIAN/conffiles"
+printf '/%s\n' "$policy" etc/sudoers.d/control-os >"$stage/DEBIAN/conffiles"
 chmod 0644 "$stage/DEBIAN/control" "$stage/DEBIAN/md5sums" "$stage/DEBIAN/conffiles"
 find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 

@@ -1,6 +1,6 @@
 # Control Room TV OS
 
-Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.3 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
+Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.4 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -72,6 +72,14 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | Game Hub | Practice remote navigation or open the simulated input selector. |
 | App Store | Browse, install, open, and uninstall apps from the Control Room TV OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
+
+## New in 0.8.4
+
+- **Guest Mode, upgraded.** Guest sessions can run until you leave or for 1, 2, or 4 hours. Apps and web pages a guest signs in to open in separate guest profiles, and when the session ends (switching profile, the timer, standby, or a restart) everything the guest did is deleted, sign-ins included.
+- **Cloud Sync.** Opt-in and free: keep profiles, People, settings, favorites, installed apps, and watch progress the same on every Control Room TV OS device you point at the same place, either a folder (a network share, a USB drive, or a folder Syncthing or Nextcloud keeps in step) or your own WebDAV server. Newest change wins, every 15 minutes or on demand. No account with us and no paid service.
+- **Backup & Restore.** Back up your whole setup (profiles, People, Home, apps and their data, watch progress, parental controls, and TV settings) on the TV or to a USB drive, and restore it here or on another TV. In the browser preview, download and restore a backup file.
+- **System Update Center.** Check for updates, read what's new, download (verified against its checksum), install, and roll back to the version you had before. Optionally check daily. Also shows how many system packages have updates.
+- **Storage Manager.** See disk space and what uses it (videos, music, pictures, documents, backups, app data) and clean app caches (sign-ins stay), thumbnails, the trash, the Downloads folder, and old update packages, each with a confirmation.
 
 ## New in 0.8.3
 
@@ -377,14 +385,14 @@ See [docs/FLASHING.md](docs/FLASHING.md) for flashing, boot keys, safe graphics,
 Control Room TV OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.8.3_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.8.4_all.deb
 packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.8.3_all.deb
+sudo apt install ./dist/control-os_0.8.4_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

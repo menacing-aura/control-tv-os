@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs inside the image (chroot) during build-iso.sh, after the overlay/ files are copied in and the
-# control-os .deb is installed. Environment: CONTROL_OS_VERSION (0.8.3), SUITE, MIRROR.
+# control-os .deb is installed. Environment: CONTROL_OS_VERSION (0.8.4), SUITE, MIRROR.
 set -euxo pipefail
 : "${CONTROL_OS_VERSION:?}" "${SUITE:?}"
 V=$CONTROL_OS_VERSION
@@ -92,6 +92,11 @@ hostname:
 EOF
     if grep -q '^doAutologin:' "$users"; then sed -i 's/^doAutologin:.*/doAutologin: true/' "$users"
     else echo 'doAutologin: true' >> "$users"; fi
+    # 0.8.4: the TV user may install Control Room TV OS updates (Settings › System updates) through the
+    # control-os group (/etc/sudoers.d/control-os). Debian's users.conf lists defaultGroups one per line.
+    if grep -q '^defaultGroups:' "$users" && ! grep -q 'control-os' "$users"; then
+      sed -i '/^defaultGroups:/a\    - control-os' "$users"
+    fi
   fi
   # Also install the removable-media boot path (EFI/BOOT/BOOTX64.EFI), which mini PCs that forget
   # their boot entries fall back to

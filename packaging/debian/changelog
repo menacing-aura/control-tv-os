@@ -1,3 +1,28 @@
+control-os (0.8.4) unstable; urgency=medium
+
+  * Guest Mode: POST /sys/guest starts a session (optionally 60/120/240
+    minutes) that makes scripts/lib/browser.sh use guest-profiles; ending
+    it, a timeout, standby, or a bridge restart deletes them.
+  * Cloud Sync (Settings > Cloud Sync): folder or WebDAV target through
+    /sys/sync (password kept in sync.json, 0600, never returned); newest-
+    change-wins merge per stored key in ui/core/sync.js; the parental PIN
+    is not synced.
+  * Backup & Restore: /sys/backup saves snapshots plus device settings to
+    $XDG_DATA_HOME/control-os/backups (newest 10), copies to and restores
+    from USB drives; file download/restore in the browser preview.
+  * System Update Center: GitHub releases of the project
+    (CONTROL_UPDATE_REPO / CONTROL_UPDATE_URL), release notes as
+    changelog, https-only download with .sha256 check, install and
+    rollback through scripts/control-update.sh run with sudo -n; ships
+    /etc/sudoers.d/control-os (conffile) for the control-os group, which
+    postinst creates and the image's installer adds the TV user to.
+    Recommends: sudo.
+  * Storage Manager: df, folder sizes, and cleaning app caches (never
+    sign-ins), thumbnails, trash, Downloads, and old update packages
+    through /sys/storage.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Fri, 04 Dec 2026 22:00:00 -0500
+
 control-os (0.8.3) unstable; urgency=medium
 
   * Sleep timer: 15/30/60/120 minutes and Add 15 min; standby turns the

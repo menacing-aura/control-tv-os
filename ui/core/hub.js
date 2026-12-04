@@ -44,8 +44,8 @@ export const hubCard = (feature, op, arg, title, meta, glyph, pressed = null) =>
 export const row = (...items) => `<div class="action-row hub-row" data-focus-row>${items.join('')}</div>`;
 export const note = (text, kind = '') => `<p class="panel-copy hub-note ${kind}" role="status">${escapeHTML(text)}</p>`;
 export const field = (name, label, value = '', attributes = '') => `<div class="search-field hub-field" data-focus-row>
-  <div class="search-input-wrap"><input type="text" data-hub-field="${name}" aria-label="${escapeHTML(label)}" placeholder="${escapeHTML(label)}"
-  value="${escapeHTML(value)}" autocomplete="off" spellcheck="false" data-focus ${attributes}></div></div>`;
+  <div class="search-input-wrap"><input type="${/type="password"/.test(attributes) ? 'password' : 'text'}" data-hub-field="${name}" aria-label="${escapeHTML(label)}" placeholder="${escapeHTML(label)}"
+  value="${escapeHTML(value)}" autocomplete="off" spellcheck="false" data-focus ${attributes.replace(/type="password"/, '')}></div></div>`;
 export const stat = (label, value) => `<div class="hub-stat"><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></div>`;
 export const unavailable = (text) => `<div class="hub-unavailable" role="status"><strong>Not available here</strong><p>${escapeHTML(text)}</p></div>`;
 

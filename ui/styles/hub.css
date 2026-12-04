@@ -89,3 +89,7 @@
 [data-motion="off"] .scene-petal, [data-motion="off"] .ambient-scene i, [data-motion="reduced"] .scene-petal { animation: none; }
 .hub-cyan { background: #38e1ff; } .hub-violet { background: #a98bff; } .hub-amber { background: #ffc45c; }
 .hub-lime { background: #9dff6b; } .hub-rose { background: #ff7fa8; } .hub-sky { background: #7fc8ff; }
+/* 0.8.4 */
+.hub-notes { max-block-size: 14rem; overflow: auto; margin: 0; padding: 0.7rem; white-space: pre-wrap; font: 0.85rem/1.4 ui-monospace, monospace;
+  background: rgb(8 16 25 / 0.6); border: 1px solid rgb(62 232 255 / 0.18); border-radius: 0.5rem; }
+.hub-disk { display: grid; gap: 0.3rem; }
