@@ -1,6 +1,6 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.2 Development Preview runs in a browser and includes the launcher, Media Center, App Store (42 apps), a remote cursor for web pages, settings, Main/Guest/Kids profiles, Quick settings, a notification center, and full TV-remote support.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.3 Development Preview runs in a browser and includes the launcher, Media Center, App Store (51 apps), a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles, Quick settings, a notification center, and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -73,6 +73,11 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | App Store | Browse, install, open, and uninstall apps from the Control OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
 
+## New in 0.7.3
+
+- **Nine new apps (51 in the App Store).** Launchers for RetroCrush (free classic anime), Dailymotion, Pandora, iHeartRadio, PBS KIDS, YouTube Kids, Kanopy, Fubo, and Haystack News, each with an original tile. Kanopy and Fubo need Widevine DRM. The App Store's Discover page now shows streaming launchers in rows by kind: **Streaming & Web**, **Anime**, **Music & Radio**, **Kids & Family**, and **Live TV, Sports & News**.
+- **On-screen keyboard for web pages.** Press **OK** with the remote cursor on a text field and a TV keyboard opens at the bottom of the screen: arrows pick a key, **OK** types it, **?123** switches to numbers and symbols, **Shift** capitalizes (twice locks capitals), **Enter**/**Go** sends a search or form, and **Back** or **Close** puts it away and hands the arrows back to the cursor. Typing on a real keyboard hides it. It follows Animations and can be turned off in **Settings › Remote › On-screen keyboard**. In the Browser app, OK in the empty address field opens its keyboard too.
+
 ## New in 0.7.2
 
 - **Hulu app.** A launcher for [hulu.com](https://www.hulu.com/) in the Streaming & Web row, right after Disney+. Sign in with your own Hulu account; Hulu shows also play in the Disney+ app with the same MyDisney login. Needs Widevine DRM, like Disney+. Search finds it as “hulu”. 42 apps in the App Store.
@@ -132,7 +137,7 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 
 ### Store apps
 
-The App Store catalog has 42 apps, alongside the 8 included with Control OS.
+The App Store catalog has 51 apps, alongside the 8 included with Control OS.
 
 | App | Category | What you can do |
 | --- | --- | --- |
@@ -156,6 +161,15 @@ The App Store catalog has 42 apps, alongside the 8 included with Control OS.
 | YouTube Music | Entertainment · Streaming | Opens YouTube Music (`music.youtube.com`) with your own Google account. Free with ads, or ad-free with Premium. |
 | Kick | Entertainment · Streaming | Opens Kick (`kick.com`) for live channels. Watching needs no account. |
 | SoundCloud | Entertainment · Streaming | Opens SoundCloud (`soundcloud.com`) for tracks and mixes. Listening is free; your own account is optional. |
+| RetroCrush | Entertainment · Anime | Opens RetroCrush (`retrocrush.tv`) for classic anime, free with ads. |
+| Dailymotion | Entertainment · Streaming | Opens Dailymotion (`dailymotion.com`) for free videos. |
+| Pandora | Entertainment · Music & Radio | Opens Pandora (`pandora.com`) for music stations and podcasts with your own account (US). |
+| iHeartRadio | Entertainment · Music & Radio | Opens iHeartRadio (`iheart.com`) for live radio and podcasts. |
+| PBS KIDS | Entertainment · Kids & Family | Opens PBS KIDS Video (`pbskids.org/videos`), free. Add it to the Kids profile to let children open it. |
+| YouTube Kids | Entertainment · Kids & Family | Opens YouTube Kids (`youtubekids.com`), set up by a parent. |
+| Kanopy | Entertainment · Streaming | Opens Kanopy (`kanopy.com`), free with a participating library card. Needs DRM. |
+| Fubo | Entertainment · Live TV & Sports | Opens Fubo (`fubo.tv`) for live sports and channels with your own plan. Needs DRM. |
+| Haystack News | Entertainment · Live TV & News | Opens Haystack News (`haystack.tv`) for free local and world news. |
 | Night Radio | Entertainment | Play the bundled late-night station with a live audio visualizer. Follows system volume and mute. |
 | Ambient | Entertainment | Show a slow landscape slideshow with a clock. Previous and Next change the scene. Full screen hides the bars; Esc exits it. |
 | Snake | Gaming | Press Enter to play, steer with the arrow keys, and press Enter or Esc to pause. Best score is saved per profile. |
@@ -203,7 +217,7 @@ Up and Down recall earlier commands, Tab completes commands and app names, Esc c
 
 ### Streaming apps
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, and SoundCloud are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, RetroCrush, Dailymotion, Pandora, iHeartRadio, PBS KIDS, YouTube Kids, Kanopy, Fubo, and Haystack News are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
 
 - **On a Control OS device** (started with `scripts/control-os-session.sh`), the [launch bridge](#linux-launcher) opens the service full screen in its own Chromium or Chrome window.
 - **In the browser preview**, the service opens in a new window. If the browser blocks the pop-up, a notification appears and the launch screen focuses an **Open** button that tries again. You can also allow pop-ups for the preview.
@@ -212,7 +226,7 @@ Press **Back** on the launch screen to return to Control OS, or **Open again** t
 
 Notes:
 
-- **Netflix, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Tubi, Peacock, HBO Max, Paramount+, and Apple TV need Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or the service shows a playback error. The launcher prefers Google Chrome for these apps when it is installed (`"drm": true` in `configs/apps.json`).
+- **Netflix, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Tubi, Peacock, HBO Max, Paramount+, Apple TV, Kanopy, and Fubo need Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or the service shows a playback error. The launcher prefers Google Chrome for these apps when it is installed (`"drm": true` in `configs/apps.json`).
 - **Xfinity Stream** needs your own Xfinity ID and an Xfinity TV plan. Xfinity officially lists Chrome, Firefox, Edge, and Safari on Windows and macOS, so playback on Linux may be limited or refused for some titles, and some channels and recordings play only at home on your Xfinity network.
 - **YouTube’s TV interface** redirects ordinary desktop browsers to the regular site. The Linux launcher sends a TV user agent for YouTube (set in `configs/apps.json`), so it stays in the remote-friendly interface. In the browser preview you may land on regular YouTube.
 
@@ -281,14 +295,14 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.7.2_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.7.3_all.deb
 packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.7.2_all.deb
+sudo apt install ./dist/control-os_0.7.3_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

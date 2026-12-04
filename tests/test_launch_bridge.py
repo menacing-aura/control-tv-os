@@ -649,6 +649,16 @@ class CursorSettings(unittest.TestCase):
         for name in script["js"]:
             self.assertTrue((folder / name).is_file(), name)
 
+    def test_on_screen_keyboard_ships_on_by_default(self):
+        folder = ROOT / "extensions" / "remote-cursor"
+        self.assertIn("keyboard: true", (folder / "config.js").read_text(encoding="utf-8"))
+        script = (folder / "cursor.js").read_text(encoding="utf-8")
+        for needle in ("typeof values.keyboard === 'boolean'", "execCommand('insertText'", "function openKeyboard",
+                       "function closeKeyboard", "KB_BACK"):
+            self.assertIn(needle, script)
+        status, body, _ = self.bridge.request("POST", "/cursor", {"keyboard": False})
+        self.assertEqual((status, body["cursor"]["keyboard"], body["cursor"]["enabled"]), (200, False, True))
+
     def test_defaults_then_save(self):
         status, body, _ = self.bridge.request("GET", "/cursor")
         self.assertEqual((status, body["cursor"]), (200, {"enabled": True, "speed": "normal", "hold": 600, "motion": "full",

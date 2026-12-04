@@ -1,3 +1,27 @@
+control-os (0.7.3) unstable; urgency=medium
+
+  * Nine new launchers (51 apps in the App Store), each with an original
+    tile: RetroCrush (retrocrush.tv, free classic anime), Dailymotion,
+    Pandora, iHeartRadio, PBS KIDS (pbskids.org/videos), YouTube Kids,
+    Kanopy (Widevine DRM), Fubo (fubo.tv, Widevine DRM), and Haystack
+    News. Only official services; URLs checked.
+  * App Store Discover shows streaming launchers in rows by kind:
+    Streaming & Web, Anime, Music & Radio, Kids & Family, and Live TV,
+    Sports & News.
+  * Remote cursor: on-screen keyboard. OK on a text field (input,
+    textarea, contenteditable) opens a TV keyboard (QWERTY, ?123 symbols,
+    Shift/caps, space, backspace, Enter/Go, Close) driven by the arrows
+    and OK; it types through the browser's editing commands so pages get
+    real input events. Back closes it; typing on a real keyboard hides it.
+    Follows Animations. Settings › Remote › On-screen keyboard (default
+    on), saved by the launch bridge as "keyboard" in cursor.json.
+  * Browser app: OK in the empty address field opens its keyboard when
+    the on-screen keyboard setting is on.
+  * What's New, About, footer, boot log, man pages, README, extension
+    manifest, OEM guide, and copyright notices updated for 0.7.3.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 22:00:00 -0500
+
 control-os (0.7.2) unstable; urgency=medium
 
   * New Hulu launcher (42 apps in the App Store): opens hulu.com full

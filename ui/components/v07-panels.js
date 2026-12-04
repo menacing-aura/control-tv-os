@@ -217,19 +217,23 @@ export function bedtimePanel(state) {
 
 // ---------- What's New ----------
 
-// 0.7.2 is listed first with 0.7.1's remote cursor beside it; 0.7.0 follows as a row of chips.
+// 0.7.3 is listed first: nine launchers and the on-screen keyboard; 0.7.0–0.7.2 follow as a row of chips.
 export const whatsNew = Object.freeze({
-  version: '0.7.2',
+  version: '0.7.3',
   latest: {
-    apps: [['Hulu', 'Launcher · hulu.com'], ['Conake', 'Launcher · conake.com (0.7.1)']],
+    apps: [['RetroCrush', 'Classic anime · free'], ['Dailymotion', 'Videos · free'], ['Pandora', 'Music stations'],
+      ['iHeartRadio', 'Live radio'], ['PBS KIDS', 'Kids · free'], ['YouTube Kids', 'Kids videos'],
+      ['Kanopy', 'Library films'], ['Fubo', 'Live sports'], ['Haystack News', 'News · free']],
     features: [
-      ['Remote cursor', 'Arrows move a pointer on web pages; OK clicks.'],
-      ['Scroll mode', 'Hold OK: the arrows scroll the page. OK or Back leaves.'],
-      ['Cursor toggle', 'Menu or C hands the arrows back to video players.'],
-      ['Settings › Remote', 'Cursor on/off, speed, and hold-to-scroll time.'],
+      ['On-screen keyboard', 'OK on a text field on a web page opens a TV keyboard.'],
+      ['Arrows + OK', 'Pick a key and type; ?123 for numbers and symbols, Shift for capitals.'],
+      ['Back closes it', 'A real keyboard works too: typing on it hides the on-screen one.'],
+      ['Rows by kind', 'Streaming, Anime, Music & Radio, Kids & Family, Live TV & News.'],
+      ['Settings › Remote', 'Turn the on-screen keyboard on or off (on by default).'],
     ],
   },
   apps: [
+    ['Hulu', 'Launcher (0.7.2)'], ['Conake', 'Launcher (0.7.1)'], ['Remote cursor', 'Web pages (0.7.1)'],
     ['YouTube Music', 'Launcher'], ['Kick', 'Launcher'], ['SoundCloud', 'Launcher'],
     ['Block Drop', 'Game'], ['Mech Pong', 'Game'], ['World Clock', 'Utility'], ['Sudoku', 'Game'],
   ],
@@ -251,15 +255,15 @@ export function whatsNewPanel() {
   const { latest } = whatsNew;
   return panel(`What's new in ${whatsNew.version}`, `
     <div class="whatsnew-cols whatsnew-latest">
-      <section aria-label="New in 0.7.2: apps"><h3>New apps · 42 in the App Store</h3>
+      <section aria-label="New in 0.7.3: apps"><h3>9 new apps · 51 in all</h3>
         <ul class="whatsnew-apps">${latest.apps.map(([name, kind]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(kind)}</span></li>`).join('')}</ul>
       </section>
-      <section aria-label="New in 0.7.1: features"><h3>Remote cursor for web pages (0.7.1)</h3>
+      <section aria-label="New in 0.7.3: features"><h3>On-screen keyboard for web pages</h3>
         <ol class="whatsnew-features">${latest.features.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ol>
       </section>
     </div>
-    <section class="whatsnew-earlier" aria-label="Also new in 0.7.0">
-      <h3>Also in 0.7.0</h3>
+    <section class="whatsnew-earlier" aria-label="Earlier in 0.7">
+      <h3>Earlier in 0.7</h3>
       <ul class="whatsnew-chips">${[...whatsNew.apps.map(([name]) => name), ...whatsNew.features.map(([name]) => name)]
         .map((name) => `<li>${escapeHTML(name)}</li>`).join('')}</ul>
     </section>
