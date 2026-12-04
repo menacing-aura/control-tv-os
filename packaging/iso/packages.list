@@ -109,3 +109,12 @@ squashfs-tools
 qrencode
 pocketsphinx
 pocketsphinx-en-us
+
+# 0.8.1: Bluetooth devices, casting (DLNA) and AirPlay mirroring receivers, Wi-Fi troubleshooter
+bluez
+uxplay
+gmediarender
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-libav
+iputils-ping

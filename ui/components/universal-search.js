@@ -1,6 +1,6 @@
 // 0.8.0 Universal Search: below the apps, titles, App Store, settings, and inputs that Search already finds,
 // it adds files on this TV (Videos, Music, Pictures, Downloads, USB drives, mounted network shares;
-// GET /sys/search on a Control OS device) and a "Search the web" row that opens DuckDuckGo with the remote cursor.
+// GET /sys/search on a Control Room TV OS device) and a "Search the web" row that opens DuckDuckGo with the remote cursor.
 import { button, escapeHTML } from './markup.js';
 import { icon } from '../scripts/icons.js';
 import { onDevice, sys } from '../core/hub.js';

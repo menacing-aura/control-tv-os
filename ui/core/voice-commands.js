@@ -1,4 +1,4 @@
-// 0.8 Voice Assistant: turns a spoken or typed sentence into one Control OS command. Pure and offline,
+// 0.8 Voice Assistant: turns a spoken or typed sentence into one Control Room TV OS command. Pure and offline,
 // so the same parser serves the TV microphone, the phone remote's command box, and typed commands.
 //
 //   parseCommand('open YouTube', { apps }) -> { type: 'open', id: 'store-youtube', name: 'YouTube' }

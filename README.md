@@ -1,6 +1,6 @@
 # Control Room TV OS
 
-Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.0 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
+Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.1 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -72,6 +72,14 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | Game Hub | Practice remote navigation or open the simulated input selector. |
 | App Store | Browse, install, open, and uninstall apps from the Control Room TV OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
+
+## New in 0.8.1
+
+- **Phone keyboard.** The phone remote now has a keyboard: type on your phone and the words appear in the focused field on the TV (with no field focused, it starts a search). Delete and Enter work too, and while a full-screen app or web page is in front, typing and remote keys go straight to it.
+- **Casting.** Settings › Casting turns the TV into a cast target for videos, music, and photos from phone apps that cast with UPnP/DLNA, and into an AirPlay receiver for iPhone, iPad, and Mac. Name the TV and choose whether casting starts with Control Room TV OS. Google Cast and Miracast receivers are not offered because no free software exists for them.
+- **Screen Mirroring.** Mirror an iPhone, iPad, or Mac screen on the TV from Settings › Screen Mirroring, at 720p, 1080p, or 4K and 24, 30, or 60 frames per second.
+- **Wi-Fi manager.** Saved networks with Forget, connection details (address, router, signal, speed), a step-by-step troubleshooter that checks the radio, connection, router, name lookups, internet, and signal, and a one-press Fix that restarts Wi-Fi and reconnects.
+- **Bluetooth manager.** Find, pair, connect, and forget game controllers, headphones, speakers, keyboards, and remotes, with battery levels where the device reports them. Control Center › Bluetooth opens it on a Control Room TV OS device.
 
 ## New in 0.8.0
 
@@ -353,14 +361,14 @@ See [docs/FLASHING.md](docs/FLASHING.md) for flashing, boot keys, safe graphics,
 Control Room TV OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.8.0_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.8.1_all.deb
 packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.8.0_all.deb
+sudo apt install ./dist/control-os_0.8.1_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

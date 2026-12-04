@@ -1,7 +1,7 @@
 // 0.8: the system panels (Android apps, Phone remote, Voice, Bluetooth, Casting, ...). Each feature is a
 // small definition (ui/components/hub-*.js) with render(ctx), an optional load(ctx), and actions; this
 // module opens it as a panel, talks to the launch bridge's /sys/<name> services, and redraws it in place
-// without losing the remote's focus. Off a Control OS device (the browser preview) features that need
+// without losing the remote's focus. Off a Control Room TV OS device (the browser preview) features that need
 // the device say so instead of pretending.
 import { bridgeEndpoint } from './launcher.js';
 import { actionButton, button, escapeHTML, panel } from '../components/markup.js';
@@ -17,7 +17,7 @@ export function sysUrl(path, location = globalThis.location) {
 // GET /sys/<name>?query or POST /sys/<name> {body}. Never throws: failures come back as { ok: false }.
 export async function sys(name, body = null, { timeout = 10000, query = '' } = {}) {
   const endpoint = sysUrl(`${name}${query ? `?${query}` : ''}`);
-  if (!endpoint) return { ok: false, offline: true, error: 'Available on a Control OS device' };
+  if (!endpoint) return { ok: false, offline: true, error: 'Available on a Control Room TV OS device' };
   const options = { method: body ? 'POST' : 'GET', cache: 'no-store', signal: AbortSignal.timeout(timeout) };
   if (body) {
     options.headers = { 'Content-Type': 'application/json' };
@@ -85,7 +85,7 @@ export function createHub({ features, notify, focus, currentNode, host }) {
 
   function render(id) {
     const feature = registry.get(id);
-    if (!feature) return panel('Control OS', '<p class="panel-copy">This feature is not available.</p>');
+    if (!feature) return panel('Control Room TV OS', '<p class="panel-copy">This feature is not available.</p>');
     return panel(feature.title, `<div class="hub-body" data-hub="${id}">${body(id)}</div>`,
       { glyph: feature.glyph ?? 'system', kind: 'hub-panel', width: feature.width ?? 'wide-panel' });
   }

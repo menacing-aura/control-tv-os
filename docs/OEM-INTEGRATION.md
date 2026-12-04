@@ -453,7 +453,7 @@ Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the 
 
 ```sh
 packaging/build-deb.sh     # writes dist/control-os_<version>_all.deb; needs dpkg-deb and gzip, downloads nothing
-sudo apt install ./dist/control-os_0.8.0_all.deb
+sudo apt install ./dist/control-os_0.8.1_all.deb
 ```
 
 The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser, `xdotool | wmctrl`, and a terminal emulator (`xterm | x-terminal-emulator`, for the Terminal app), and suggests `openbox`. Devices that must not offer a system terminal can leave the terminal out and start the bridge with `--no-terminal` (or set `CONTROL_NO_TERMINAL=1` for the session); the Terminal app then offers only its sandboxed Control Shell. It installs:
@@ -512,6 +512,10 @@ The launch bridge answers `GET /sys/<name>` and `POST /sys/<name>` for the servi
 | `remote` | Opt-in LAN server (`CONTROL_REMOTE_PORT`, default 8790; `CONTROL_REMOTE_HOST`, default 0.0.0.0) serving `ui/phone/remote.html`; pairing code, `qrencode -t SVG`; `GET /sys/remote?since=N` hands key/text/command events to the interface | Recommends: qrencode |
 | `search` | Walks the media folders (`~/Videos`, `~/Music`, `~/Pictures`, `~/Downloads`, `~/Documents`, `/media/$USER`, mounted shares, `CONTROL_MEDIA_ROOTS`) for matching names; `GET /sys/file?path=` serves a file from those folders only | none |
 | `voice` | `arecord -l`, `arecord -d N -r 16000`, then `pocketsphinx single` (5.x) or `pocketsphinx_continuous -infile` (Debian 12) | Recommends: alsa-utils, pocketsphinx, pocketsphinx-en-us |
+| `input` | `xdotool type --delay 12 -- TEXT`, `xdotool key -- KEY` on `$DISPLAY` for apps in front of Control OS; Home runs `scripts/control-os-home.sh` | xdotool |
+| `cast` | `uxplay -n NAME -nh -fs -s WxH@FPS` (AirPlay mirroring and audio), `gmediarender -f NAME -u UUID` (UPnP/DLNA renderer); settings in `$XDG_DATA_HOME/control-os/cast.json`, autostart when the bridge starts | Recommends: uxplay, gmediarender, gstreamer1.0-plugins-good/-bad, gstreamer1.0-libav |
+| `network` | `nmcli connection show/delete`, `nmcli device show`, `nmcli radio wifi off/on`, `ping -c 1 GATEWAY`, a DNS lookup and a TCP connect for the troubleshooter | network-manager, Recommends: iputils-ping |
+| `bluetooth` | `bluetoothctl show/devices [Paired]/info/power/--timeout 10 scan on/pair/trust/connect/disconnect/remove` with a NoInputNoOutput agent | Recommends: bluez |
 <!-- end system services -->
 
 ## 12. Testing checklist

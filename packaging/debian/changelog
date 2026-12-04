@@ -1,3 +1,25 @@
+control-os (0.8.1) unstable; urgency=medium
+
+  * Phone keyboard: the phone page sends typed characters, Delete, and
+    Enter; the interface types into the focused field or starts a search.
+    With another app in front, keys and text go to it through POST
+    /sys/input (xdotool); Home runs control-os-home.sh.
+  * Casting (Settings > Casting): DLNA renderer (gmediarender) and AirPlay
+    receiver (uxplay) started, stopped, renamed, and autostarted by POST
+    /sys/cast. Recommends: uxplay, gmediarender, GStreamer good/bad/libav
+    plugins.
+  * Screen Mirroring (Settings > Screen Mirroring): UxPlay at
+    720p/1080p/4K and 24/30/60 fps; Miracast and Google Cast are reported
+    as not available.
+  * Wi-Fi manager: saved networks and Forget, connection details,
+    troubleshooter, and Fix through /sys/network (nmcli, ping).
+    Recommends: iputils-ping.
+  * Bluetooth manager: power, 10-second scan, pair with a NoInputNoOutput
+    agent, trust, connect, disconnect, forget, device kind and battery
+    through /sys/bluetooth (bluetoothctl). Recommends: bluez.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Fri, 04 Dec 2026 19:00:00 -0500
+
 control-os (0.8.0) unstable; urgency=medium
 
   * App Store: Categories, Updates, and Android tabs; age ratings

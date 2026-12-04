@@ -5,7 +5,8 @@ Maintainer: menacing-aura <320008532+menacing-aura@users.noreply.github.com>
 Installed-Size: @INSTALLED_SIZE@
 Depends: python3
 Recommends: google-chrome-stable | chromium | chromium-browser, xdotool | wmctrl, xterm | x-terminal-emulator, network-manager,
- alsa-utils, pocketsphinx, pocketsphinx-en-us, qrencode
+ alsa-utils, pocketsphinx, pocketsphinx-en-us, qrencode, bluez, uxplay, gmediarender,
+ gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav, iputils-ping
 Suggests: openbox, libnotify-bin, cage
 Section: video
 Priority: optional

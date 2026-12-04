@@ -26,8 +26,9 @@ import {
 import { todayRow } from '../components/v074-panels.js';
 import { inputs, kidsSettings, sections } from './catalog.js';
 import { createRemote } from './remote.js';
-import { createHub, sys } from '../core/hub.js';
+import { createHub, onDevice, sys } from '../core/hub.js';
 import { createRemoteListener, features080, runVoiceCommand } from '../components/hub-080.js';
+import { features081 } from '../components/hub-081.js';
 import { searchExtras } from '../components/universal-search.js';
 import { storeApps } from '../store/catalog.js';
 import {
@@ -190,6 +191,7 @@ const hubHost = {
   },
   remoteChanged: () => phoneListener.wake(),
   openHub: (id, trigger) => overlays.open('hub', id, trigger),
+  openSetting: (id) => overlays.replace('setting', id),
   openFile(file, trigger) {
     hub.context('viewer').set({ file });
     if (overlays.current()?.type === 'hub' || overlays.current()?.type === 'search') overlays.replace('hub', 'viewer');
@@ -197,7 +199,7 @@ const hubHost = {
   },
 };
 const hub = createHub({
-  features: [...features080],
+  features: [...features080, ...features081],
   notify: (...args) => notify(...args),
   focus: (node) => remote.focus(node),
   currentNode: () => overlays.current()?.node,
@@ -206,8 +208,48 @@ const hub = createHub({
 
 // Phone remote presses arrive as events; they move focus and press buttons like the TV remote does.
 const phoneKeys = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', back: 'Escape' };
-function phoneKey(key) {
+// 0.8.1: while a full-screen app or web page is in front, phone keys and typing go to it (xdotool).
+const elsewhere = () => onDevice() && !document.hasFocus();
+const textField = () => {
+  const field = document.activeElement;
+  return field instanceof HTMLTextAreaElement || (field instanceof HTMLInputElement
+    && ['text', 'search', 'url', 'email', 'password', 'number', 'tel'].includes(field.type)) ? field : null;
+};
+// Phone keyboard: text goes into the focused field; with none focused it starts a search.
+function phoneType(text) {
+  if (elsewhere()) { void sys('input', { action: 'type', text }); return; }
   wakeFromIdle();
+  let field = textField();
+  if (!field) {
+    hubHost.openSearch('');
+    field = overlays.current()?.node.querySelector('#search-query');
+    if (!field) return;
+    remote.focus(field);
+  }
+  const start = field.selectionStart ?? field.value.length;
+  const end = field.selectionEnd ?? start;
+  field.setRangeText(text, start, end, 'end');
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function phoneEdit(key) {
+  const field = textField();
+  if (key === 'backspace') {
+    if (!field) return;
+    const start = field.selectionStart ?? field.value.length;
+    const end = field.selectionEnd ?? start;
+    if (start === end && start > 0) field.setRangeText('', start - 1, start, 'end');
+    else field.setRangeText('', start, end, 'end');
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    return;
+  }
+  if (field?.form) field.form.requestSubmit();
+  else if (field) field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  else phoneKey('ok');
+}
+function phoneKey(key) {
+  if (elsewhere()) { void sys('input', { action: 'key', key }); return; }
+  wakeFromIdle();
+  if (key === 'backspace' || key === 'enter') { phoneEdit(key); return; }
   if (phoneKeys[key]) {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: phoneKeys[key], bubbles: true, cancelable: true }));
     return;
@@ -228,10 +270,9 @@ const phoneListener = createRemoteListener({
       notify('Phone remote paired', { detail: event.value, icon: 'remote', key: 'phone-remote' });
       if (overlays.current()?.type === 'hub' && overlays.current().id === 'phone-remote') void hub.mounted('phone-remote');
     }
-    else phoneText?.(event);
+    else if (event.type === 'text') phoneType(event.value);
   },
 });
-let phoneText = null;
 phoneListener.start();
 
 let tileState = null;
@@ -1674,7 +1715,9 @@ const actions = {
   close: goBack,
   quick: (_, trigger) => openQuick(trigger),
   control(id, trigger) {
-    if (controlPanels[id]) overlays.open(...controlPanels[id], trigger);
+    // 0.8.1: on a Control OS device Bluetooth opens the real device manager.
+    if (id === 'bluetooth' && onDevice()) overlays.open('hub', 'bluetooth', trigger);
+    else if (controlPanels[id]) overlays.open(...controlPanels[id], trigger);
   },
   'setting-toggle': toggleSetting,
   'easter-21': nineTen,

@@ -4,7 +4,7 @@ import { escapeHTML } from './markup.js';
 import { fileUrl, field, hubButton, hubCard, note, onDevice, row, stat, sys, unavailable } from '../core/hub.js';
 import { examples, parseCommand } from '../core/voice-commands.js';
 
-const deviceOnly = (what) => unavailable(`${what} works on a Control OS device. This preview runs in a web browser, so it cannot reach the TV's hardware.`);
+const deviceOnly = (what) => unavailable(`${what} works on a Control Room TV OS device. This preview runs in a web browser, so it cannot reach the TV's hardware.`);
 const checking = note('Checking this TV…');
 
 export const android = {
@@ -134,7 +134,7 @@ export const voice = {
   async load(ctx) { ctx.set({ state: ctx.onDevice ? await sys('voice') : null }); },
   render(ctx) {
     const { state, heard, reply, listening } = ctx.data;
-    const mic = !ctx.onDevice ? note('Microphone listening works on a Control OS device. Typed commands work here too.')
+    const mic = !ctx.onDevice ? note('Microphone listening works on a Control Room TV OS device. Typed commands work here too.')
       : !state ? checking
         : state.available ? row(hubButton('voice', 'listen', '', listening ? 'Listening…' : 'Hold still and speak', 'audio', true, `data-initial-focus ${listening ? 'disabled' : ''}`))
           : note(`${state.reason} You can still type commands.`);
@@ -198,7 +198,7 @@ export const viewer = {
     const media = file.kind === 'video' ? `<video class="hub-media" src="${escapeHTML(url)}" controls autoplay data-focus></video>`
       : file.kind === 'audio' ? `<audio class="hub-audio" src="${escapeHTML(url)}" controls autoplay data-focus></audio>`
         : file.kind === 'image' ? `<img class="hub-media" src="${escapeHTML(url)}" alt="${escapeHTML(file.name)}">`
-          : note('Control OS can play videos and music and show pictures. This kind of file cannot be opened on the TV.');
+          : note('Control Room TV OS can play videos and music and show pictures. This kind of file cannot be opened on the TV.');
     return `<p class="hub-label">${escapeHTML(file.name)}</p>${media}
       ${row(hubButton('viewer', 'close', '', 'Done', 'check', file.kind !== 'video' && file.kind !== 'audio', 'data-initial-focus'))}`;
   },

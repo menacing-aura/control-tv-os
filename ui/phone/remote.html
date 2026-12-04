@@ -46,6 +46,12 @@
   <div class="row"><button data-key="search">Search</button><button data-key="info">Info</button><button data-key="recent">Recent</button></div>
 </section>
 
+<section class="card" id="keyboard-card" hidden>
+  <label for="type">Keyboard · types into the TV</label>
+  <input id="type" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Start typing…">
+  <div class="row"><button data-key="backspace">⌫ Delete</button><button id="type-clear">Clear</button><button data-key="enter">Enter ⏎</button></div>
+</section>
+
 <section class="card" id="command-card" hidden>
   <label for="command">Say or type a command</label>
   <div class="two"><input id="command" placeholder="open YouTube · volume 30" autocomplete="off"><button id="command-go">Go</button></div>
@@ -69,7 +75,7 @@
   function show() {
     const paired = Boolean(token);
     $('pair').hidden = paired;
-    for (const id of ['remote', 'command-card']) $(id).hidden = !paired;
+    for (const id of ['remote', 'keyboard-card', 'command-card']) $(id).hidden = !paired;
   }
   async function pair(code) {
     const result = await call('/api/pair', { code, name: (navigator.userAgentData?.platform || 'Phone').slice(0, 40) });
@@ -82,6 +88,24 @@
     const key = event.target.closest('[data-key]')?.dataset.key;
     if (key) { navigator.vibrate?.(12); send('key', key); }
   });
+  // Phone keyboard: every change in the field is sent as the characters added (and Delete presses for
+  // characters removed), so it works in Control Room TV OS fields and in apps in front of it.
+  let typed = '';
+  let queue = Promise.resolve();
+  $('type').addEventListener('input', () => {
+    const next = $('type').value;
+    let same = 0;
+    while (same < typed.length && same < next.length && typed[same] === next[same]) same += 1;
+    const removed = typed.length - same;
+    const added = next.slice(same);
+    typed = next;
+    queue = queue.then(async () => {
+      for (let i = 0; i < removed; i += 1) await send('key', 'backspace');
+      if (added) await send('text', added);
+    });
+  });
+  $('type').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send('key', 'enter'); $('type').value = ''; typed = ''; } });
+  $('type-clear').onclick = () => { $('type').value = ''; typed = ''; };
   $('pair-go').onclick = () => pair($('code').value.trim());
   $('command-go').onclick = () => { const v = $('command').value.trim(); if (v) { send('command', v); $('command').value = ''; } };
   $('command').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('command-go').click(); });

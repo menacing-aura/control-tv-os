@@ -54,6 +54,10 @@ export const settingsCategories = [
   // 0.8.0 system panels (ui/core/hub.js); "hub:<feature>" opens that feature's panel.
   { id: 'hub:phone-remote', title: 'Phone remote', description: 'Control the TV and type from your phone.', icon: 'remote' },
   { id: 'hub:voice', title: 'Voice Assistant', description: 'Say or type "open YouTube" or "volume 30".', icon: 'audio' },
+  { id: 'hub:wifi-manager', title: 'Wi-Fi manager', description: 'Saved networks, connection details, and a troubleshooter.', icon: 'wifi' },
+  { id: 'hub:bluetooth', title: 'Bluetooth devices', description: 'Pair controllers, headphones, speakers, and keyboards.', icon: 'bluetooth' },
+  { id: 'hub:casting', title: 'Casting', description: 'Send videos, music, and photos from phone apps.', icon: 'live' },
+  { id: 'hub:mirroring', title: 'Screen Mirroring', description: 'Show an iPhone, iPad, or Mac screen on the TV.', icon: 'display' },
   { id: 'hub:android', title: 'Android apps', description: 'Install and open Android apps where this TV supports them.', icon: 'apps' },
   { id: 'about', title: 'About Control OS', description: 'Control OS version information.', icon: 'info' },
 ];

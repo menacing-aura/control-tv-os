@@ -57,6 +57,7 @@ export function wifiPanelBody() {
     ${actions(actionButton('wifi-scan', 'scan', 'Scan again', 'wifi', false, 'data-initial-focus'),
       actionButton('wifi-radio', 'toggle', 'Turn Wi-Fi off', 'power', false, 'data-wifi-radio'),
       actionButton('wifi-disconnect', 'off', 'Disconnect', 'close', false, 'data-wifi-disconnect hidden'),
+      actionButton('hub-open', 'wifi-manager', 'Saved & troubleshoot', 'settings'),
       actionButton('close', 'done', 'Done', 'check'))}`;
 }
 
