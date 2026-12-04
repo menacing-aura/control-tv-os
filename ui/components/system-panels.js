@@ -14,6 +14,7 @@ import {
 import {
   accessibilityExtras, extraLabels, homeScreenPanel, kidsTimeGroup, kidsTimeUpPanel, powerSavingPanel, remoteExtras, saverExtras, soundExtras,
 } from './v074-panels.js';
+import { wifiAvailable, wifiPanelBody } from './wifi-panel.js';
 
 const controls = [
   { id: 'wifi', title: 'Wi-Fi', icon: 'wifi' },
@@ -37,7 +38,7 @@ function labelsFor(state) {
   const themes = { control: 'Control', midnight: 'Classic', dusk: 'Classic Dusk' };
   const modes = { standard: 'Standard', cinema: 'Cinema' };
   return {
-    'control-wifi': `${settings.wifiEnabled ? 'On' : 'Off'} · Simulated`,
+    'control-wifi': wifiAvailable() ? 'Networks and connection' : `${settings.wifiEnabled ? 'On' : 'Off'} · Simulated`,
     'control-bluetooth': `${settings.bluetoothEnabled ? 'On' : 'Off'} · Simulated`,
     'control-audio': volume,
     'control-display': `${themes[settings.theme]} · ${modes[settings.displayMode]}`,
@@ -184,6 +185,8 @@ function display(state, values, includeAudio) {
 
 function wireless(id, state, values) {
   const wifi = id === 'network';
+  // On a Control OS device the launch bridge manages real Wi-Fi (ui/components/wifi-panel.js).
+  if (wifi && wifiAvailable()) return detail('Wi-Fi', 'wifi', wifiPanelBody(), { width: 'guide-panel', kind: 'wifi-panel' });
   return detail(wifi ? 'Network' : 'Bluetooth', wifi ? 'wifi' : 'bluetooth', `
     <p class="panel-copy">${wifi
       ? 'Wi-Fi is a simulated preference. The browser connection is reported separately.'

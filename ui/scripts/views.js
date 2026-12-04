@@ -1,3 +1,4 @@
+import { wifiAvailable } from '../components/wifi-panel.js';
 import { getApp, isInstalled, listApps } from '../core/app-registry.js';
 import { storeApps } from '../store/catalog.js';
 import { actionButton, actions, button, escapeHTML, iconButton, panel } from '../components/markup.js';
@@ -96,7 +97,7 @@ function inputCard(item, selected) {
 
 function quickLabel(item, { settings, sleepLabel }) {
   return ({
-    wifi: settings.wifiEnabled ? 'On · simulation' : 'Off · simulation',
+    wifi: wifiAvailable() ? 'Networks' : settings.wifiEnabled ? 'On · simulation' : 'Off · simulation',
     bluetooth: settings.bluetoothEnabled ? 'On · simulation' : 'Off · simulation',
     audio: settings.muted ? 'Muted' : `${settings.volume}%`,
     display: settings.displayMode === 'cinema' ? 'Cinema' : 'Standard',

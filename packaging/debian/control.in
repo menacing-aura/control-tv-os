@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: menacing-aura <320008532+menacing-aura@users.noreply.github.com>
 Installed-Size: @INSTALLED_SIZE@
 Depends: python3
-Recommends: google-chrome-stable | chromium | chromium-browser, xdotool | wmctrl, xterm | x-terminal-emulator
+Recommends: google-chrome-stable | chromium | chromium-browser, xdotool | wmctrl, xterm | x-terminal-emulator, network-manager
 Suggests: openbox, libnotify-bin
 Section: video
 Priority: optional

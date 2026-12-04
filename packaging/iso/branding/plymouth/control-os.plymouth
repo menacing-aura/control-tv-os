@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Control OS
+Description=Control OS boot splash: the Control TV logo with a pulsing dot row
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/control-os
+ScriptFile=/usr/share/plymouth/themes/control-os/control-os.script

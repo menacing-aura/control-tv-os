@@ -18,6 +18,14 @@ scripts/control-terminal.sh. It listens on 127.0.0.1 only and accepts these requ
     POST /cursor   {"enabled": true, "speed": "normal", "hold": 600, "motion": "full", "keyboard": true}
                         saves them (Settings › Remote) to $XDG_DATA_HOME/control-os/cursor.json;
                         only these four values, checked against fixed choices, are ever written
+    GET  /wifi          Wi-Fi state from NetworkManager (nmcli): radio on/off, the connected network,
+                        and the networks in range. {"available": false} without nmcli or Wi-Fi.
+    POST /wifi     {"action": "connect", "ssid": "Home", "password": "..."}   joins a network
+                   {"action": "disconnect"} | {"action": "radio", "on": true}
+                        (Settings › Network). The SSID (1-32 bytes, no control characters) and the
+                        password (8-63 characters, or none for open and saved networks) are passed
+                        to nmcli as separate arguments; no shell is involved. The password is never
+                        logged or returned.
     POST /exit     {}   only with --allow-exit: asks the Control OS session that started the
                         bridge (its parent process) to end, by sending it SIGUSR1
 
@@ -65,6 +73,7 @@ MAX_BODY = 4096
 MAX_KEYMAP = 65536
 MAX_URL = 2048
 WEB_SCHEMES = ("http", "https")
+NMCLI_TIMEOUT = 45
 
 
 CURSOR_SPEEDS = ("slow", "normal", "fast")
@@ -215,6 +224,151 @@ def run_script(script, argument, dry_run):
     return True, ""
 
 
+def nmcli_path():
+    for folder in ("/usr/bin", "/bin", "/usr/sbin", "/sbin"):
+        candidate = Path(folder) / "nmcli"
+        if candidate.exists():
+            return str(candidate)
+    return None
+
+
+def split_terse(line):
+    """Split one line of `nmcli --terse --escape yes` output on unescaped colons."""
+    fields, current, escaped = [], [], False
+    for character in line:
+        if escaped:
+            current.append(character)
+            escaped = False
+        elif character == "\\":
+            escaped = True
+        elif character == ":":
+            fields.append("".join(current))
+            current = []
+        else:
+            current.append(character)
+    fields.append("".join(current))
+    return fields
+
+
+def run_nmcli(arguments, timeout=NMCLI_TIMEOUT):
+    nmcli = nmcli_path()
+    if nmcli is None:
+        return 127, "", "nmcli is not installed"
+    try:
+        result = subprocess.run(  # noqa: S603 - fixed executable, arguments are separate list items
+            [nmcli, *arguments], capture_output=True, text=True, timeout=timeout, check=False,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except subprocess.TimeoutExpired:
+        return 124, "", "timed out"
+    return result.returncode, result.stdout, result.stderr
+
+
+def wifi_state(rescan=True):
+    if nmcli_path() is None:
+        return {"ok": True, "available": False, "reason": "NetworkManager is not installed"}
+    code, out, _ = run_nmcli(["--terse", "--escape", "yes", "--fields", "DEVICE,TYPE,STATE,CONNECTION", "device"], 10)
+    devices = [split_terse(line) for line in out.splitlines() if line]
+    wifi_devices = [d for d in devices if len(d) >= 4 and d[1] == "wifi"]
+    ethernet = any(len(d) >= 3 and d[1] == "ethernet" and d[2].startswith("connected") for d in devices)
+    code, out, _ = run_nmcli(["--terse", "radio", "wifi"], 10)
+    enabled = out.strip() == "enabled"
+    state = {"ok": True, "available": bool(wifi_devices), "enabled": enabled, "ethernet": ethernet,
+             "connected": None, "networks": []}
+    if not wifi_devices:
+        state["reason"] = "No Wi-Fi adapter was found"
+        return state
+    for device in wifi_devices:
+        if device[2] == "connected":
+            state["connected"] = device[3]
+    if not enabled:
+        return state
+    code, out, _ = run_nmcli(["--terse", "--fields", "NAME,TYPE", "connection", "show"], 10)
+    known = {f[0] for f in (split_terse(line) for line in out.splitlines() if line)
+             if len(f) >= 2 and f[1] in ("802-11-wireless", "wifi")}
+    code, out, _ = run_nmcli(["--terse", "--escape", "yes", "--fields", "IN-USE,SSID,SIGNAL,SECURITY",
+                              "device", "wifi", "list", "--rescan", "auto" if rescan else "no"], 30)
+    networks = {}
+    for line in out.splitlines():
+        fields = split_terse(line)
+        if len(fields) < 4 or not fields[1]:
+            continue
+        ssid = fields[1]
+        try:
+            signal_strength = int(fields[2])
+        except ValueError:
+            signal_strength = 0
+        entry = {"ssid": ssid, "signal": signal_strength, "secure": fields[3] not in ("", "--"),
+                 "active": fields[0].strip() == "*", "known": ssid in known}
+        previous = networks.get(ssid)
+        if previous is None or entry["active"] or (not previous["active"] and entry["signal"] > previous["signal"]):
+            networks[ssid] = entry
+    state["networks"] = sorted(networks.values(), key=lambda n: (not n["active"], -n["signal"], n["ssid"].lower()))[:30]
+    return state
+
+
+def valid_ssid(value):
+    return (isinstance(value, str) and 1 <= len(value.encode("utf-8")) <= 32
+            and not any(ord(c) < 32 or ord(c) == 127 for c in value))
+
+
+def valid_password(value):
+    return value is None or value == "" or (
+        isinstance(value, str) and 8 <= len(value) <= 63 and not any(ord(c) < 32 or ord(c) == 127 for c in value))
+
+
+def wifi_error(stderr):
+    text = stderr.lower()
+    if "secrets were required" in text or "802-1x" in text or "password" in text or "psk" in text:
+        return "The password was not accepted"
+    if "no network with ssid" in text:
+        return "That network is out of range"
+    if "not authorized" in text or "insufficient privileges" in text:
+        return "This user may not change Wi-Fi"
+    if "timed out" in text or "timeout" in text:
+        return "The network did not answer in time"
+    return "Could not connect"
+
+
+def wifi_action(payload):
+    action = payload.get("action") if isinstance(payload, dict) else None
+    if nmcli_path() is None:
+        return 503, {"ok": False, "error": "NetworkManager is not installed"}
+    if action == "radio":
+        on = payload.get("on")
+        if not isinstance(on, bool):
+            return 400, {"ok": False, "error": "invalid radio value"}
+        code, _, err = run_nmcli(["radio", "wifi", "on" if on else "off"], 15)
+        return (200, {"ok": True, "enabled": on}) if code == 0 else (500, {"ok": False, "error": wifi_error(err)})
+    if action == "disconnect":
+        state = wifi_state(rescan=False)
+        if not state.get("connected"):
+            return 200, {"ok": True, "connected": None}
+        code, _, err = run_nmcli(["connection", "down", "id", state["connected"]], 20)
+        return (200, {"ok": True, "connected": None}) if code == 0 else (500, {"ok": False, "error": wifi_error(err)})
+    if action != "connect":
+        return 400, {"ok": False, "error": "invalid action"}
+    ssid, password = payload.get("ssid"), payload.get("password")
+    if not valid_ssid(ssid):
+        return 400, {"ok": False, "error": "invalid network name"}
+    if not valid_password(password):
+        return 400, {"ok": False, "error": "Wi-Fi passwords are 8 to 63 characters"}
+    if password:
+        # A new password replaces any saved profile of the same name.
+        run_nmcli(["connection", "delete", "id", ssid], 15)
+        code, _, err = run_nmcli(["device", "wifi", "connect", ssid, "password", password])
+    else:
+        code, out, _ = run_nmcli(["--terse", "--fields", "NAME", "connection", "show"], 10)
+        known = {split_terse(line)[0] for line in out.splitlines() if line}
+        if ssid in known:
+            code, _, err = run_nmcli(["connection", "up", "id", ssid])
+        else:
+            code, _, err = run_nmcli(["device", "wifi", "connect", ssid])
+    if code != 0:
+        return 200, {"ok": False, "error": wifi_error(err), "needsPassword": "secrets were required" in err.lower()}
+    return 200, {"ok": True, "connected": ssid}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "ControlOSLaunchBridge/1.0"
     dry_run = False
@@ -289,6 +443,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/cursor":
             self.send_json(200, {"ok": True, "cursor": read_cursor()})
             return
+        if self.path == "/wifi":
+            self.send_json(200, {"dryRun": True, "ok": True, "available": False} if self.dry_run else wifi_state())
+            return
         if self.path != "/health":
             self.send_json(404, {"ok": False, "error": "not found"})
             return
@@ -301,12 +458,13 @@ class Handler(BaseHTTPRequestHandler):
             "canBrowse": BROWSER.exists(),
             "canTerminal": self.allow_terminal and terminal_available() is not None,
             "cursor": True,
+            "canWifi": nmcli_path() is not None,
         })
 
     def do_POST(self):  # noqa: N802
         if not self.guard():
             return
-        if self.path not in ("/launch", "/browse", "/exit", "/home", "/terminal", "/cursor"):
+        if self.path not in ("/launch", "/browse", "/exit", "/home", "/terminal", "/cursor", "/wifi"):
             self.send_json(404, {"ok": False, "error": "not found"})
             return
         # Requiring JSON also forces a CORS preflight, which guard() checks, for any cross-origin page.
@@ -339,6 +497,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/browse":
             self.browse(payload)
+            return
+        if self.path == "/wifi":
+            if self.dry_run:
+                self.send_json(200, {"ok": True, "dryRun": True})
+                return
+            status, response = wifi_action(payload)
+            self.send_json(status, response)
             return
         if self.path == "/cursor":
             values = clean_cursor(payload)

@@ -1,0 +1,97 @@
+# Debian 12 (bookworm) packages installed into the Control OS image (one per line, # starts a comment).
+# The control-os .deb itself is passed to build-iso.sh and installed on top of these.
+
+# Boot, live system, kernel
+linux-image-amd64
+live-boot
+systemd-sysv
+initramfs-tools
+zstd
+intel-microcode
+amd64-microcode
+sudo
+python3
+locales
+keyboard-configuration
+console-setup
+ca-certificates
+curl
+gnupg
+less
+nano
+pciutils
+usbutils
+dbus
+policykit-1
+
+# Boot splash (Control OS theme is added by customize.sh)
+plymouth
+
+# Bootloaders: BIOS + UEFI with Secure Boot (shim + Debian-signed GRUB). Used to build the ISO and
+# by the installer for the installed system.
+grub-pc-bin
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+efibootmgr
+os-prober
+dosfstools
+mtools
+xorriso
+
+# Display: X11, LightDM autologin, openbox for window focus
+xserver-xorg-core
+xserver-xorg-input-libinput
+xserver-xorg-video-all
+xserver-xorg-legacy
+x11-xserver-utils
+x11-xkb-utils
+xinit
+xterm
+xdotool
+lightdm
+lightdm-gtk-greeter
+openbox
+dbus-x11
+libnotify-bin
+fonts-dejavu-core
+fonts-liberation2
+fonts-noto-color-emoji
+
+# GPU drivers (Mesa)
+libgl1-mesa-dri
+libglx-mesa0
+mesa-vulkan-drivers
+mesa-va-drivers
+
+# Audio: PipeWire with the PulseAudio and ALSA shims
+pipewire-audio
+wireplumber
+alsa-utils
+firmware-sof-signed
+
+# Network: NetworkManager (ethernet DHCP out of the box, Wi-Fi from Control OS Settings › Network)
+network-manager
+wpasupplicant
+iw
+rfkill
+wireless-regdb
+
+# Firmware: Wi-Fi, Bluetooth, AMD/Intel/other GPUs
+firmware-linux-free
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+# (MediaTek Wi-Fi firmware is part of firmware-misc-nonfree in bookworm)
+firmware-libertas
+
+# Browser (Google Chrome is not redistributable; see control-os-install-chrome)
+chromium
+
+# Installer
+calamares
+calamares-settings-debian

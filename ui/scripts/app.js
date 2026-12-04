@@ -2,6 +2,7 @@
 import { createMedia } from '../apps/media.js';
 import { appendKey, openBookmark, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
 import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.js';
+import { createWifi } from '../components/wifi-panel.js';
 import { allApps, getApp, useAppFilter, useInstalledApps } from '../core/app-registry.js';
 import { accents, activeBackground, createPrefs, inWindow, kidsBlocked, maxFolders, shiftTime } from '../core/prefs.js';
 import { whatsNew } from '../components/v07-panels.js';
@@ -129,8 +130,11 @@ const overlays = createOverlays({
   focusFirst: remote.focusFirst,
   mounted: (entry) => {
     if (entry.type === 'search') updateSearch(entry.node.querySelector('#search-query'));
+    if (entry.node?.querySelector('[data-wifi-list]')) wifi.mounted();
   },
 });
+// Settings › Network: real Wi-Fi through the launch bridge on a Control OS device.
+const wifi = createWifi({ notify: (...args) => notify(...args), focus: (node) => remote.focus(node), currentNode: () => overlays.current()?.node });
 
 let tileState = null;
 
@@ -1652,7 +1656,7 @@ actions.setting = (id, trigger) => {
   if (id === 'parental') openParental(trigger);
   else overlays.open('setting', id, trigger);
 };
-Object.assign(actions, v07Actions(), v074Actions());
+Object.assign(actions, v07Actions(), v074Actions(), wifi.actions);
 
 document.addEventListener('click', ({ target }) => {
   const button = target.closest('[data-action]');
@@ -1684,6 +1688,9 @@ document.addEventListener('submit', (event) => {
   } else if (event.target.id === 'store-search-form') {
     event.preventDefault();
     remote.focus(view.querySelector('#store-results [data-focus]'));
+  } else if (event.target.id === 'wifi-form') {
+    event.preventDefault();
+    wifi.submit();
   } else if (event.target.id === 'browser-form') {
     event.preventDefault();
     submitAddress(event.target, notify);
