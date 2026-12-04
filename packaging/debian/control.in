@@ -11,15 +11,15 @@ Section: video
 Priority: optional
 Homepage: https://github.com/menacing-aura/control-tv-os
 Description: remote-first TV interface for media, apps, and streaming
- Control OS is a full-screen TV interface with a launcher, Media Center,
+ Control Room TV OS is a full-screen TV interface with a launcher, Media Center,
  App Store, settings, profiles, Control Center, and notifications. It is
  driven by the arrow keys, Enter, and Escape, like a TV remote.
  .
  The package runs the interface from a local web server on 127.0.0.1 in a
  Chromium or Google Chrome kiosk window, with a small local launch bridge
  that opens streaming apps such as YouTube, Netflix, Twitch, and Plex full
- screen. It adds an application menu entry and a "Control OS" session that
+ screen. It adds an application menu entry and a "Control Room TV OS" session that
  can be chosen at the login screen; with openbox, the remote's Home button
- returns to Control OS from any app. Netflix, Spotify, Prime Video, and
+ returns to Control Room TV OS from any app. Netflix, Spotify, Prime Video, and
  Disney+ need Google Chrome, which includes Widevine DRM. The Terminal app
  opens the system's terminal emulator full screen and needs a keyboard.

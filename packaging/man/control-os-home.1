@@ -1,17 +1,17 @@
 .TH CONTROL-OS-HOME 1 "December 2026" "control-os 0.8.0" "User Commands"
 .SH NAME
-control-os-home \- the Control OS Home button: close app windows and return to Control OS
+control-os-home \- the Control Room TV OS Home button: close app windows and return to Control Room TV OS
 .SH SYNOPSIS
 .B control-os-home
 .RB [ \-\-dry\-run ]
 .RB [ \-\-no\-close ]
 .RB [ \-\-no\-raise ]
 .SH DESCRIPTION
-In the Control OS login session, openbox runs
+In the Control Room TV OS login session, openbox runs
 .B control-os-home
 when Home, a remote's Home button (XF86HomePage), or Super+H is pressed, from any window.
-It tells the Control OS launch bridge that Home was pressed, closes the streaming,
-Browser, and Terminal windows that Control OS opened, brings the Control OS window to the front, and
+It tells the Control Room TV OS launch bridge that Home was pressed, closes the streaming,
+Browser, and Terminal windows that Control Room TV OS opened, brings the Control Room TV OS window to the front, and
 presses F1 in it, which the interface maps to Home.
 .PP
 Only windows recorded in
@@ -27,7 +27,7 @@ everyday browser, and other terminals are never closed.
 .B wmctrl
 or
 .B xdotool
-bring the Control OS window to the front;
+bring the Control Room TV OS window to the front;
 .B xdotool
 also presses F1. Without them, the app windows still close.
 .SH OPTIONS
@@ -37,7 +37,7 @@ Print what would happen and change nothing. Also
 .BR CONTROL_HOME_DRY_RUN=1 .
 .TP
 .B \-\-no\-close
-Leave app windows open; only bring Control OS to the front.
+Leave app windows open; only bring Control Room TV OS to the front.
 .TP
 .B \-\-no\-raise
 Close app windows only.

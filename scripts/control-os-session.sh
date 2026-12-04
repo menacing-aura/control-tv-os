@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run Control OS on a Linux device: a local web server for ui/, the launch bridge, and the
+# Run Control Room TV OS on a Linux device: a local web server for ui/, the launch bridge, and the
 # interface in a full-screen kiosk browser window. Closing the window ends the session.
 #
 #   scripts/control-os-session.sh [--windowed] [--session] [--no-browser]
@@ -38,8 +38,8 @@ usage() {
 fail() {
   echo "control-os: $1" >&2
   if [[ ! -t 2 && -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
-    if command -v notify-send >/dev/null 2>&1; then notify-send -i control-os "Control OS" "$1" 2>/dev/null || true
-    elif command -v zenity >/dev/null 2>&1; then zenity --error --title="Control OS" --text="$1" 2>/dev/null || true
+    if command -v notify-send >/dev/null 2>&1; then notify-send -i control-os "Control Room TV OS" "$1" 2>/dev/null || true
+    elif command -v zenity >/dev/null 2>&1; then zenity --error --title="Control Room TV OS" --text="$1" 2>/dev/null || true
     fi
   fi
   exit "${2:-1}"
@@ -121,11 +121,11 @@ logs=$state/logs
 
 if ! dry_run; then
   mkdir -p -- "$logs"
-  # One Control OS per user: the interface keeps its data per address, so a second copy on other
+  # One Control Room TV OS per user: the interface keeps its data per address, so a second copy on other
   # ports would look empty. flock comes with util-linux; skip the check where it is missing.
   if command -v flock >/dev/null 2>&1; then
     exec {lock_fd}>"$state/session.lock"
-    flock -n "$lock_fd" || fail "Control OS is already running"
+    flock -n "$lock_fd" || fail "Control Room TV OS is already running"
   fi
   explicit_ui=0 explicit_bridge=0
   [[ -n ${CONTROL_UI_PORT:-} ]] && explicit_ui=1
@@ -146,7 +146,7 @@ url="http://127.0.0.1:$ui_port/"
 
 server=(python3 -m http.server "$ui_port" --bind 127.0.0.1 --directory "$root/ui")
 bridge=(python3 "$here/launch-bridge.py" --port "$bridge_port")
-# The bridge may end this session (Control Center › Power › Exit Control OS) by signalling this script.
+# The bridge may end this session (Control Center › Power › Exit Control Room TV OS) by signalling this script.
 bridge+=(--allow-exit)
 
 browser=()
@@ -236,17 +236,17 @@ checks=("http://127.0.0.1:$ui_port/")
 up=0
 for _ in $(seq 50); do
   if ready "${checks[@]}"; then up=1; break; fi
-  for pid in "${pids[@]}"; do kill -0 "$pid" 2>/dev/null || fail "a Control OS service stopped while starting; see $log"; done
+  for pid in "${pids[@]}"; do kill -0 "$pid" 2>/dev/null || fail "a Control Room TV OS service stopped while starting; see $log"; done
   sleep 0.1
 done
-((up)) || fail "Control OS did not start within five seconds; see $log"
+((up)) || fail "Control Room TV OS did not start within five seconds; see $log"
 echo "control-os: interface $url" >&3
 
 if [[ $no_browser == 1 ]]; then
   echo "control-os $version: interface at $url (Ctrl+C to stop; log $log)"
   # Stay until a signal arrives or a service stops.
   while true; do
-    for pid in "${pids[@]}"; do kill -0 "$pid" 2>/dev/null || fail "a Control OS service stopped; see $log"; done
+    for pid in "${pids[@]}"; do kill -0 "$pid" 2>/dev/null || fail "a Control Room TV OS service stopped; see $log"; done
     sleep 1 &
     wait $! || true
   done

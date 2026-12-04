@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
-# The Control OS Home button for the TV session. The window manager runs this when Home,
+# The Control Room TV OS Home button for the TV session. The window manager runs this when Home,
 # XF86HomePage (a remote's Home button), or Super+H is pressed, even while YouTube, Netflix, a
 # Browser page, or the Terminal app is on screen (see system/openbox/rc.xml).
 #
 #   control-os-home [--dry-run] [--no-close] [--no-raise]
 #
 # It tells the launch bridge that Home was pressed (POST /home), closes the streaming, Browser,
-# and Terminal windows Control OS opened, brings the Control OS window to the front, and presses
+# and Terminal windows Control Room TV OS opened, brings the Control Room TV OS window to the front, and presses
 # F1 in it, which the interface maps to Home. Only windows that control-launch.sh,
 # control-browse.sh, and control-terminal.sh recorded in ~/.local/share/control-os/run/ are closed,
 # and only when the recorded process still runs with the recorded browser profile (or, for the
 # Terminal app, as the control-os-terminal shell), so a reused pid, your everyday browser, or
 # another terminal is never touched.
 #
-# wmctrl or xdotool raise the Control OS window; xdotool also presses F1. Without them the windows
-# still close and the window manager shows Control OS again.
+# wmctrl or xdotool raise the Control Room TV OS window; xdotool also presses F1. Without them the windows
+# still close and the window manager shows Control Room TV OS again.
 #
 # Options:
 #   --dry-run    print what would happen and change nothing (also CONTROL_HOME_DRY_RUN=1)
-#   --no-close   leave app windows open; only bring Control OS to the front
+#   --no-close   leave app windows open; only bring Control Room TV OS to the front
 #   --no-raise   close app windows only
 set -euo pipefail
 
@@ -69,7 +69,7 @@ command_line() {
   fi
 }
 
-# 2. Close the windows Control OS started.
+# 2. Close the windows Control Room TV OS started.
 close_windows() {
   local file name pid profile args needle signal _ closed=()
   shopt -s nullglob
@@ -116,11 +116,11 @@ close_windows() {
   for pid in "${closed[@]}"; do kill -KILL -- "-$pid" 2>/dev/null || kill -KILL "$pid" 2>/dev/null || true; done
 }
 
-# 3. Bring the Control OS window (browser class control-os) to the front and press Home in it.
+# 3. Bring the Control Room TV OS window (browser class control-os) to the front and press Home in it.
 raise_window() {
   if command -v wmctrl >/dev/null 2>&1; then
     if is_dry; then say "raise: wmctrl -x -a control-os"
-    else wmctrl -x -a control-os 2>/dev/null || say "raise: no Control OS window"
+    else wmctrl -x -a control-os 2>/dev/null || say "raise: no Control Room TV OS window"
     fi
   elif command -v xdotool >/dev/null 2>&1; then
     if is_dry; then say "raise: xdotool search --class control-os windowactivate"
@@ -130,11 +130,11 @@ raise_window() {
       if [[ -n $window ]]; then xdotool windowactivate --sync "$window" 2>/dev/null || true; fi
     fi
   else
-    say "raise: wmctrl and xdotool are not installed; the window manager shows Control OS when the apps close"
+    say "raise: wmctrl and xdotool are not installed; the window manager shows Control Room TV OS when the apps close"
   fi
   command -v xdotool >/dev/null 2>&1 || return 0
-  if is_dry; then say "key: F1 to the Control OS window"; return 0; fi
-  # Only when Control OS really is in front, so the key never lands in another window.
+  if is_dry; then say "key: F1 to the Control Room TV OS window"; return 0; fi
+  # Only when Control Room TV OS really is in front, so the key never lands in another window.
   local class
   class=$(xdotool getactivewindow getwindowclassname 2>/dev/null || true)
   if [[ ${class,,} == *control-os* ]]; then xdotool key --clearmodifiers F1 2>/dev/null || true; fi

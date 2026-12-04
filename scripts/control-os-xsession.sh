@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Control OS as a full TV login session. The display manager (LightDM on Linux Mint) starts this
+# Control Room TV OS as a full TV login session. The display manager (LightDM on Linux Mint) starts this
 # through /usr/share/xsessions/control-os.desktop.
 #
 # It keeps the screen awake, starts a small window manager when one is installed (so streaming app
 # windows get keyboard focus), and runs the interface full screen. The browser restarts if it
-# crashes. Closing Control OS logs out and returns to the login screen:
-#   Control Center (Q or F2) > Power > Exit Control OS, or Ctrl+Shift+Q.
+# crashes. Closing Control Room TV OS logs out and returns to the login screen:
+#   Control Center (Q or F2) > Power > Exit Control Room TV OS, or Ctrl+Shift+Q.
 #
-# With openbox, the session uses Control OS's own openbox configuration (system/openbox/rc.xml),
+# With openbox, the session uses Control Room TV OS's own openbox configuration (system/openbox/rc.xml),
 # which makes Home, the remote's Home button (XF86HomePage), and Super+H run control-os-home from
 # any window, so Home also works while YouTube, Netflix, or a Browser page is on screen.
 #

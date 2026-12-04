@@ -1,10 +1,10 @@
-# Control OS integration guide for TV makers
+# Control Room TV OS integration guide for TV makers
 
-This guide is for teams that put Control OS on a TV, set-top box, projector, or stick: how the system is built, how remote buttons reach the interface, how to map an IR, HDMI-CEC, USB, or Bluetooth remote, how the Home button works over full-screen apps, how to brand and package the build, and what to test before shipping.
+This guide is for teams that put Control Room TV OS on a TV, set-top box, projector, or stick: how the system is built, how remote buttons reach the interface, how to map an IR, HDMI-CEC, USB, or Bluetooth remote, how the Home button works over full-screen apps, how to brand and package the build, and what to test before shipping.
 
 For the end-user list of buttons, see [REMOTE.md](REMOTE.md).
 
-> **Licensing.** This repository does not include a license yet. Until the owner publishes one, no rights to copy, modify, or distribute Control OS are granted. Contact the repository owner before shipping it in a product.
+> **Licensing.** This repository does not include a license yet. Until the owner publishes one, no rights to copy, modify, or distribute Control Room TV OS are granted. Contact the repository owner before shipping it in a product.
 
 Contents
 
@@ -23,7 +23,7 @@ Contents
 
 ## 1. Architecture
 
-Control OS is a web interface that runs full screen in Chromium or Google Chrome on Linux (X11), plus a few small shell and Python programs. Nothing is compiled and nothing runs as root.
+Control Room TV OS is a web interface that runs full screen in Chromium or Google Chrome on Linux (X11), plus a few small shell and Python programs. Nothing is compiled and nothing runs as root.
 
 ```text
  remote ──► kernel input (evdev) ──► X11 server ──► openbox ──► Chromium kiosk window (class "control-os")
@@ -32,7 +32,7 @@ Control OS is a web interface that runs full screen in Chromium or Google Chrome
                                                           ▼                                   │  fetch, JSON, loopback only
                                                 control-os-home ──POST /home──►   launch bridge 127.0.0.1:8787
                                                   closes app windows               scripts/launch-bridge.py
-                                                  raises Control OS                 │ POST /launch  → control-launch.sh <app-id>
+                                                  raises Control Room TV OS                 │ POST /launch  → control-launch.sh <app-id>
                                                                                     │ POST /browse  → control-browse.sh <url>
                                                                                     ▼
                                                               Chromium app windows: YouTube, Netflix, Twitch, …, Browser pages
@@ -45,9 +45,9 @@ Control OS is a web interface that runs full screen in Chromium or Google Chrome
 | Keymap | `ui/core/keymap.js` | same | The table of remote actions and keys. Overridden by `keymap.json`. |
 | Focus engine | `ui/scripts/remote.js` | same | Arrow-key focus between `data-focus` controls, grouped in `data-focus-row` rows. |
 | Session | `scripts/control-os-session.sh` | `/usr/bin/control-os` | Starts the static server (127.0.0.1:8000), the bridge (127.0.0.1:8787), and the kiosk window. |
-| TV session | `scripts/control-os-xsession.sh` | `/usr/share/xsessions/control-os.desktop` | Login-screen session: screen stays on, openbox with the Control OS key bindings, browser restarts after a crash. |
+| TV session | `scripts/control-os-xsession.sh` | `/usr/share/xsessions/control-os.desktop` | Login-screen session: screen stays on, openbox with the Control Room TV OS key bindings, browser restarts after a crash. |
 | Openbox config | `system/openbox/rc.xml` | `/usr/share/control-os/system/openbox/rc.xml` | Home, XF86HomePage, and Super+H run `control-os-home` from any window. |
-| Home hotkey | `scripts/control-os-home.sh` | `/usr/bin/control-os-home` | Closes the app windows Control OS opened and brings Control OS back. |
+| Home hotkey | `scripts/control-os-home.sh` | `/usr/bin/control-os-home` | Closes the app windows Control Room TV OS opened and brings Control Room TV OS back. |
 | Launch bridge | `scripts/launch-bridge.py` | `/usr/share/control-os/scripts` | Local HTTP service the interface calls to open apps and pages. |
 | App launcher | `scripts/control-launch.sh` | `/usr/bin/control-os-launch` | Opens one whitelisted streaming app from `configs/apps.json`. |
 | Browser | `scripts/control-browse.sh` | `/usr/share/control-os/scripts` | Opens one http(s) page full screen with its own profile. |
@@ -65,11 +65,11 @@ The interface reacts to `keydown` events and reads `KeyboardEvent.key`. On Linux
 3. Chromium turns the keysym into `KeyboardEvent.key`, such as `"BrowserHome"`.
 4. `ui/core/keymap.js` maps the key to an **action** (`home`), and the interface acts on it.
 
-**X11 cannot see evdev codes above 247.** X keycodes stop at 255, so many TV-specific codes never reach the interface on X11: `KEY_OK` (352), `KEY_SELECT` (353), `KEY_INFO` (358), `KEY_EPG` (365), `KEY_RED`…`KEY_BLUE` (398–401), `KEY_CHANNELUP`/`KEY_CHANNELDOWN` (402/403), and `KEY_NUMERIC_0`…`9` (512–521). Remap those to codes below 248 (sections 4–6). The Control OS default keymap already listens for the usual replacements.
+**X11 cannot see evdev codes above 247.** X keycodes stop at 255, so many TV-specific codes never reach the interface on X11: `KEY_OK` (352), `KEY_SELECT` (353), `KEY_INFO` (358), `KEY_EPG` (365), `KEY_RED`…`KEY_BLUE` (398–401), `KEY_CHANNELUP`/`KEY_CHANNELDOWN` (402/403), and `KEY_NUMERIC_0`…`9` (512–521). Remap those to codes below 248 (sections 4–6). The Control Room TV OS default keymap already listens for the usual replacements.
 
 Common mappings on X11 (US layout, Chromium):
 
-| evdev code | X11 keysym | `KeyboardEvent.key` | Control OS action |
+| evdev code | X11 keysym | `KeyboardEvent.key` | Control Room TV OS action |
 | --- | --- | --- | --- |
 | `KEY_UP` `KEY_DOWN` `KEY_LEFT` `KEY_RIGHT` | `Up` `Down` `Left` `Right` | `ArrowUp` … `ArrowRight` | `up` `down` `left` `right` |
 | `KEY_ENTER` | `Return` | `Enter` | `select` |
@@ -108,7 +108,7 @@ Recommended remaps for X11, used in the examples below:
 | Channel + / − | `KEY_PAGEUP` / `KEY_PAGEDOWN` | `PageUp` / `PageDown` |
 | Numeric 0–9 (`KEY_NUMERIC_n`) | `KEY_0` … `KEY_9` | `0` … `9` |
 
-The desktop's media-key daemon (Cinnamon, GNOME) may grab volume and media keys before the browser sees them. The Control OS TV session runs openbox only, so nothing else grabs them.
+The desktop's media-key daemon (Cinnamon, GNOME) may grab volume and media keys before the browser sees them. The Control Room TV OS TV session runs openbox only, so nothing else grabs them.
 
 ## 3. The keymap and configs/keymap.json
 
@@ -175,7 +175,7 @@ A key listed in the file belongs only to that action, even if a default gave it 
 
 A complete example ships as [`configs/keymap.example.json`](../configs/keymap.example.json) (installed in `/usr/share/control-os/configs/`).
 
-### Where Control OS looks
+### Where Control Room TV OS looks
 
 The first file that exists wins:
 
@@ -184,7 +184,7 @@ The first file that exists wins:
 3. `${XDG_CONFIG_HOME:-~/.config}/control-os/keymap.json` (per user)
 4. `configs/keymap.json` in the installation
 
-When one exists, the session opens the interface with `?keymap=1`, and the interface loads it from the launch bridge (`GET /keymap`). The bridge reads only these fixed paths, at most 64 KB, and only a JSON object. The file is read when the interface starts; restart Control OS after changing it.
+When one exists, the session opens the interface with `?keymap=1`, and the interface loads it from the launch bridge (`GET /keymap`). The bridge reads only these fixed paths, at most 64 KB, and only a JSON object. The file is read when the interface starts; restart Control Room TV OS after changing it.
 
 Without a device session, for example when you test the interface on a laptop with `python3 -m http.server 8000 --directory ui`, open `http://localhost:8000/?keymap=1` to load `ui/configs/keymap.json`, or `?keymap=path/to/file.json` for another file on the same server.
 
@@ -248,12 +248,12 @@ LIRC users: rc-core with `ir-keytable` is simpler and produces normal key events
 
 ## 5. HDMI-CEC remotes
 
-With HDMI-CEC the TV's own remote controls Control OS over the HDMI cable. The TV sends **User Control Pressed** (opcode `0x44`) and **User Control Released** (`0x45`) messages with a CEC UI command code.
+With HDMI-CEC the TV's own remote controls Control Room TV OS over the HDMI cable. The TV sends **User Control Pressed** (opcode `0x44`) and **User Control Released** (`0x45`) messages with a CEC UI command code.
 
 **Kernel CEC framework.** If the board has a CEC driver (`/dev/cec0`; tools in the `v4l-utils` package), configure it as a playback device with `cec-ctl`. Adapters that report the RC capability can pass remote presses to an input device, using the kernel's `rc-cec` keymap. Remap that device with `ir-keytable` or hwdb exactly as in sections 4 and 6. Check `cec-ctl --help` and your driver's documentation for remote-control passthrough; support differs between drivers.
 
 ```sh
-cec-ctl -d /dev/cec0 --playback --osd-name "Control OS"   # claim a playback logical address
+cec-ctl -d /dev/cec0 --playback --osd-name "Control Room TV OS"   # claim a playback logical address
 cec-ctl -d /dev/cec0 -M                                    # watch messages; press buttons on the TV remote
 ```
 
@@ -283,7 +283,7 @@ CODES = {
 ui = UInput({e.EV_KEY: sorted(set(CODES.values()))}, name="control-os-cec")
 pressed = None
 traffic = re.compile(r">> [0-9a-f]{2}:(44|45)(?::([0-9a-f]{2}))?", re.I)
-cec = subprocess.Popen(["cec-client", "-t", "p", "-o", "Control OS", "-d", "8"],  # -d 8: traffic log level
+cec = subprocess.Popen(["cec-client", "-t", "p", "-o", "Control Room TV OS", "-d", "8"],  # -d 8: traffic log level
                        stdout=subprocess.PIPE, text=True)
 for line in cec.stdout:
     match = traffic.search(line)
@@ -302,7 +302,7 @@ for line in cec.stdout:
 ```ini
 # /etc/systemd/system/control-os-cec.service
 [Unit]
-Description=HDMI-CEC remote for Control OS
+Description=HDMI-CEC remote for Control Room TV OS
 After=systemd-udev-settle.service
 
 [Service]
@@ -363,7 +363,7 @@ Remotes that act as keyboards and already send arrows, Enter, Esc, and media key
 
 ## 7. The Home button over full-screen apps
 
-Inside the Control OS window, Home is just another key in the keymap. Streaming apps and Browser pages, however, run in their **own** Chromium windows, which never see Control OS's key handling. The TV session solves this in the window manager:
+Inside the Control Room TV OS window, Home is just another key in the keymap. Streaming apps and Browser pages, however, run in their **own** Chromium windows, which never see Control Room TV OS's key handling. The TV session solves this in the window manager:
 
 1. `scripts/control-os-xsession.sh` starts openbox with [`system/openbox/rc.xml`](../system/openbox/rc.xml) (or `/etc/control-os/openbox/rc.xml`, or `$CONTROL_OPENBOX_CONFIG`), and exports `CONTROL_OS_ROOT`.
 2. That file binds **`XF86HomePage`** (a remote's Home), **`Home`**, and **`W-h`** (Super+H) to:
@@ -379,11 +379,11 @@ Inside the Control OS window, Home is just another key in the keymap. Streaming 
 3. `control-os-home` then:
    1. sends `POST /home` to the launch bridge (port from `~/.local/share/control-os/run/bridge.port`), which counts the press;
    2. closes each window recorded in `run/<name>.pid` by `control-launch.sh` and `control-browse.sh`: only when the recorded process still runs **with the recorded `--user-data-dir` profile**, so a reused pid or another browser is never touched. It sends SIGTERM to the process group, and SIGKILL after two seconds. The Terminal app's record (`terminal.pid`, written by `control-terminal.sh`) holds `match:control-os-terminal` instead of a profile: it is closed only while that pid is still the login shell named `-control-os-terminal`, and gets SIGHUP, as if its window closed, because shells ignore SIGTERM;
-   3. raises the Control OS window (`wmctrl -x -a control-os`, or `xdotool windowactivate`);
+   3. raises the Control Room TV OS window (`wmctrl -x -a control-os`, or `xdotool windowactivate`);
    4. presses `F1` in it with `xdotool`, only after checking that the active window's class is `control-os`;
    5. the interface also goes Home when it regains focus and `GET /home` shows a new press.
 
-`wmctrl` and `xdotool` are optional (`Recommends` in the package). Without them, the app windows still close and openbox focuses Control OS again.
+`wmctrl` and `xdotool` are optional (`Recommends` in the package). Without them, the app windows still close and openbox focuses Control Room TV OS again.
 
 Notes:
 
@@ -396,7 +396,7 @@ Notes:
       XF86HomePage
   ```
 
-- Wayland sessions are not supported by the TV session; Control OS runs on X11.
+- Wayland sessions are not supported by the TV session; Control Room TV OS runs on X11.
 - Long-pressing Back is not bound. YouTube's TV interface and the other services handle Back (Esc) themselves.
 
 ## 8. Kiosk and session setup
@@ -405,7 +405,7 @@ Notes:
 
 1. Install the package (section 10) and a browser: Google Chrome for Netflix, Spotify, Prime Video, and Disney+ (Widevine DRM); Chromium is enough for everything else. Install `openbox` and `xdotool`.
 2. Create a dedicated user, for example `tv`, without admin rights.
-3. Log in automatically to the Control OS session. With LightDM:
+3. Log in automatically to the Control Room TV OS session. With LightDM:
 
    ```ini
    # /etc/lightdm/lightdm.conf.d/50-control-os.conf
@@ -415,7 +415,7 @@ Notes:
    ```
 
    The session file is `/usr/share/xsessions/control-os.desktop`, so the session name is `control-os`.
-4. The session turns off screen blanking (`xset s off s noblank -dpms`), starts openbox with the Control OS configuration, and runs `control-os --session`: the browser restarts after a crash, and after five crashes in a minute the session ends. **Exit Control OS** in Control Center logs out.
+4. The session turns off screen blanking (`xset s off s noblank -dpms`), starts openbox with the Control Room TV OS configuration, and runs `control-os --session`: the browser restarts after a crash, and after five crashes in a minute the session ends. **Exit Control Room TV OS** in Control Center logs out.
 5. Tune the browser with environment variables in `/etc/environment` or the user's `~/.xsessionrc`:
 
    | Variable | Use |
@@ -426,7 +426,7 @@ Notes:
    | `CONTROL_OPENBOX_CONFIG` | Another openbox configuration. |
    | `CONTROL_UI_PORT`, `CONTROL_BRIDGE_PORT` | Ports on 127.0.0.1 (defaults 8000 and 8787). |
 
-6. Volume keys change the Control OS media volume. For system volume in streaming apps, bind the keys in your openbox copy, for example `<keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>pactl set-sink-volume @DEFAULT_SINK@ +5%</command></action></keybind>`. A bound key no longer reaches the interface.
+6. Volume keys change the Control Room TV OS media volume. For system volume in streaming apps, bind the keys in your openbox copy, for example `<keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>pactl set-sink-volume @DEFAULT_SINK@ +5%</command></action></keybind>`. A bound key no longer reaches the interface.
 
 Logs: `~/.local/share/control-os/logs/session.log`.
 
@@ -436,7 +436,7 @@ There is no separate theme package; edit these files in your build:
 
 | What | Where |
 | --- | --- |
-| Logo in the top bar, About, and standby | `ui/scripts/brand.js` (the Control TV logo by Conake Studio, drawn inline so its eye can follow focus); the same drawing is in `ui/assets/control-tv-logo.svg` and `docs/brand/` |
+| Logo in the top bar, About, and standby | `ui/scripts/brand.js` (the Control Room TV OS logo by Conake Studio, drawn inline so its eye can follow focus); the same drawing is in `ui/assets/control-tv-logo.svg` and `docs/brand/` |
 | Boot screen | `ui/index.html` (`#boot`: core, logo, and system-check lines) and its styles at the top of `ui/styles/control-theme.css` |
 | Product name in About | `ui/components/system-panels.js` (About) |
 | Favicon | `ui/assets/control-tv-mark.svg` |
@@ -447,7 +447,7 @@ There is no separate theme package; edit these files in your build:
 | Color-button apps and button names | `shortcuts` and `label` in `/etc/control-os/keymap.json` |
 | Streaming apps offered | `ui/store/catalog.js` plus the whitelist in `configs/apps.json` (both are needed) |
 
-Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the man pages, and the changelog in step; `packaging/build-deb.sh` refuses to build when they differ. Streaming services' names are their owners' trademarks: Control OS tiles use original artwork and the names as text only. Check your own agreements with those services before shipping launchers for them.
+Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the man pages, and the changelog in step; `packaging/build-deb.sh` refuses to build when they differ. Streaming services' names are their owners' trademarks: Control Room TV OS tiles use original artwork and the names as text only. Check your own agreements with those services before shipping launchers for them.
 
 ## 10. Packaging (.deb)
 
@@ -533,11 +533,11 @@ Interface
 
 TV session
 
-- [ ] Auto-login starts the Control OS session; the screen does not blank.
+- [ ] Auto-login starts the Control Room TV OS session; the screen does not blank.
 - [ ] Each streaming app opens full screen; Netflix, Spotify, Prime Video, and Disney+ play protected video in Google Chrome.
-- [ ] Home on the remote closes YouTube, Netflix, a Browser page, and the Terminal app's terminal, and returns to Control OS's start screen; `control-os-home --dry-run` lists only Control OS windows.
-- [ ] With a keyboard connected, App Store › Terminal opens your terminal full screen; `exit` returns to Control OS. With `--no-terminal`, Terminal shows "No terminal on this device" and Control Shell works.
-- [ ] Killing the interface browser restarts it; Control Center › Power › Exit Control OS logs out.
+- [ ] Home on the remote closes YouTube, Netflix, a Browser page, and the Terminal app's terminal, and returns to Control Room TV OS's start screen; `control-os-home --dry-run` lists only Control Room TV OS windows.
+- [ ] With a keyboard connected, App Store › Terminal opens your terminal full screen; `exit` returns to Control Room TV OS. With `--no-terminal`, Terminal shows "No terminal on this device" and Control Shell works.
+- [ ] Killing the interface browser restarts it; Control Center › Power › Exit Control Room TV OS logs out.
 - [ ] `~/.local/share/control-os/logs/session.log` shows no errors.
 
 Package
