@@ -1,3 +1,25 @@
+control-os (0.7.1) unstable; urgency=medium
+
+  * New Conake launcher (41 apps in the App Store): opens conake.com full
+    screen. Featured in the App Store, first in Streaming, and installed
+    and pinned to Home once on the Main profile.
+  * Remote cursor for web pages: an unpacked Chromium extension
+    (extensions/remote-cursor, Manifest V3) loaded with --load-extension
+    by control-launch.sh and control-browse.sh, so every launcher and the
+    Browser app get it. Arrows move a pointer that speeds up while held;
+    OK clicks; holding OK (0.6 s) switches to Scroll mode with a SCROLL
+    badge, where the arrows scroll the page; OK or Back leaves it. Back
+    otherwise goes back. Menu or C turns the cursor off and on for sites
+    that use the arrow keys themselves. CONTROL_CURSOR=0 leaves it out.
+  * Settings > Remote: cursor on/off (on by default), speed Slow, Normal,
+    or Fast, and the hold-to-scroll time. The cursor follows Animations
+    Full, Reduced, or Off. Try the cursor opens ui/cursor-test.html.
+  * Launch bridge: GET and POST /cursor keep those settings in
+    $XDG_DATA_HOME/control-os/cursor.json for the launch scripts.
+  * build-deb.sh --check checks the version everywhere without building.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 20:30:00 -0500
+
 control-os (0.7.0) unstable; urgency=medium
 
   * New apps (40 in the App Store): YouTube Music, Kick, and SoundCloud

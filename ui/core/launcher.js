@@ -149,6 +149,24 @@ export async function openWebPage(text) {
   return 'window';
 }
 
+// 0.7.1: saves Settings › Remote with the launch bridge (POST /cursor), which hands them to the
+// remote cursor extension in the next page Control OS opens. Without a bridge there is nothing to save.
+export async function saveCursorSettings(values) {
+  const endpoint = bridgeEndpoint(globalThis.location, '/cursor');
+  if (!endpoint) return false;
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(values),
+      signal: AbortSignal.timeout(bridgeTimeout),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 export function hasBridge() {
   return bridgeEndpoint() !== null;
 }

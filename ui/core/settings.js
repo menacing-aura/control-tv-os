@@ -17,6 +17,10 @@ const defaults = Object.freeze({
   selectedInput: null,
   screensaver: '5',
   easterEggs: true,
+  // 0.7.1 Settings › Remote: the cursor on web pages opened from Control OS.
+  cursorEnabled: true,
+  cursorSpeed: 'normal',
+  cursorHold: '600',
 });
 
 const choices = {
@@ -25,6 +29,8 @@ const choices = {
   animations: ['full', 'reduced', 'off'],
   selectedInput: [null, 'hdmi-1', 'hdmi-2', 'hdmi-3', 'av-other'],
   screensaver: ['off', '2', '5', '10'],
+  cursorSpeed: ['slow', 'normal', 'fast'],
+  cursorHold: ['400', '600', '800', '1000'],
 };
 
 const sections = ['home', 'apps', 'media', 'inputs', 'gaming', 'settings'];

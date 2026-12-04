@@ -66,12 +66,29 @@ The TV maker can choose other apps for the color buttons. The Remote guide on th
 
 ## In streaming apps and Browser pages
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, and Browser pages run in their own full-screen browser window, so their own controls apply: arrows, Enter, and Back (Esc) move around inside the service.
+Conake, YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, and Browser pages run in their own full-screen browser window with the [remote cursor](#remote-cursor-on-web-pages). Sites built for TVs (such as YouTube's TV interface) also have their own arrow-key controls; press **Menu** or **C** to turn the cursor off and use them.
 
 To come back to Control OS:
 
 - **In the Control OS TV session** (chosen at the login screen): press **Home** on the remote, **Home** on a keyboard, or **Super+H**. The app window closes and the Control OS start screen comes back.
 - **Anywhere else**: close the window with **Alt+F4** or **Ctrl+Shift+Q**. In the browser preview, switch back to the Control OS tab.
+
+## Remote cursor on web pages
+
+On a Control OS device, every web page opened from Control OS (Conake and the other launchers, and the Browser app) shows a cursor: a white pointer with a cyan outline and a shadow, so it stands out on light and dark pages.
+
+| Button | Keyboard | In cursor mode | In Scroll mode |
+| --- | --- | --- | --- |
+| Arrows | Arrow keys | Move the cursor; it speeds up while held. Pushing against the top or bottom edge scrolls the page | Scroll the page, or the scrolling box under the cursor; faster while held |
+| OK | Enter | Click under the cursor | Leave Scroll mode |
+| Hold OK | Hold Enter (0.6 s) | Switch to **Scroll mode**: the cursor becomes a scroll icon with a **SCROLL** badge | Back to cursor mode |
+| Back | Esc, Backspace | Go back a page (closes the window when there is nothing to go back to) | Leave Scroll mode |
+| Menu | C | Turn the cursor off, for sites that use the arrow keys themselves (video players, TV interfaces); press again to turn it on. A toast says which | Same |
+| Home | Home, Super+H | Close the page and come back to Control OS | Same |
+
+- **Typing.** Click a text box and the keys go to it: type with a keyboard; arrows move inside the text. **Esc** hands the keys back to the cursor.
+- **Settings › Remote** turns the cursor on or off (on by default), sets its speed (Slow, Normal, Fast), and how long to hold OK for Scroll mode (0.4, 0.6, 0.8, or 1 s). The cursor follows **Animations**: Full has the click ripple and a pulsing scroll icon, Reduced keeps short fades only, Off has no animation and scrolls a step at a time. Changes apply to the next page you open. **Try the cursor** opens a test page.
+- **Limits.** Clicks are synthesized events. Most sites accept them; a few that check for a real mouse (some sign-in buttons, some games) may not. The cursor runs in the page itself, not inside frames from other sites (embedded players, captchas): click the frame to focus it, then use its own keys, or press **Menu** to hand it the arrows. Google Chrome 137 and later only load the extension with the extra flag Control OS adds (`--disable-features=DisableLoadExtensionCommandLineSwitch`); if a future Chrome drops that, use Chromium, which loads it as is. Set `CONTROL_CURSOR=0` to leave the cursor out entirely.
 
 ## Terminal
 

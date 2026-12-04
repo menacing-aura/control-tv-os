@@ -250,6 +250,19 @@ function settings(id, state, values) {
       ${animationGroup(state)}`, { width: 'wide-panel' });
   }
   if (id === 'bedtime') return bedtimePanel(state);
+  if (id === 'remote') {
+    return detail('Remote', 'cursor', `
+      <p class="panel-copy">Web pages you open from Control OS, such as Conake and the Browser app, show a cursor. Arrows move it and speed up while held, <kbd>OK</kbd> clicks, and holding <kbd>OK</kbd> switches to Scroll mode, where the arrows scroll the page. Press <kbd>OK</kbd> or <kbd>Back</kbd> to leave Scroll mode. On sites that use the arrow keys themselves, such as video players, press <kbd>Menu</kbd> or <kbd>C</kbd> to turn the cursor off and on.</p>
+      ${actions(toggle(state, 'cursorEnabled', 'Cursor on web pages', 'cursor'))}
+      ${optionGroup('Cursor speed', choice(state, 'cursorSpeed', 'slow', 'Slow'), choice(state, 'cursorSpeed', 'normal', 'Normal'),
+        choice(state, 'cursorSpeed', 'fast', 'Fast'))}
+      ${optionGroup('Hold OK to scroll', choice(state, 'cursorHold', '400', '0.4 s'), choice(state, 'cursorHold', '600', '0.6 s'),
+        choice(state, 'cursorHold', '800', '0.8 s'), choice(state, 'cursorHold', '1000', '1 s'))}
+      <p class="panel-note">The cursor follows Animations (${escapeHTML({ full: 'Full', reduced: 'Reduced', off: 'Off' }[state.settings.animations])}): Off scrolls a step at a time. Changes apply to the next page you open.</p>
+      ${actions(actionButton('cursor-try', 'try', 'Try the cursor', 'cursor', true, 'data-initial-focus'),
+        actionButton('close', 'done', 'Done', 'check'))}`,
+    { width: 'wide-panel' });
+  }
   if (id === 'screensaver') {
     return detail('Screensaver', 'robot', `
       <p class="panel-copy">After a while with no remote presses, the robot core drifts across the screen with the clock, so a still picture never sits on the panel. Any button wakes it. With animations Reduced or Off it stays still.</p>
@@ -261,11 +274,11 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="about-logo" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</span>
-        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.7.0 Development Preview</p>
+        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.7.1 Development Preview</p>
         <p class="about-credit">© 2026 Conake Studios. All rights reserved.</p>
         <p class="about-credit">Control TV design by Conake Studio</p>
       </div>
-      ${actions(actionButton('whats-new', '0.7.0', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
+      ${actions(actionButton('whats-new', '0.7.1', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
   }
 
   const item = settingsCategories.find(({ id: key }) => key === id);

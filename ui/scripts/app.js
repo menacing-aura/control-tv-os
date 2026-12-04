@@ -5,7 +5,7 @@ import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.
 import { allApps, getApp, useAppFilter, useInstalledApps } from '../core/app-registry.js';
 import { accents, activeBackground, createPrefs, inWindow, kidsBlocked, maxFolders, shiftTime } from '../core/prefs.js';
 import { whatsNew } from '../components/v07-panels.js';
-import { bridgeEndpoint, checkHomeRequest, exitSession } from '../core/launcher.js';
+import { bridgeEndpoint, checkHomeRequest, exitSession, openWebPage, saveCursorSettings } from '../core/launcher.js';
 import { currentKeymap, loadKeymap } from '../core/keymap.js';
 import { createMotion } from '../core/motion.js';
 import { createNotifications } from '../core/notifications.js';
@@ -67,15 +67,20 @@ const systemToggles = {
   reducedMotion: ['Reduced motion', 'accessibility'],
   highContrast: ['High contrast', 'accessibility'],
   easterEggs: ['Easter eggs', 'robot'],
+  cursorEnabled: ['Remote cursor', 'cursor'],
 };
 const settingChoices = {
   theme: { control: 'Control', midnight: 'Classic', dusk: 'Classic Dusk' },
   displayMode: { standard: 'Standard', cinema: 'Cinema' },
   animations: { full: 'Full', reduced: 'Reduced', off: 'Off' },
   screensaver: { off: 'Off', 2: 'After 2 minutes', 5: 'After 5 minutes', 10: 'After 10 minutes' },
+  cursorSpeed: { slow: 'Slow', normal: 'Normal', fast: 'Fast' },
+  cursorHold: { 400: '0.4 s', 600: '0.6 s', 800: '0.8 s', 1000: '1 s' },
 };
-const choiceTitles = { theme: 'Theme changed', displayMode: 'Display mode changed', animations: 'Animations', screensaver: 'Screensaver' };
-const choiceIcons = { theme: 'display', displayMode: 'display', animations: 'accessibility', screensaver: 'robot' };
+const choiceTitles = { theme: 'Theme changed', displayMode: 'Display mode changed', animations: 'Animations', screensaver: 'Screensaver',
+  cursorSpeed: 'Cursor speed', cursorHold: 'Hold OK to scroll' };
+const choiceIcons = { theme: 'display', displayMode: 'display', animations: 'accessibility', screensaver: 'robot',
+  cursorSpeed: 'cursor', cursorHold: 'scroll-mode' };
 
 topBar.innerHTML = renderHeader();
 const clock = document.querySelector('#clock');
@@ -474,6 +479,21 @@ function toggleSetting(id) {
     detail: ['wifiEnabled', 'bluetoothEnabled'].includes(id) ? 'Simulated setting' : '',
     icon: item[1], key: id,
   });
+}
+
+// 0.7.1 Settings › Remote, in the shape the launch bridge saves for the cursor extension.
+function cursorSettings(settings) {
+  const motionLevel = settings.reducedMotion && settings.animations === 'full' ? 'reduced' : settings.animations;
+  return { enabled: settings.cursorEnabled, speed: settings.cursorSpeed, hold: Number(settings.cursorHold), motion: motionLevel };
+}
+
+// Opens the cursor test page: full screen with the cursor extension on a device, a new tab in the preview.
+async function tryCursor() {
+  const values = cursorSettings(store.get().settings);
+  await saveCursorSettings(values);
+  const query = new URLSearchParams({ speed: values.speed, hold: String(values.hold), motion: values.motion });
+  const result = await openWebPage(new URL(`cursor-test.html?${query}`, location.href).href);
+  notify('Remote cursor test', { detail: result === 'native' ? 'Opened full screen' : 'Opened in a new tab', icon: 'cursor', key: 'cursor-try' });
 }
 
 function chooseSetting(id) {
@@ -1222,6 +1242,7 @@ const actions = {
   'setting-toggle': toggleSetting,
   'easter-21': nineTen,
   'setting-choice': chooseSetting,
+  'cursor-try': tryCursor,
   'adjust-volume': (id) => adjustVolume(Number(id)),
   'select-input'(id) {
     const input = inputs.find((item) => item.id === id);
@@ -1370,6 +1391,9 @@ store.subscribe((next, previous) => {
     syncPanels();
     media.syncSettings();
   }
+  if (['cursorEnabled', 'cursorSpeed', 'cursorHold', 'animations', 'reducedMotion'].some((key) => next.settings[key] !== previous.settings[key])) {
+    saveCursorSettings(cursorSettings(next.settings));
+  }
   if (next.settings.sleepUntil !== previous.settings.sleepUntil) {
     scheduleSleep();
     refreshClock();
@@ -1415,6 +1439,8 @@ function showRemoteTip() {
 
 // A TV maker's keymap (configs/keymap.json), when the address asks for one.
 void loadKeymap({ bridge: bridgeEndpoint(globalThis.location, '/keymap') });
+// 0.7.1: the launch bridge keeps a copy of Settings › Remote for the cursor extension.
+void saveCursorSettings(cursorSettings(store.get().settings));
 
 // The Home hotkey in the TV session (scripts/control-os-home.sh) closes streaming and browser windows and
 // tells the launch bridge; when Control OS gets focus back it goes Home.

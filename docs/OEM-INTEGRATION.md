@@ -451,7 +451,7 @@ Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the 
 
 ```sh
 packaging/build-deb.sh     # writes dist/control-os_<version>_all.deb; needs dpkg-deb and gzip, downloads nothing
-sudo apt install ./dist/control-os_0.7.0_all.deb
+sudo apt install ./dist/control-os_0.7.1_all.deb
 ```
 
 The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser, `xdotool | wmctrl`, and a terminal emulator (`xterm | x-terminal-emulator`, for the Terminal app), and suggests `openbox`. Devices that must not offer a system terminal can leave the terminal out and start the bridge with `--no-terminal` (or set `CONTROL_NO_TERMINAL=1` for the session); the Terminal app then offers only its sandboxed Control Shell. It installs:
@@ -482,6 +482,8 @@ To add files to the package, add them to `packaging/build-deb.sh` next to the ex
 | `POST /home` | `{}` or empty | `{"ok": true, "home": <count>}` | Counts a Home hotkey press. Sent by `control-os-home`. |
 | `GET /home` | | `{"ok": true, "home": <count>}` | The interface compares the count when it regains focus. |
 | `GET /keymap` | | `{"ok": true, "keymap": {...} \| null, "source": "<path>" \| null}` | The keymap override (section 3). A broken file answers `"ok": false` with `"error"`. |
+| `GET /cursor` | | `{"ok": true, "cursor": {"enabled": true, "speed": "normal", "hold": 600, "motion": "full"}}` | Remote cursor settings (0.7.1). |
+| `POST /cursor` | `{"enabled": bool, "speed": "slow"\|"normal"\|"fast", "hold": 300–1500, "motion": "full"\|"reduced"\|"off"}` | `{"ok": true, "cursor": {...}}` | Saves Settings › Remote to `$XDG_DATA_HOME/control-os/cursor.json`; anything else is `400`. |
 | `POST /exit` | `{}` | `{"ok": true}` | Only with `--allow-exit` (the session sets it): ends the session that started the bridge. |
 
 Security model:

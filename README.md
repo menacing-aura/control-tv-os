@@ -1,6 +1,6 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.0 Development Preview runs in a browser and includes the launcher, Media Center, App Store (40 apps), settings, Main/Guest/Kids profiles, Quick settings, a notification center, and full TV-remote support.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.1 Development Preview runs in a browser and includes the launcher, Media Center, App Store (41 apps), a remote cursor for web pages, settings, Main/Guest/Kids profiles, Quick settings, a notification center, and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -73,6 +73,13 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | App Store | Browse, install, open, and uninstall apps from the Control OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
 
+## New in 0.7.1
+
+- **Conake app.** A launcher for [conake.com](https://conake.com/), the home of Conake Studio. It is the App Store's featured app, first in the Streaming row, and arrives installed and pinned to Home once on the Main profile (uninstall or unpin it like any app). 41 apps in the App Store.
+- **Remote cursor on web pages.** Every launcher (Conake, YouTube, Netflix, ...) and every Browser page opened on a Control OS device shows a TV-style cursor: the arrows move it and it speeds up while held, **OK** clicks under it, and **holding OK** (0.6 s) switches to **Scroll mode**: the cursor becomes a scroll icon with a **SCROLL** badge and the arrows scroll the page (or the scrolling box under the cursor), faster while held. **OK** or **Back** leaves Scroll mode; **Back** otherwise goes back a page. On sites that use the arrow keys themselves, such as video players, **Menu** or **C** turns the cursor off and on, with a toast. See [docs/REMOTE.md](docs/REMOTE.md#remote-cursor-on-web-pages).
+- **Settings › Remote.** Cursor on web pages (on by default), cursor speed (Slow, Normal, Fast), and the hold-to-scroll time (0.4–1 s). The cursor follows **Animations**: Reduced drops the ripple and pulse, Off scrolls a step at a time. **Try the cursor** opens a test page.
+- **How it works.** The cursor is an unpacked Manifest V3 Chromium extension in `extensions/remote-cursor/`. `control-launch.sh` and `control-browse.sh` copy it beside the browser profiles (so snap and flatpak Chromium can read it), write its `config.js` from Settings › Remote (saved by the launch bridge with `POST /cursor` in `~/.local/share/control-os/cursor.json`), and add `--load-extension`. `CONTROL_CURSOR=0` leaves it out.
+
 ## New in 0.7.0
 
 - **Mini player.** Leave a playing title, Night Radio, the visualizer, or a streaming launcher for Home and a **Now playing** card sits in the bottom-right corner with **Resume** and a dismiss button. Control OS cannot see or control streaming sites in their own windows, so the card says so and Resume just reopens the app.
@@ -121,10 +128,11 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 
 ### Store apps
 
-The App Store catalog has 40 apps, alongside the 8 included with Control OS.
+The App Store catalog has 41 apps, alongside the 8 included with Control OS.
 
 | App | Category | What you can do |
 | --- | --- | --- |
+| Conake | Entertainment · Web | Opens Conake Studio’s site (`conake.com`) with the remote cursor. Featured; installed and pinned to Home once. |
 | YouTube | Entertainment · Streaming | Opens YouTube’s TV interface (`youtube.com/tv`). See [Streaming apps](#streaming-apps). |
 | Netflix | Entertainment · Streaming | Opens Netflix (`netflix.com/browse`). Needs DRM. |
 | Twitch | Entertainment · Streaming | Opens Twitch (`twitch.tv`). Watching needs no account. |
@@ -251,7 +259,7 @@ The session opens the interface at `http://127.0.0.1:8000/?bridge=8787`. When th
 The bridge is deliberately narrow:
 
 - It listens on `127.0.0.1` only, and rejects requests whose `Host` or `Origin` is not this machine.
-- It accepts `POST /launch` with a JSON `id`, `POST /browse` with a JSON `url`, `POST /terminal` (a fixed action with no parameters), `GET /health`, `POST /home` and `GET /home` (the Home hotkey count), and `GET /keymap` (the TV maker's keymap, read only from fixed paths). Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
+- It accepts `POST /launch` with a JSON `id`, `POST /browse` with a JSON `url`, `POST /terminal` (a fixed action with no parameters), `GET /health`, `POST /home` and `GET /home` (the Home hotkey count), `GET /keymap` (the TV maker's keymap, read only from fixed paths), and `GET`/`POST /cursor` (Settings › Remote for the cursor extension: four values checked against fixed choices, saved to `~/.local/share/control-os/cursor.json`). Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
 - It runs `scripts/control-launch.sh` with the id as a single argument, without a shell. Streaming URLs and commands always come from `configs/apps.json`, never from the request.
 - `POST /browse` parses the address with Python's `urllib.parse` and accepts it only when the scheme is `http` or `https`, it has a host, no user name or password, no spaces, control characters, or backslashes, and at most 2048 characters. Anything else, such as `file:`, `javascript:`, `chrome:`, `data:`, or `about:`, gets `403`. The normalized address goes to `scripts/control-browse.sh` as a single argument, without a shell, and the script checks it again.
 
@@ -268,13 +276,14 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.7.0_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.7.1_all.deb
+packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.7.0_all.deb
+sudo apt install ./dist/control-os_0.7.1_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

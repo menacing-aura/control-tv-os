@@ -217,8 +217,18 @@ export function bedtimePanel(state) {
 
 // ---------- What's New ----------
 
+// 0.7.1 is listed first; 0.7.0's apps and features follow under their own heading.
 export const whatsNew = Object.freeze({
-  version: '0.7.0',
+  version: '0.7.1',
+  latest: {
+    apps: [['Conake', 'Launcher · conake.com']],
+    features: [
+      ['Remote cursor', 'Arrows move a pointer on web pages; OK clicks.'],
+      ['Scroll mode', 'Hold OK: the arrows scroll the page. OK or Back leaves.'],
+      ['Cursor toggle', 'Menu or C hands the arrows back to video players.'],
+      ['Settings › Remote', 'Cursor on/off, speed, and hold-to-scroll time.'],
+    ],
+  },
   apps: [
     ['YouTube Music', 'Launcher'], ['Kick', 'Launcher'], ['SoundCloud', 'Launcher'],
     ['Block Drop', 'Game'], ['Mech Pong', 'Game'], ['World Clock', 'Utility'], ['Sudoku', 'Game'],
@@ -238,12 +248,21 @@ export const whatsNew = Object.freeze({
 });
 
 export function whatsNewPanel() {
+  const { latest } = whatsNew;
   return panel(`What's new in ${whatsNew.version}`, `
+    <div class="whatsnew-cols whatsnew-latest">
+      <section aria-label="New in 0.7.1: apps"><h3>New in 0.7.1 · 41 apps in the App Store</h3>
+        <ul class="whatsnew-apps">${latest.apps.map(([name, kind]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(kind)}</span></li>`).join('')}</ul>
+      </section>
+      <section aria-label="New in 0.7.1: features"><h3>Remote cursor for web pages</h3>
+        <ol class="whatsnew-features">${latest.features.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ol>
+      </section>
+    </div>
     <div class="whatsnew-cols">
-      <section aria-label="New apps"><h3>7 new apps · 40 in the App Store</h3>
+      <section aria-label="New apps"><h3>0.7.0 · 7 new apps</h3>
         <ul class="whatsnew-apps">${whatsNew.apps.map(([name, kind]) => `<li><strong>${name}</strong><span>${kind}</span></li>`).join('')}</ul>
       </section>
-      <section aria-label="New features"><h3>10 new features</h3>
+      <section aria-label="New features"><h3>0.7.0 · 10 new features</h3>
         <ol class="whatsnew-features">${whatsNew.features.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ol>
       </section>
     </div>

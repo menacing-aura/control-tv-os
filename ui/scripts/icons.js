@@ -95,6 +95,8 @@ const drawings = {
   sparkle: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5v4M16.5 17.5h4" stroke-width="1.3"/>',
   kids: '<circle cx="12" cy="9" r="4.5"/><path d="M10.3 8.4h.01M13.7 8.4h.01M10.4 10.6a2.3 2.3 0 0 0 3.2 0" stroke-width="1.8"/><path d="M5.5 20.5a6.5 6.5 0 0 1 13 0M12 4.5c0-1 .8-1.8 1.8-1.8"/>',
   sort: '<path d="M7 4.5v15M4 16.5l3 3 3-3M13.5 6h6M13.5 10.5h4.5M13.5 15h3"/>',
+  cursor: '<path d="M5 3.5v14.2l3.9-3.4 2.6 5.9 3-1.3-2.6-5.8 5.2-.2z"/>',
+  'scroll-mode': '<circle cx="12" cy="12" r="9"/><path d="m12 5.5 2.5 3h-5zm0 13-2.5-3h5zM5.5 12l3-2.5v5zm13 0-3 2.5v-5z" fill="currentColor" stroke="none"/>',
   brightness: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
 };
 
