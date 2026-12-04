@@ -8,6 +8,7 @@
 #   CONTROL_BROWSER         browser to use instead of detection (a Chromium-based browser)
 #   CONTROL_BROWSER_FLAGS   extra browser flags, separated by spaces (e.g. --ozone-platform=wayland)
 #   CONTROL_APPS_CONFIG     path to an alternative apps.json
+#   CONTROL_CURSOR          0 leaves out the remote cursor extension (extensions/remote-cursor)
 #   CONTROL_LAUNCH_DRY_RUN  1 prints the browser command instead of starting it
 set -euo pipefail
 
@@ -58,8 +59,9 @@ if [[ $drm == drm && $BROWSER_KIND != chrome ]]; then
 fi
 
 common_flags
+cursor_flags "$root"
 profile=$(profile_dir "$id")
-cmd=("${BROWSER_CMD[@]}" "--user-data-dir=$profile" "${COMMON_FLAGS[@]}")
+cmd=("${BROWSER_CMD[@]}" "--user-data-dir=$profile" "${COMMON_FLAGS[@]}" "${CURSOR_FLAGS[@]}")
 [[ -n $agent ]] && cmd+=("--user-agent=$agent")
 if [[ $mode == kiosk ]]; then cmd+=(--kiosk "--app=$url")
 else cmd+=(--start-fullscreen "--app=$url")

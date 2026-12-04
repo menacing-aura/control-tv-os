@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Control OS Remote Cursor",
+  "short_name": "Remote Cursor",
+  "version": "0.7.1",
+  "description": "A TV remote cursor for web pages: arrows move, OK clicks, hold OK to scroll, Menu or C turns it off. Part of Conake Control.",
+  "author": "Conake Studios",
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["config.js", "cursor.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

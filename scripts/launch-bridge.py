@@ -14,6 +14,10 @@ scripts/control-terminal.sh. It listens on 127.0.0.1 only and accepts these requ
     POST /home     {}   the Home hotkey was pressed (scripts/control-os-home.sh sends this); counts it
     GET  /home          {"home": <count>}: the interface compares it when it gets focus back
     GET  /keymap        the TV maker's keymap override, if one exists (see docs/OEM-INTEGRATION.md)
+    GET  /cursor        the remote cursor settings the launch scripts give the cursor extension
+    POST /cursor   {"enabled": true, "speed": "normal", "hold": 600, "motion": "full"}
+                        saves them (Settings › Remote) to $XDG_DATA_HOME/control-os/cursor.json;
+                        only these four values, checked against fixed choices, are ever written
     POST /exit     {}   only with --allow-exit: asks the Control OS session that started the
                         bridge (its parent process) to end, by sending it SIGUSR1
 
@@ -61,6 +65,45 @@ MAX_BODY = 4096
 MAX_KEYMAP = 65536
 MAX_URL = 2048
 WEB_SCHEMES = ("http", "https")
+
+
+CURSOR_SPEEDS = ("slow", "normal", "fast")
+CURSOR_MOTION = ("full", "reduced", "off")
+CURSOR_DEFAULTS = {"enabled": True, "speed": "normal", "hold": 600, "motion": "full"}
+
+
+def cursor_file():
+    data_home = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+    return Path(data_home) / "control-os" / "cursor.json"
+
+
+def clean_cursor(values):
+    """The remote cursor settings, or None when any value is missing or not one of the fixed choices."""
+    if not isinstance(values, dict) or set(values) - set(CURSOR_DEFAULTS):
+        return None
+    merged = {**CURSOR_DEFAULTS, **values}
+    hold = merged["hold"]
+    if (not isinstance(merged["enabled"], bool) or merged["speed"] not in CURSOR_SPEEDS
+            or merged["motion"] not in CURSOR_MOTION or isinstance(hold, bool) or not isinstance(hold, int)
+            or not 300 <= hold <= 1500):
+        return None
+    return merged
+
+
+def read_cursor():
+    try:
+        with open(cursor_file(), encoding="utf-8") as handle:
+            return clean_cursor(json.load(handle)) or dict(CURSOR_DEFAULTS)
+    except (OSError, ValueError):
+        return dict(CURSOR_DEFAULTS)
+
+
+def write_cursor(values):
+    path = cursor_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(values) + "\n", encoding="utf-8")
+    os.replace(temporary, path)
 
 
 def allowed_ids():
@@ -243,6 +286,9 @@ class Handler(BaseHTTPRequestHandler):
                 response["error"] = error
             self.send_json(200, response)
             return
+        if self.path == "/cursor":
+            self.send_json(200, {"ok": True, "cursor": read_cursor()})
+            return
         if self.path != "/health":
             self.send_json(404, {"ok": False, "error": "not found"})
             return
@@ -254,12 +300,13 @@ class Handler(BaseHTTPRequestHandler):
             "canExit": self.exit_pid is not None,
             "canBrowse": BROWSER.exists(),
             "canTerminal": self.allow_terminal and terminal_available() is not None,
+            "cursor": True,
         })
 
     def do_POST(self):  # noqa: N802
         if not self.guard():
             return
-        if self.path not in ("/launch", "/browse", "/exit", "/home", "/terminal"):
+        if self.path not in ("/launch", "/browse", "/exit", "/home", "/terminal", "/cursor"):
             self.send_json(404, {"ok": False, "error": "not found"})
             return
         # Requiring JSON also forces a CORS preflight, which guard() checks, for any cross-origin page.
@@ -292,6 +339,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/browse":
             self.browse(payload)
+            return
+        if self.path == "/cursor":
+            values = clean_cursor(payload)
+            if values is None:
+                self.send_json(400, {"ok": False, "error": "invalid cursor settings"})
+                return
+            try:
+                write_cursor(values)
+            except OSError:
+                self.send_json(500, {"ok": False, "error": "could not save"})
+                return
+            self.send_json(200, {"ok": True, "cursor": values})
             return
         app_id = payload.get("id") if isinstance(payload, dict) else None
         if not isinstance(app_id, str) or not ID_PATTERN.match(app_id):

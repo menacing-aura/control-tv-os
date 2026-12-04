@@ -129,3 +129,50 @@ keymap_file() {
   done
   return 1
 }
+
+# cursor_flags <root>
+# Sets CURSOR_FLAGS to load the remote cursor extension (extensions/remote-cursor) into the window:
+# arrows move a pointer, OK clicks, holding OK switches to Scroll mode, Menu or C turns it off.
+# The extension is copied beside the browser profiles (snap and flatpak Chromium cannot read
+# /usr/share), with a config.js written from Settings › Remote (<data_dir>/cursor.json, saved by the
+# launch bridge). CONTROL_CURSOR=0, or the cursor turned off in Settings › Remote, leaves it out.
+# Google Chrome 137 and later ignore --load-extension unless the DisableLoadExtensionCommandLineSwitch
+# feature is turned off, so that flag is added too; Chromium honours --load-extension as is.
+cursor_flags() {
+  local root=$1 source dest prefs config
+  CURSOR_FLAGS=()
+  [[ ${CONTROL_CURSOR:-1} == 0 ]] && return 0
+  source="$root/extensions/remote-cursor"
+  [[ -f $source/manifest.json && -f $source/cursor.js ]] || return 0
+  prefs="$(data_dir)/cursor.json"
+  config=$(python3 - "$prefs" <<'PY'
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as handle:
+        saved = json.load(handle)
+except (OSError, ValueError):
+    saved = {}
+if not isinstance(saved, dict):
+    saved = {}
+hold = saved.get("hold")
+values = {
+    "enabled": saved.get("enabled") is not False,
+    "speed": saved.get("speed") if saved.get("speed") in ("slow", "normal", "fast") else "normal",
+    "hold": hold if isinstance(hold, int) and not isinstance(hold, bool) and 300 <= hold <= 1500 else 600,
+    "motion": saved.get("motion") if saved.get("motion") in ("full", "reduced", "off") else "full",
+}
+print(json.dumps(values))
+PY
+) || config='{"enabled": true, "speed": "normal", "hold": 600, "motion": "full"}'
+  [[ $config == *'"enabled": false'* ]] && return 0
+  dest="$(dirname -- "$(profile_dir x)")/../extensions/remote-cursor"
+  dest=$(realpath -m -- "$dest")
+  if ! dry_run; then
+    mkdir -p -- "$dest" || return 0
+    cp -fL -- "$source/manifest.json" "$source/cursor.js" "$dest/" || return 0
+    printf '// Written by Control OS from Settings › Remote.\nwindow.__controlCursorConfig = %s;\n' "$config" >"$dest/config.js" || return 0
+  fi
+  CURSOR_FLAGS=("--load-extension=$dest")
+  [[ $BROWSER_KIND == chrome ]] && CURSOR_FLAGS+=(--disable-features=DisableLoadExtensionCommandLineSwitch)
+  return 0
+}

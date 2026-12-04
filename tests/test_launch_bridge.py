@@ -109,6 +109,29 @@ class DryRunBridge(unittest.TestCase):
                 self.assertIn("--kiosk", body["command"])
                 self.assertIn(f"profiles/{app_id}", body["command"])
 
+    def test_conake_launches_with_remote_cursor(self):
+        status, body, _ = self.bridge.request("POST", "/launch", {"id": "store-conake"})
+        self.assertEqual(status, 200, body)
+        args = shlex.split(body["command"])
+        self.assertIn("--app=https://conake.com/", args)
+        self.assertIn("--kiosk", args)
+        extension = [arg for arg in args if arg.startswith("--load-extension=")]
+        self.assertEqual(len(extension), 1, args)
+        self.assertTrue(extension[0].endswith("/extensions/remote-cursor"), extension)
+        # The flag comes before the page address, so Chromium reads it as a switch.
+        self.assertLess(args.index(extension[0]), args.index("--app=https://conake.com/"))
+
+    def test_every_launch_and_browse_loads_the_cursor_extension(self):
+        for app_id in ("store-youtube", "store-netflix", "store-soundcloud"):
+            with self.subTest(app=app_id):
+                status, body, _ = self.bridge.request("POST", "/launch", {"id": app_id})
+                self.assertEqual(status, 200, body)
+                self.assertIn("--load-extension=", body["command"])
+        status, body, _ = self.browse("https://conake.com/")
+        self.assertEqual(status, 200, body)
+        self.assertTrue(any(arg.startswith("--load-extension=") and arg.endswith("/extensions/remote-cursor")
+                            for arg in shlex.split(body["command"])))
+
     def test_home_counts_presses(self):
         status, body, _ = self.bridge.request("GET", "/home")
         self.assertEqual(status, 200)
@@ -594,3 +617,59 @@ class BrowseScript(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CursorSettings(unittest.TestCase):
+    """POST /cursor saves Settings › Remote for the cursor extension; the launch scripts read it."""
+
+    def setUp(self):
+        self.data = tempfile.TemporaryDirectory()
+        self.bridge = Bridge({"CONTROL_BRIDGE_DRY_RUN": "1", "CONTROL_BROWSER": "", "XDG_DATA_HOME": self.data.name})
+
+    def tearDown(self):
+        self.bridge.stop()
+        self.data.cleanup()
+
+    def test_extension_ships_in_the_repository(self):
+        folder = ROOT / "extensions" / "remote-cursor"
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["manifest_version"], 3)
+        self.assertEqual(manifest["version"], (ROOT / "VERSION").read_text(encoding="utf-8").strip())
+        script = manifest["content_scripts"][0]
+        self.assertEqual(script["js"], ["config.js", "cursor.js"])
+        self.assertIn("https://*/*", script["matches"])
+        for name in script["js"]:
+            self.assertTrue((folder / name).is_file(), name)
+
+    def test_defaults_then_save(self):
+        status, body, _ = self.bridge.request("GET", "/cursor")
+        self.assertEqual((status, body["cursor"]), (200, {"enabled": True, "speed": "normal", "hold": 600, "motion": "full"}))
+        wanted = {"enabled": True, "speed": "fast", "hold": 800, "motion": "reduced"}
+        status, body, _ = self.bridge.request("POST", "/cursor", wanted)
+        self.assertEqual((status, body["cursor"]), (200, wanted))
+        saved = json.loads((Path(self.data.name) / "control-os" / "cursor.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved, wanted)
+        self.assertEqual(self.bridge.request("GET", "/cursor")[1]["cursor"], wanted)
+
+    def test_rejects_anything_else(self):
+        for bad in ({"speed": "warp"}, {"hold": 5000}, {"hold": True}, {"enabled": "yes"}, {"motion": "wild"},
+                    {"path": "/etc/passwd"}, ["fast"]):
+            with self.subTest(body=bad):
+                status, body, _ = self.bridge.request("POST", "/cursor", bad)
+                self.assertEqual(status, 400, body)
+        self.assertFalse((Path(self.data.name) / "control-os" / "cursor.json").exists())
+
+    def test_cursor_off_leaves_the_extension_out(self):
+        self.bridge.request("POST", "/cursor", {"enabled": False})
+        status, body, _ = self.bridge.request("POST", "/launch", {"id": "store-conake"})
+        self.assertEqual(status, 200, body)
+        self.assertNotIn("--load-extension", body["command"])
+        self.bridge.request("POST", "/cursor", {"enabled": True})
+        self.assertIn("--load-extension", self.bridge.request("POST", "/launch", {"id": "store-conake"})[1]["command"])
+
+    def test_environment_can_turn_it_off(self):
+        env = {**os.environ, "CONTROL_LAUNCH_DRY_RUN": "1", "CONTROL_BROWSER": "", "CONTROL_CURSOR": "0",
+               "XDG_DATA_HOME": self.data.name}
+        result = subprocess.run([str(BROWSE), "https://conake.com/"], env=env, capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("--load-extension", result.stdout)
