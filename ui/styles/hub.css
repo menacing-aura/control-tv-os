@@ -37,3 +37,24 @@
 .hub-steps li { padding: 0.45rem 0.7rem; border-inline-start: 3px solid #6bff9e; background: rgb(8 16 25 / 0.55); }
 .hub-steps li[data-ok="false"] { border-color: #ff6b7d; }
 .hub-steps em { display: block; font-size: 0.85rem; opacity: 0.8; }
+/* 0.8.2 Picture-in-Picture, Split screen, Recent apps */
+.pip-window { position: fixed; z-index: 2; inline-size: 26vw; aspect-ratio: 16 / 9; border: 2px solid var(--accent, #38e1ff);
+  border-radius: 0.6rem; overflow: hidden; background: #000; box-shadow: 0 0 2.4rem rgb(56 225 255 / 0.35); }
+.pip-window[data-size="large"] { inline-size: 40vw; }
+.pip-window[data-corner="bottom-right"] { inset-block-end: 4vh; inset-inline-end: 3vw; }
+.pip-window[data-corner="bottom-left"] { inset-block-end: 4vh; inset-inline-start: 3vw; }
+.pip-window[data-corner="top-left"] { inset-block-start: 12vh; inset-inline-start: 3vw; }
+.pip-window[data-corner="top-right"] { inset-block-start: 12vh; inset-inline-end: 3vw; }
+.pip-window video { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.pip-title, .pip-hint { position: absolute; inset-inline-start: 0.6rem; font: 600 0.8rem/1.2 ui-monospace, monospace; letter-spacing: 0.08em;
+  text-shadow: 0 1px 3px #000; }
+.pip-title { inset-block-end: 0.5rem; }
+.pip-hint { inset-block-start: 0.5rem; opacity: 0.7; font-size: 0.7rem; }
+.split-view { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.split-pane { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; border: 1px solid rgb(62 232 255 / 0.25);
+  border-radius: 0.6rem; overflow: hidden; background: #02060a; }
+.split-pane[data-sound="true"] { border-color: var(--accent, #38e1ff); box-shadow: 0 0 1.2rem rgb(56 225 255 / 0.3); }
+.split-pane video { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.split-label { position: absolute; inset-block-end: 0.4rem; inset-inline-start: 0.6rem; font: 600 0.8rem ui-monospace, monospace; text-shadow: 0 1px 3px #000; }
+.split-empty { opacity: 0.7; }
+.switcher-row .hub-card { flex: 1 1 12rem; }

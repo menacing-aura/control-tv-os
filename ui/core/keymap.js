@@ -41,6 +41,9 @@ const defaults = [
   { id: 'green', label: 'Green', group: 'color', does: 'Shortcut', keys: ['ColorF1Green', 'F7'] },
   { id: 'yellow', label: 'Yellow', group: 'color', does: 'Shortcut', keys: ['ColorF2Yellow', 'F8'] },
   { id: 'blue', label: 'Blue', group: 'color', does: 'Shortcut', keys: ['ColorF3Blue', 'F9'] },
+  // 0.8.2
+  { id: 'recent', label: 'Recent apps', group: 'navigate', does: 'Open the Quick App Switcher (or hold Home)', keys: ['AppSwitch', 'F10', 'r', 'R'] },
+  { id: 'pip', label: 'Picture-in-picture', group: 'media', does: 'Shrink the playing video to a corner, or open its controls', keys: ['F5', 'w', 'W'] },
   { id: 'digit', label: '0–9', group: 'navigate', does: 'Start a search with that number', keys: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] },
 ];
 

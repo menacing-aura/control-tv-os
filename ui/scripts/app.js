@@ -29,6 +29,8 @@ import { createRemote } from './remote.js';
 import { createHub, onDevice, sys } from '../core/hub.js';
 import { createRemoteListener, features080, runVoiceCommand } from '../components/hub-080.js';
 import { features081 } from '../components/hub-081.js';
+import { createHdmiWatcher, features082 } from '../components/hub-082.js';
+import { createPip } from '../core/pip.js';
 import { searchExtras } from '../components/universal-search.js';
 import { storeApps } from '../store/catalog.js';
 import {
@@ -145,7 +147,18 @@ const wifi = createWifi({ notify: (...args) => notify(...args), focus: (node) =>
 
 // ---------- 0.8: system panels (ui/core/hub.js) ----------
 // What the system panels, voice commands, and the phone remote may do in the interface.
+const pip = createPip({ volume: () => (store.get().settings.muted ? 0 : store.get().settings.volume / 100) });
+let cecSettings = { tvPower: false, audio: false };
 const hubHost = {
+  pip,
+  pipExpand,
+  togglePip: () => togglePip(),
+  openRecent: () => openSwitcher(),
+  videos: () => media.searchItems().filter((item) => item.type === 'video' && item.source),
+  recentApps: () => store.get().activity.recentApps.map(getApp).filter(Boolean),
+  recentTitles: () => store.get().activity.recentMedia.map((id) => media.getItem(id)).filter(Boolean),
+  clearRecentApps: () => store.updateActivity({ recentApps: [] }),
+  cecChanged: (values) => { cecSettings = values; },
   apps: () => [...allApps(), ...storeApps.filter(({ id }) => !allApps().some((app) => app.id === id))]
     .map(({ id, name, keywords }) => ({ id, name, keywords })),
   titles: () => media.searchItems().map(({ id, title }) => ({ id, title })),
@@ -199,7 +212,7 @@ const hubHost = {
   },
 };
 const hub = createHub({
-  features: [...features080, ...features081],
+  features: [...features080, ...features081, ...features082],
   notify: (...args) => notify(...args),
   focus: (node) => remote.focus(node),
   currentNode: () => overlays.current()?.node,
@@ -262,6 +275,54 @@ function phoneKey(key) {
   }
   handleAction(key, { repeat: false, key: '', preventDefault() {} });
 }
+// 0.8.2 Picture-in-Picture: the PiP key shrinks the playing video to a corner, or opens its controls.
+function togglePip() {
+  if (route.type === 'player') {
+    const item = media.getItem(route.id);
+    const element = view.querySelector('video');
+    if (item?.type === 'video' && element) {
+      const time = element.currentTime;
+      media.pause();
+      goHome();
+      pip.start({ id: item.id, title: item.title, src: item.source, time });
+      notify('Picture-in-picture', { detail: 'W opens its controls', icon: 'media', key: 'pip' });
+      return;
+    }
+  }
+  if (overlays.current()?.type === 'hub' && overlays.current().id === 'viewer') {
+    void hub.run('viewer:pip:');
+    return;
+  }
+  if (pip.active()) {
+    if (overlays.current()?.type === 'hub' && overlays.current().id === 'pip') goBack();
+    else overlays.open('hub', 'pip', document.activeElement);
+    return;
+  }
+  notify('Picture-in-picture', { detail: 'Play a video first, then press W.', icon: 'media', key: 'pip' });
+}
+function pipExpand() {
+  const last = pip.stop();
+  if (!last) return;
+  if (last.file) { hubHost.openFile(last.file); return; }
+  openMedia(last.id);
+  const element = view.querySelector('video');
+  element?.addEventListener('loadedmetadata', () => { element.currentTime = last.time; }, { once: true });
+}
+// Quick App Switcher: hold Home, press R / F10, or Recent on the phone remote.
+function openSwitcher() {
+  if (overlays.current()?.type === 'hub' && overlays.current().id === 'switcher') return;
+  if (overlays.current()?.type === 'standby') return;
+  overlays.open('hub', 'switcher', document.activeElement);
+}
+// HDMI-CEC: the TV follows standby, and volume keys reach the TV or AV receiver, when those are on.
+function cecSend(body) {
+  if (onDevice()) void sys('cec', body, { timeout: 30000 });
+}
+if (onDevice()) {
+  void sys('cec').then((state) => { if (state.settings) cecSettings = state.settings; });
+  createHdmiWatcher({ notify: (...args) => notify(...args) }).start();
+}
+
 const phoneListener = createRemoteListener({
   handle(event) {
     if (event.type === 'key') phoneKey(event.value);
@@ -570,6 +631,8 @@ function setSleep(id) {
 
 function enterStandby(id) {
   store.updateSettings({ sleepUntil: 0 });
+  pip.stop();
+  if (cecSettings.tvPower) cecSend({ action: 'tv-off' });
   screensaver.hide();
   // Standby ends a parental unlock; a locked app that was open goes back to Home underneath.
   if (parental.enabled()) {
@@ -625,6 +688,8 @@ function adjustVolume(delta) {
   const limit = Number(currentPrefs().extras.volumeLimit);
   const next = store.updateSettings({ volume: delta > 0 ? capVolume(volume + delta, Math.max(limit, volume)) : volume + delta }).settings;
   if (next.volume === volume) showVolume(next.volume, next.muted);
+  pip.setVolume(next.muted ? 0 : next.volume / 100);
+  if (cecSettings.audio && delta) cecSend({ action: 'volume', direction: delta > 0 ? 'up' : 'down' });
   if (delta > 0 && limit < 100 && next.volume >= limit) notify('Volume limit', { detail: `${limit}% on this profile`, icon: 'audio', key: 'volume-limit' });
 }
 
@@ -873,11 +938,18 @@ const repeatable = new Set(['volumeUp', 'volumeDown', 'brightnessUp', 'brightnes
 function handleAction(action, event) {
   if (overlays.current()?.type === 'standby') {
     if (action !== 'home') return false;
-    if (!event.repeat) goHome();
+    if (!event.repeat) {
+      goHome();
+      if (cecSettings.tvPower) { cecSend({ action: 'tv-on' }); cecSend({ action: 'active' }); }
+    }
     return true;
   }
+  // 0.8.2: holding Home opens the Quick App Switcher.
+  if (action === 'home' && event.repeat) { openSwitcher(); return true; }
   if (event.repeat && !repeatable.has(action)) return true;
   switch (action) {
+    case 'recent': openSwitcher(); return true;
+    case 'pip': togglePip(); return true;
     case 'home': goHome(); return true;
     case 'menu':
       // Q always opens Quick settings; the Menu button opens a focused tile's options first.

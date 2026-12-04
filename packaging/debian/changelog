@@ -1,3 +1,23 @@
+control-os (0.8.2) unstable; urgency=medium
+
+  * HDMI devices (Settings > HDMI devices): connectors, EDID name, maker,
+    and modes from /sys/class/drm, HDMI audio from aplay -l, CEC devices;
+    the interface polls GET /sys/hdmi every 15 seconds and notifies on
+    plug and unplug.
+  * HDMI-CEC (Settings > HDMI-CEC): cec-client -l/-s for scan, TV on/off,
+    active source, standby all, volume up/down/mute, and Set Stream Path
+    to switch devices; optional TV-follows-standby and volume-to-
+    TV/receiver. Recommends: cec-utils.
+  * Picture-in-Picture: a corner video window that keeps playing across
+    screens (W / F5, keymap action pip), with full screen, pause, move,
+    size, and close controls.
+  * Split screen: two library videos side by side with a sound side and
+    swap.
+  * Quick App Switcher: hold Home, R / F10 (keymap action recent), the
+    phone remote's Recent key, or "recent apps" by voice.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Fri, 04 Dec 2026 20:00:00 -0500
+
 control-os (0.8.1) unstable; urgency=medium
 
   * Phone keyboard: the phone page sends typed characters, Delete, and

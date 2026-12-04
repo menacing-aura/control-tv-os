@@ -118,3 +118,6 @@ gstreamer1.0-plugins-good
 gstreamer1.0-plugins-bad
 gstreamer1.0-libav
 iputils-ping
+
+# 0.8.2: HDMI-CEC (TV power, the TV remote, switching HDMI devices)
+cec-utils

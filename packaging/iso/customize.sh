@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs inside the image (chroot) during build-iso.sh, after the overlay/ files are copied in and the
-# control-os .deb is installed. Environment: CONTROL_OS_VERSION (0.8.1), SUITE, MIRROR.
+# control-os .deb is installed. Environment: CONTROL_OS_VERSION (0.8.2), SUITE, MIRROR.
 set -euxo pipefail
 : "${CONTROL_OS_VERSION:?}" "${SUITE:?}"
 V=$CONTROL_OS_VERSION

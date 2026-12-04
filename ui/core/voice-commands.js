@@ -62,6 +62,8 @@ export function parseCommand(text, { apps = [], titles = [] } = {}) {
   }
   if (/^(show )?(recent|recent apps|switch apps?|app switcher)$/.test(words)) return { type: 'recent' };
   if (/^(start )?(the )?screensaver$/.test(words)) return { type: 'screensaver' };
+  if (/^(picture in picture|pip|mini player)$/.test(words)) return { type: 'pip' };
+  if (/^split( the)? screen$/.test(words)) return { type: 'split' };
   if (/^(pause|stop)( playback| it| the video)?$/.test(words)) return { type: 'media', action: 'pause' };
   if (/^(resume|continue|keep playing)( playback| watching)?$/.test(words)) return { type: 'resume' };
   if (/^play (my|the last|what i was watching)( movie| show| video)?$/.test(words) || words === 'play') return { type: 'resume' };

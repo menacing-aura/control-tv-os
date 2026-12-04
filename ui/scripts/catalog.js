@@ -58,6 +58,10 @@ export const settingsCategories = [
   { id: 'hub:bluetooth', title: 'Bluetooth devices', description: 'Pair controllers, headphones, speakers, and keyboards.', icon: 'bluetooth' },
   { id: 'hub:casting', title: 'Casting', description: 'Send videos, music, and photos from phone apps.', icon: 'live' },
   { id: 'hub:mirroring', title: 'Screen Mirroring', description: 'Show an iPhone, iPad, or Mac screen on the TV.', icon: 'display' },
+  { id: 'hub:hdmi', title: 'HDMI devices', description: 'Displays, HDMI audio, and connected HDMI devices.', icon: 'input' },
+  { id: 'hub:cec', title: 'HDMI-CEC', description: 'TV power, its remote, and switching HDMI devices.', icon: 'remote' },
+  { id: 'hub:pip', title: 'Picture-in-Picture', description: 'Keep a video playing in a corner (W while it plays).', icon: 'media' },
+  { id: 'hub:split', title: 'Split screen', description: 'Two videos side by side.', icon: 'tiles' },
   { id: 'hub:android', title: 'Android apps', description: 'Install and open Android apps where this TV supports them.', icon: 'apps' },
   { id: 'about', title: 'About Control OS', description: 'Control OS version information.', icon: 'info' },
 ];

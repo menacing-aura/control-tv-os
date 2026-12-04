@@ -1,6 +1,6 @@
 # Control Room TV OS
 
-Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.1 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
+Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.2 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -72,6 +72,14 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | Game Hub | Practice remote navigation or open the simulated input selector. |
 | App Store | Browse, install, open, and uninstall apps from the Control Room TV OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
+
+## New in 0.8.2
+
+- **HDMI device detection.** Settings › HDMI devices lists the displays on the TV's HDMI and DisplayPort outputs with their names, makers, and best picture modes, HDMI audio outputs, and HDMI-CEC devices such as game consoles and soundbars. A notification tells you when a display is plugged in or out.
+- **HDMI-CEC.** Turn the TV on and off, switch it to Control Room TV OS or to another HDMI device, and turn everything off. Optional: the TV follows standby (off when Control Room TV OS sleeps, on when it wakes) and the volume keys also reach the TV or AV receiver. Needs a CEC-capable HDMI port or a USB-CEC adapter; the page says so when there is none.
+- **Picture-in-Picture.** Press W (or F5) while a video plays to shrink it to a corner and keep browsing. Press W again for its controls: full screen, pause, move to another corner, bigger or smaller, and close. Videos opened from Search or a USB drive can go picture-in-picture too.
+- **Split screen.** Play two videos from your library side by side, choose which side has the sound, and swap them.
+- **Quick App Switcher.** Hold Home, or press R or F10 (or Recent on the phone remote), for your recent apps, what you were watching, and the picture-in-picture video. Clear the list in one press.
 
 ## New in 0.8.1
 
@@ -361,14 +369,14 @@ See [docs/FLASHING.md](docs/FLASHING.md) for flashing, boot keys, safe graphics,
 Control Room TV OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.8.1_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.8.2_all.deb
 packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.8.1_all.deb
+sudo apt install ./dist/control-os_0.8.2_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

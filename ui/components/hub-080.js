@@ -180,6 +180,8 @@ export function runVoiceCommand(text, host) {
     case 'resume': host.close?.(); return host.resume() ? 'Picking up where you left off' : 'Nothing to resume yet';
     case 'recent': host.openRecent?.(); return 'Recent apps';
     case 'screensaver': host.screensaver(); return 'Screensaver';
+    case 'pip': host.togglePip?.(); return 'Picture-in-picture';
+    case 'split': host.close?.(); host.openHub?.('split'); return 'Split screen';
     case 'media': host.mediaKey('playPause'); return 'Paused';
     default: return `Sorry, I did not understand “${intent.text}”. Try “open YouTube” or “volume 30”.`;
   }
@@ -200,9 +202,18 @@ export const viewer = {
         : file.kind === 'image' ? `<img class="hub-media" src="${escapeHTML(url)}" alt="${escapeHTML(file.name)}">`
           : note('Control Room TV OS can play videos and music and show pictures. This kind of file cannot be opened on the TV.');
     return `<p class="hub-label">${escapeHTML(file.name)}</p>${media}
-      ${row(hubButton('viewer', 'close', '', 'Done', 'check', file.kind !== 'video' && file.kind !== 'audio', 'data-initial-focus'))}`;
+      ${row(hubButton('viewer', 'close', '', 'Done', 'check', file.kind !== 'video' && file.kind !== 'audio', 'data-initial-focus'),
+        ...(file.kind === 'video' ? [hubButton('viewer', 'pip', '', 'Picture-in-picture', 'media')] : []))}`;
   },
-  actions: { close(_, ctx) { ctx.host.close?.(); } },
+  actions: {
+    close(_, ctx) { ctx.host.close?.(); },
+    pip(_, ctx) {
+      const { file } = ctx.data;
+      const time = ctx.root()?.querySelector('video')?.currentTime ?? 0;
+      ctx.host.close?.();
+      ctx.host.pip.start({ title: file.name, src: fileUrl(file.path), time, file });
+    },
+  },
 };
 
 export const features080 = [android, phoneRemote, voice, viewer];
