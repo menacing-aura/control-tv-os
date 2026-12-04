@@ -1,6 +1,6 @@
 # Flashing and booting Control Room TV OS
 
-`control-os-0.8.4-amd64.iso` is a complete, bootable system for ordinary 64-bit PCs and mini PCs
+`control-os-0.8.5-amd64.iso` is a complete, bootable system for ordinary 64-bit PCs and mini PCs
 (Intel or AMD, "x86-64" / "amd64"). It carries its own kernel, boot loader, drivers, firmware and
 the Control Room TV OS interface. Write it to a USB stick, boot from the stick, and the PC starts straight
 into Control Room TV OS Home. Nothing on the PC's disk is touched unless you choose **Install Control Room TV OS to
@@ -11,7 +11,7 @@ It does **not** run on ARM boards (Raspberry Pi and similar) or on Macs with App
 ## What you need
 
 - A USB stick of **4 GB or more**. Everything on it is erased.
-- The image file and its checksum file (`control-os-0.8.4-amd64.iso.sha256`).
+- The image file and its checksum file (`control-os-0.8.5-amd64.iso.sha256`).
 - A PC with a 64-bit Intel or AMD processor, 4 GB of memory (2 GB works, slowly), and HDMI to the TV.
 - A keyboard is handy for the first boot (Wi-Fi password, firmware menus). After that the arrow
   keys, Enter and Escape (or a TV remote / air mouse that sends them) are enough.
@@ -20,11 +20,11 @@ It does **not** run on ARM boards (Raspberry Pi and similar) or on Macs with App
 
 Linux or macOS:
 
-    sha256sum -c control-os-0.8.4-amd64.iso.sha256       # macOS: shasum -a 256 -c ...
+    sha256sum -c control-os-0.8.5-amd64.iso.sha256       # macOS: shasum -a 256 -c ...
 
 Windows (PowerShell):
 
-    Get-FileHash .\control-os-0.8.4-amd64.iso -Algorithm SHA256
+    Get-FileHash .\control-os-0.8.5-amd64.iso -Algorithm SHA256
 
 The value must match the one in the `.sha256` file. If it does not, download again.
 
@@ -35,7 +35,7 @@ also rename it to `.img` if a tool insists; the contents are identical.
 
 ### balenaEtcher (Windows, macOS, Linux) — easiest
 
-1. Open Etcher, **Flash from file**, pick `control-os-0.8.4-amd64.iso`.
+1. Open Etcher, **Flash from file**, pick `control-os-0.8.5-amd64.iso`.
 2. **Select target**: your USB stick (check the size so you do not pick another disk).
 3. **Flash!** and wait for "Flash Complete" (Etcher verifies the copy).
 
@@ -52,7 +52,7 @@ also rename it to `.img` if a tool insists; the contents are identical.
 Find the stick first (`lsblk` on Linux, `diskutil list` on macOS) and replace `/dev/sdX` with it.
 Writing to the wrong device destroys its data.
 
-    sudo dd if=control-os-0.8.4-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+    sudo dd if=control-os-0.8.5-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync
     sync
 
 On macOS use `/dev/rdiskN` and `bs=4m`, and run `diskutil unmountDisk /dev/diskN` first.
@@ -63,7 +63,7 @@ On macOS use `/dev/rdiskN` and `bs=4m`, and run `diskutil unmountDisk /dev/diskN
    keys: **F12** (Dell, Lenovo, Acer), **F11** (MSI, ASRock), **F8** (ASUS), **F9** (HP), **F7**
    or **F11** on many mini PCs, **Esc** on some. Choose the USB stick (it may be listed twice,
    once as "UEFI: <stick name>": prefer the UEFI entry).
-2. The **Control Room TV OS 0.8.4** boot menu appears:
+2. The **Control Room TV OS 0.8.5** boot menu appears:
    - **Start Control Room TV OS** — the normal choice; starts automatically after a few seconds.
    - **Start Control Room TV OS (safe graphics)** — use this if the screen stays black or garbled
      after the logo (adds `nomodeset`, see below).
@@ -125,7 +125,7 @@ Technical details for the installer: it is Calamares on Debian 12. It installs G
 PC booted (UEFI with shim for Secure Boot, or BIOS), and the bootloader packages are read from the
 USB stick, so no internet connection is needed.
 
-## Known limits (0.8.4)
+## Known limits (0.8.5)
 
 - **DRM streaming**: the bundled Chromium has no Widevine CDM, so Netflix, Disney+, Prime Video,
   Hulu, Max and Spotify's web player may refuse to play. YouTube, Twitch, Plex, Jellyfin, local
@@ -141,8 +141,8 @@ USB stick, so no internet connection is needed.
 
 ## Building the image yourself (technical)
 
-    packaging/build-deb.sh                                   # dist/control-os_0.8.4_all.deb
-    sudo packaging/iso/build-iso.sh dist/control-os_0.8.4_all.deb out/
+    packaging/build-deb.sh                                   # dist/control-os_0.8.5_all.deb
+    sudo packaging/iso/build-iso.sh dist/control-os_0.8.5_all.deb out/
 
 Needs a Debian or Ubuntu host with mmdebstrap, squashfs-tools, dpkg-dev, apt-utils, xorriso,
 mtools and dosfstools (plus qemu-user-static with the x86_64 binfmt handler on an ARM host), about

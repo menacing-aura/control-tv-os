@@ -1,3 +1,34 @@
+control-os (0.8.5) unstable; urgency=medium
+
+  * File Manager (Settings > File Manager, also from the Files app):
+    /sys/files browses, renames, copies, moves, creates folders, moves to
+    the Trash, and ejects USB drives (gio mount -e), only inside the media
+    folders, Downloads, USB drives, and gvfs shares; media opens in the
+    on-TV viewer, with captions from a .vtt/.srt file of the same name.
+  * Network shares: /sys/shares discovers SMB and NFS servers
+    (avahi-browse), lists shares (gio list, showmount -e), connects with
+    gio mount (credentials on stdin), disconnects, and reconnects saved
+    shares at start. Remembered passwords stay in share-secrets.json
+    (0600), outside backups and Cloud Sync. The gvfs mount folder
+    /run/user/<uid>/gvfs is now a media folder.
+  * Game Mode: /sys/game turns off blanking and DPMS, picks the highest
+    refresh rate of the current mode with xrandr, and pauses picom,
+    compton, or xcompmgr, restoring all three when it ends; the interface
+    drops its heavier effects. Game controllers navigate (Gamepad API)
+    with A/B swap and stick sensitivity; G or F12 shows an FPS, frame-time,
+    and key-to-frame latency overlay.
+  * Accessibility Center: text size (100-150%), caption size, color,
+    background, font, and edge (::cue), high contrast, bold focus,
+    reduced motion, color filters, and the screen reader, which can speak
+    through espeak-ng (/sys/speech) where the browser has no voice.
+  * Developer Mode: debug overlay, performance stats, session logs, and
+    sideloaded web apps (folder or .zip) served sandboxed at /dev/<id>/
+    by the launch bridge while Developer Mode is on.
+  * Recommends: gvfs-backends, gvfs-fuse, libglib2.0-bin, avahi-utils,
+    nfs-common, espeak-ng, procps. The image adds them and avahi-daemon.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Fri, 04 Dec 2026 23:45:00 -0500
+
 control-os (0.8.4) unstable; urgency=medium
 
   * Guest Mode: POST /sys/guest starts a session (optionally 60/120/240

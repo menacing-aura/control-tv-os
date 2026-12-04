@@ -1,6 +1,6 @@
 # Control Room TV OS
 
-Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.4 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
+Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.5 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -72,6 +72,14 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | Game Hub | Practice remote navigation or open the simulated input selector. |
 | App Store | Browse, install, open, and uninstall apps from the Control Room TV OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
+
+## New in 0.8.5
+
+- **File Manager.** Browse your videos, music, pictures, Downloads, USB drives, and network storage; rename, copy, move, make folders, and delete (to the Trash). Videos, music, and pictures open right on the TV, with captions when a subtitle file of the same name sits next to the video. Eject a USB drive when you are done.
+- **Network shares.** Find Windows, Mac, and NAS shares on your network (SMB and NFS), list a server's shares, and connect, as a guest or with a user name and password. Connected shares show up in the File Manager, Search, and Photos, and saved shares reconnect when the TV starts. A password you choose to remember stays on the TV: never in backups or Cloud Sync.
+- **Game Mode.** One switch for the lowest latency: the screen stays awake, the fastest refresh rate your TV offers is chosen, compositor effects that add delay are paused, and the interface drops its heavier effects, all put back when you turn it off. Game controllers now move around the TV like the remote (A selects, B goes back, Guide goes Home), with A/B swap, stick sensitivity, and a live button test. Press G for an FPS and latency overlay.
+- **Accessibility Center.** Everything in one place: text size up to 150%, caption size, color, background, font, and edge with a live preview, high contrast, bold focus, reduced motion, color filters, and the screen reader, now with its own voice on TVs whose browser has none.
+- **Developer Mode.** Off until you turn it on: a debug overlay, live performance stats (CPU, memory, temperature), session logs, and sideloading your own web apps from a folder or .zip. Dev apps open full screen and run sandboxed, so they cannot change TV settings.
 
 ## New in 0.8.4
 
@@ -385,14 +393,14 @@ See [docs/FLASHING.md](docs/FLASHING.md) for flashing, boot keys, safe graphics,
 Control Room TV OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.8.4_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.8.5_all.deb
 packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.8.4_all.deb
+sudo apt install ./dist/control-os_0.8.5_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

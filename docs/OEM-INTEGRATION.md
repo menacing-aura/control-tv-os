@@ -130,6 +130,7 @@ All key handling goes through one table in [`ui/core/keymap.js`](../ui/core/keym
 | `next` / `previous` | `MediaTrackNext`, `.`, `>` / `MediaTrackPrevious`, `,`, `<` | Next or previous item |
 | `volumeUp` / `volumeDown` / `mute` | `AudioVolumeUp`, `VolumeUp`, `+`, `=` / `AudioVolumeDown`, `VolumeDown`, `-`, `_` / `AudioVolumeMute`, `VolumeMute`, `m`, `M` | Interface volume |
 | `red` `green` `yellow` `blue` | `ColorF0Red`, `F6` / `ColorF1Green`, `F7` / `ColorF2Yellow`, `F8` / `ColorF3Blue`, `F9` | App shortcuts |
+| `overlay` | `F12`, `g`, `G` | FPS and latency overlay (0.8.5) |
 | `digit` | `0` … `9` | Quick search |
 
 Rules the interface applies:
@@ -453,7 +454,7 @@ Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the 
 
 ```sh
 packaging/build-deb.sh     # writes dist/control-os_<version>_all.deb; needs dpkg-deb and gzip, downloads nothing
-sudo apt install ./dist/control-os_0.8.4_all.deb
+sudo apt install ./dist/control-os_0.8.5_all.deb
 ```
 
 The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser, `xdotool | wmctrl`, and a terminal emulator (`xterm | x-terminal-emulator`, for the Terminal app), and suggests `openbox`. Devices that must not offer a system terminal can leave the terminal out and start the bridge with `--no-terminal` (or set `CONTROL_NO_TERMINAL=1` for the session); the Terminal app then offers only its sandboxed Control Shell. It installs:
@@ -486,6 +487,7 @@ To add files to the package, add them to `packaging/build-deb.sh` next to the ex
 | `GET /keymap` | | `{"ok": true, "keymap": {...} \| null, "source": "<path>" \| null}` | The keymap override (section 3). A broken file answers `"ok": false` with `"error"`. |
 | `GET /cursor` | | `{"ok": true, "cursor": {"enabled": true, "speed": "normal", "hold": 600, "motion": "full"}}` | Remote cursor settings (0.7.1). |
 | `POST /cursor` | `{"enabled": bool, "speed": "slow"\|"normal"\|"fast", "hold": 300–1500, "motion": "full"\|"reduced"\|"off"}` | `{"ok": true, "cursor": {...}}` | Saves Settings › Remote to `$XDG_DATA_HOME/control-os/cursor.json`; anything else is `400`. |
+| `GET /dev/<id>/<file>` | | the file | A sideloaded dev app (0.8.5), only while Developer Mode is on; sandbox Content-Security-Policy, so it cannot call `/sys`. |
 | `POST /exit` | `{}` | `{"ok": true}` | Only with `--allow-exit` (the session sets it): ends the session that started the bridge. |
 
 Security model:
@@ -525,6 +527,11 @@ The launch bridge answers `GET /sys/<name>` and `POST /sys/<name>` for the servi
 | `backup` | Snapshots in `$XDG_DATA_HOME/control-os/backups/*.json` (0600, newest 10); USB copies `ControlRoomTVOS-backup-*.json` on `/media/$USER/*` | none |
 | `updates` | GitHub releases API, https download with `.sha256` check into `$XDG_DATA_HOME/control-os/updates`; `sudo -n scripts/control-update.sh install <deb>` (`apt-get install --allow-downgrades`); `apt list --upgradable` | sudo, /etc/sudoers.d/control-os, group control-os |
 | `storage` | `df -B1`, folder sizes, deletes Chromium cache folders inside the Control Room TV OS profiles, `~/.cache/thumbnails`, Trash, `~/Downloads`, older update packages | none |
+| `files` | Lists, renames, copies, moves, makes folders in, and moves to the Trash (`~/.local/share/Trash`, freedesktop spec) only inside the media folders, Downloads, USB drives (`/media/$USER/*`), and shares under `/run/user/<uid>/gvfs`; drives and shares themselves are never changed; `gio mount -e <drive>` ejects | Recommends: libglib2.0-bin |
+| `shares` | `avahi-browse -tpr _smb._tcp` / `_nfs._tcp` (discovery), `gio mount -l`, `gio mount [-a] smb://… \| nfs://…` with user, domain, password on stdin, `gio mount -u`, `gio list smb://host/`, `gio info` (local path), `showmount -e --no-headers` (NFS exports); saved shares in `shares.json`, remembered passwords only in `share-secrets.json` (0600, never in backups, Cloud Sync, or answers); saved shares reconnect when the bridge starts | Recommends: gvfs-backends, gvfs-fuse, libglib2.0-bin, avahi-utils, nfs-common |
+| `game` | Game Mode: `xset s off`, `xset s noblank`, `xset -dpms`; `xrandr --query`, `xrandr --output O --mode M --rate R` (highest rate of the current mode, and back); `pgrep -x -u UID` / `pkill -x -u UID` for picom, compton, xcompmgr (restarted when Game Mode ends); state in `game.json` | Recommends: x11-xserver-utils, procps |
+| `speech` | Screen reader voice: `espeak-ng -s RATE [-v VOICE] --stdin` with the text on stdin (one at a time), `espeak-ng --voices` | Recommends: espeak-ng |
+| `dev` | Developer Mode (off by default, `dev.json`): `/proc` and `/sys/class/thermal` stats, the last 400 lines of `logs/*.log`, dev apps copied from a folder or `.zip` (50 MB, 2000 files at most, no paths outside the app) into `devapps/<id>/`; the bridge serves them at `GET /dev/<id>/…` only while Developer Mode is on, with `Content-Security-Policy: sandbox allow-scripts …` (opaque origin, so no `/sys` access) | none |
 <!-- end system services -->
 
 ## 12. Testing checklist

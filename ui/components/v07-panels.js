@@ -220,9 +220,10 @@ export function bedtimePanel(state) {
 // 0.7.5 fixes come first, then 0.7.4 (nine launchers and twenty TV features); 0.7.0–0.7.3 follow as a
 // row of chips. A new version opens this screen once after the update (ui/scripts/app.js).
 export const whatsNew = Object.freeze({
-  version: '0.8.4',
+  version: '0.8.5',
   // 0.8: each update adds five system features; the newest release is listed first.
   releases: [
+    { version: '0.8.5', items: [["File Manager", "USB drives, Downloads, and your media, with copy, move, and delete."], ["Network shares", "Play from a NAS or computer on your network."], ["Game Mode", "Lowest latency, controllers, and an FPS overlay."], ["Accessibility Center", "Captions, text size, voice, and contrast in one place."], ["Developer Mode", "Logs, stats, and your own web apps."]] },
     { version: '0.8.4', items: [["Guest Mode, upgraded", "Timed sessions that wipe guest sign-ins."], ["Cloud Sync", "Your TVs in step, through your own folder or WebDAV."], ["Backup & Restore", "Your whole setup, saved and brought back."], ["System updates", "Check, install, read what's new, and roll back."], ["Storage Manager", "See what uses space and clean up."]] },
     { version: '0.8.3', items: [["Sleep timer", "Now 2 hours too, and Add 15 min."], ["Screensavers", "Anime art, ambient scenes, weather, your photos."], ["Ambient Mode", "A calm scene with the time and weather."], ["Ratings & hours", "Rating limits and Kids viewing hours."], ["People", "Everyone gets their own apps and picks."]] },
     { version: '0.8.2', items: [["HDMI devices", "See what is plugged in, with a notice when it changes."], ["HDMI-CEC", "TV power, switching, and volume over HDMI."], ["Picture-in-Picture", "W keeps a video playing in a corner."], ["Split screen", "Two videos side by side."], ["Recent apps", "Hold Home, or press R."]] },

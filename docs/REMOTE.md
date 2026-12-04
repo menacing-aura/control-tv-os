@@ -24,6 +24,7 @@ TV makers who build Control Room TV OS into a TV, set-top box, or stick can chan
 | Info | I or F4 | `Info`, `F4`, `i` | Show details for the focused title or app. |
 | Channel + | Page Up | `ChannelUp`, `PageUp` | Jump up three rows. |
 | Channel − | Page Down | `ChannelDown`, `PageDown` | Jump down three rows. |
+| Performance overlay | G or F12 | `g`, `F12` | Show or hide the FPS and latency overlay (0.8.5, Settings › Game Mode). Developer Mode adds a debug view. |
 | 0–9 | 0–9 | `0` … `9` | Start a search with that number. With **Settings › Remote › Number keys open Favorites** on (0.7.4), 1–9 on Home open the first nine Favorites instead. Inside apps that use numbers (Calculator, Trivia Night, Four in a Row), the numbers go to the app. |
 
 ### Playing media
@@ -121,3 +122,6 @@ Press **Q** to open Quick settings, then choose **Power › Exit Control Room TV
 - **Keyboard layout**: QWERTY (default), AZERTY, QWERTZ, or ABC for the on-screen keyboards in Search, the App Store, Browser, Notes, and Terminal. The web-page keyboard of the remote cursor stays QWERTY.
 - **Power saving** (Settings › Power saving): any button press wakes a dimmed picture, and pressing a button during the one-minute standby warning keeps the TV on.
 
+## Game controllers (0.8.5)
+
+Any game controller the browser recognizes (USB or Bluetooth, Xbox, PlayStation, and most "standard layout" pads) moves around Control Room TV OS like the remote: **A** selects, **B** goes back, **X** shows info, **Y** opens Search, **View/Select** opens Recent apps, **Menu/Start** opens options or Quick settings, **Guide/PS** goes Home, the **D-pad** and **left stick** move, and **LB/RB** jump a page. Press any button once after connecting so the browser sees it. Settings › Game Mode turns controller navigation off, swaps A and B, sets the stick sensitivity, and shows a live button test. Games and apps in front of Control Room TV OS read the controller themselves.
