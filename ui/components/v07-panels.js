@@ -217,9 +217,14 @@ export function bedtimePanel(state) {
 
 // ---------- What's New ----------
 
-// 0.7.4 is listed first: nine launchers and twenty TV features; 0.7.0–0.7.3 follow as a row of chips.
+// 0.7.5 fixes come first, then 0.7.4 (nine launchers and twenty TV features); 0.7.0–0.7.3 follow as a
+// row of chips. A new version opens this screen once after the update (ui/scripts/app.js).
 export const whatsNew = Object.freeze({
-  version: '0.7.4',
+  version: '0.7.5',
+  fixes: [
+    ['No more browser pop-ups when joining Wi-Fi', 'No "Save password?", Translate, sign-in, or "Restore pages?" bubbles over Control OS.'],
+  ],
+  latestVersion: '0.7.4',
   latest: {
     apps: [['Vimeo', 'Creator films'], ['Sling TV', 'Live channels'], ['Philo', 'Live entertainment'],
       ['Xumo Play', 'Free live TV'], ['NBC News NOW', 'Live news · free'], ['TuneIn', 'Live radio'],
@@ -270,11 +275,14 @@ export const whatsNew = Object.freeze({
 export function whatsNewPanel() {
   const { latest } = whatsNew;
   return panel(`What's new in ${whatsNew.version}`, `
+    <section class="whatsnew-fixes" aria-label="Fixed in ${whatsNew.version}">
+      <ul class="whatsnew-apps">${whatsNew.fixes.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ul>
+    </section>
     <div class="whatsnew-cols whatsnew-latest">
-      <section aria-label="New in 0.7.4: apps"><h3>9 new apps · 60 in all</h3>
+      <section aria-label="New in ${whatsNew.latestVersion}: apps"><h3>New in ${whatsNew.latestVersion}: 9 apps · 60 in all</h3>
         <ul class="whatsnew-apps">${latest.apps.map(([name, kind]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(kind)}</span></li>`).join('')}</ul>
       </section>
-      <section aria-label="New in 0.7.4: features"><h3>20 new TV features</h3>
+      <section aria-label="New in ${whatsNew.latestVersion}: features"><h3>20 new TV features</h3>
         <ol class="whatsnew-features whatsnew-features-grid">${latest.features.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ol>
       </section>
     </div>

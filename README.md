@@ -1,6 +1,6 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.4 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.5 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -72,6 +72,10 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | Game Hub | Practice remote navigation or open the simulated input selector. |
 | App Store | Browse, install, open, and uninstall apps from the Control OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
+
+## New in 0.7.5
+
+- **No more browser pop-ups when joining Wi-Fi.** Control OS ships a Chromium managed policy (`/etc/chromium/policies/managed/control-os.json`, from `configs/chromium-policy.json`) that turns off the password manager ("Save password?"), password leak checks, address and card autofill, Translate, browser sign-in and sync, the default-browser check, promotional tabs and surveys, the Privacy Sandbox prompt, and usage reports. The kiosk windows also start with `--no-first-run`, `--hide-crash-restore-bubble`, `--disable-search-engine-choice-screen`, and `--disable-features=Translate,TranslateUI`, and each profile is marked as cleanly closed before it starts, so a power cut never brings up "Restore pages?". The Wi-Fi key field in Settings › Network is a plain text field drawn as dots with autocomplete off, so the browser never treats it as a sign-in form. Notifications, autoplay, and Widevine are unchanged. The policy is system-wide: on a desktop PC it also applies to your everyday Chromium.
 
 ## New in 0.7.4
 
@@ -341,14 +345,14 @@ See [docs/FLASHING.md](docs/FLASHING.md) for flashing, boot keys, safe graphics,
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.7.4_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.7.5_all.deb
 packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.7.4_all.deb
+sudo apt install ./dist/control-os_0.7.5_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

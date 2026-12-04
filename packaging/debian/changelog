@@ -1,3 +1,21 @@
+control-os (0.7.5) unstable; urgency=medium
+
+  * No more browser pop-ups when joining Wi-Fi: ship a Chromium managed
+    policy, /etc/chromium/policies/managed/control-os.json (conffile), that
+    turns off the password manager ("Save password?"), leak detection,
+    address and card autofill, Translate, browser sign-in and sync, the
+    default-browser check, promotions, surveys, the Privacy Sandbox prompt,
+    and metrics reporting.
+  * Kiosk windows: --hide-crash-restore-bubble, --disable-search-engine-
+    choice-screen, one --disable-features=Translate,TranslateUI (the remote
+    cursor's Chrome feature joins the same flag), and the profile is
+    marked as cleanly closed before each start (no "Restore pages?").
+  * Settings › Network: the Wi-Fi key is a text field drawn as dots with
+    autocomplete off and a non-login name, so it never looks like a
+    sign-in form.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Fri, 04 Dec 2026 12:30:00 -0500
+
 control-os (0.7.4) unstable; urgency=medium
 
   * Nine new launchers (60 apps in the App Store), each with an original
