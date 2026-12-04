@@ -313,3 +313,42 @@
 @keyframes egg-pop { from { scale: 0.6; opacity: 0; } 70% { scale: 1.06; } }
 @keyframes egg-flash { 0% { opacity: 1; } 50% { opacity: 0.15; } 100% { opacity: 1; } }
 @keyframes egg-leave { to { opacity: 0; scale: 1.04; } }
+
+/* 0.7.0: Block Drop, Mech Pong, World Clock, and Sudoku. */
+.blockdrop-app { inline-size: min(100%, 44rem); }
+.blockdrop-stage { display: flex; gap: 1.6rem; align-items: flex-start; justify-content: center; }
+.blockdrop-board { inline-size: auto; flex: none; }
+.blockdrop-board canvas { display: block; block-size: min(52vh, 34rem); inline-size: auto; aspect-ratio: 1 / 2; }
+.blockdrop-side { display: grid; gap: 0.8rem; min-inline-size: 11rem; padding: 1rem; background: #0a121c; border: 1px solid #38e1ff2e; }
+.blockdrop-side .bj-label { margin: 0; color: var(--muted); font-size: 0.95rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.blockdrop-next { inline-size: 7.5rem; block-size: 7.5rem; justify-self: center; background: #070d15; border: 1px solid #38e1ff22; }
+.blockdrop-keys { display: grid; gap: 0.45rem; margin: 0; font-size: 1rem; }
+.blockdrop-keys div { display: flex; justify-content: space-between; gap: 0.8rem; }
+.blockdrop-keys dt { color: var(--accent, #38e1ff); font-weight: 600; }
+.blockdrop-keys dd { margin: 0; color: var(--muted); }
+.pong-app { inline-size: min(100%, 64rem); }
+.pong-app .game-stage-row { display: flex; justify-content: center; }
+.pong-board { inline-size: auto; }
+.pong-board canvas { display: block; block-size: min(52vh, 34rem); inline-size: auto; aspect-ratio: 16 / 9; }
+.pong-modes { display: flex; gap: 0.5rem; }
+.pong-mode, .wclock-city, .sudoku-level, .sudoku-digit {
+  min-block-size: 2.9rem;
+  padding: 0.45rem 1rem;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  background: #0b1420;
+  border: 1px solid #38e1ff33;
+  border-radius: 0.4rem;
+}
+.pong-mode[aria-pressed="true"], .wclock-city[aria-pressed="true"], .sudoku-level[aria-pressed="true"] {
+  color: #04121c;
+  background: var(--accent, #38e1ff);
+  border-color: var(--accent, #38e1ff);
+  font-weight: 600;
+}
+.pong-mode:focus, .wclock-city:focus, .sudoku-level:focus, .sudoku-digit:focus { outline: 3px solid var(--accent, #38e1ff); outline-offset: 3px; }
+:root[data-theme="control"] :is(.pong-mode, .wclock-city, .sudoku-level, .sudoku-digit, .blockdrop-side, .wclock-card) {
+  border-radius: 0;
+  clip-path: polygon(0.55rem 0, 100% 0, 100% calc(100% - 0.55rem), calc(100% - 0.55rem) 100%, 0 100%, 0 0.55rem);
+}
