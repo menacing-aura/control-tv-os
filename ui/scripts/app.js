@@ -1393,10 +1393,14 @@ function speakFocus(element) {
   });
   if (!text || text === lastSpoken) return;
   lastSpoken = text;
-  speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 1.05;
-  speechSynthesis.speak(utterance);
+  try {
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1.05;
+    speechSynthesis.speak(utterance);
+  } catch {
+    // No speech engine on this device.
+  }
 }
 document.addEventListener('focusin', ({ target }) => {
   beep(1800, 0.03, 0.04);

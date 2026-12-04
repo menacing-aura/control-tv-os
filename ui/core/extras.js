@@ -248,5 +248,5 @@ export function colorMatrix(type) {
   const identity = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   const diff = identity.map((row, i) => row.map((value, j) => value - s[i][j]));
   const rows = identity.map((row, i) => row.map((value, j) => value + e[i].reduce((sum, ek, k) => sum + ek * diff[k][j], 0)));
-  return [...rows.flatMap((row) => [...row.map((value) => Number(value.toFixed(4))), 0]), 0, 0, 0, 1, 0];
+  return [...rows.flatMap((row) => [...row.map((value) => Number(value.toFixed(4))), 0, 0]), 0, 0, 0, 1, 0];
 }
