@@ -1,6 +1,6 @@
-# Control OS
+# Control Room TV OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.0 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
+Control Room TV OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.0 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -16,15 +16,15 @@ python3 -m http.server 8000 --directory ui
 
 Open forwarded port **8000** from the **Ports** panel in GitHub Codespaces. Locally, open `http://localhost:8000/`. There is no package installation or build step.
 
-## Themes and the Control TV logo
+## Themes and the Control Room TV OS logo
 
-Control OS 0.5 opens in the **Control** theme: a robotic HUD look in dark gunmetal with electric cyan and Conake blue. Panels and tiles have angular chamfered corners, the background is a faint circuit grid with data pulses running along it, the focused control gets HUD corner brackets that lock on with a quick servo-like snap and a scan line, and section headings are numbered like a system readout. On the start screen a robot core sits in the featured banner: its visor eye follows whatever you focus, and its readout names the target. Startup is a robotic system boot: the core powers on, the visor opens, system checks report in (`SERVO ARRAY … OK`), and the Control TV logo is revealed. Any key skips it.
+Control Room TV OS 0.5 opens in the **Control** theme: a robotic HUD look in dark gunmetal with electric cyan and Conake blue. Panels and tiles have angular chamfered corners, the background is a faint circuit grid with data pulses running along it, the focused control gets HUD corner brackets that lock on with a quick servo-like snap and a scan line, and section headings are numbered like a system readout. On the start screen a robot core sits in the featured banner: its visor eye follows whatever you focus, and its readout names the target. Startup is a robotic system boot: the core powers on, the visor opens, system checks report in (`SERVO ARRAY … OK`), and the Control Room TV OS logo is revealed. Any key skips it.
 
 Choose the look in **Settings › Display › Theme**: **Control** (default), **Classic** (the 0.4 midnight look with the photo background and glass), or **Classic Dusk**. Saved settings from earlier versions switch to Control once on the first start of 0.5; after that your choice is kept.
 
 Everything follows **Settings › Animations**: **Full** runs the boot, pulses, eye glide, and lock-on; **Reduced** keeps short fades only (the eye and brackets jump instead of gliding, the background holds still); **Off** is completely still and lights the focused tile's edge instead of the moving brackets. The Reduced motion toggle and the system's reduced-motion setting limit Full to Reduced. High contrast keeps solid surfaces and a thicker focus edge. The theme uses CSS, inline SVG, and one canvas only, with no images, web fonts, or network requests.
 
-The **Control TV** logo by Conake Studio is a robot TV head (a C-shaped screen with antenna ears, a visor, and a cyan eye) beside the CONTROL TV wordmark and the byline “by Conake Studio”, with “Co” in Conake blue (`#1d63f0`). It appears on the boot screen, in the top bar (the eye follows focus), in **Settings › About**, on the standby screen, and as the favicon. The files are in [docs/brand/](docs/brand/) (`control-tv-logo.svg`, `control-tv-wordmark.svg`, `control-tv-mark.svg`) and in `ui/assets/`. The product is still called Control OS; Control TV is the logo and brand mark.
+The **Control Room TV OS** logo by Conake Studio is a robot TV head (a C-shaped screen with antenna ears, a visor, and a cyan eye) beside the CONTROL TV wordmark and the byline “by Conake Studio”, with “Co” in Conake blue (`#1d63f0`). It appears on the boot screen, in the top bar (the eye follows focus), in **Settings › About**, on the standby screen, and as the favicon. The files are in [docs/brand/](docs/brand/) (`control-tv-logo.svg`, `control-tv-wordmark.svg`, `control-tv-mark.svg`) and in `ui/assets/`. The product is still called Control Room TV OS; Control Room TV OS is the logo and brand mark.
 
 ## Keyboard and remote controls
 
@@ -38,7 +38,7 @@ Every remote button has a keyboard key. The full list, including media, volume, 
 | **Home** | **H**, F1, or Home | Go to the start screen from anywhere, closing panels and apps. In the TV session it also closes streaming and Browser windows. |
 | Menu | Q or F2 | Q always opens Quick settings. The Menu button (F2) on an app or title tile opens its options (Open, Pin to Home, Move left/right, Move to folder); elsewhere it opens Quick settings. Use F2 while editing text. |
 | Notifications | N | Open the notification center (not inside store apps or the player). |
-| Brightness + / − | } / { | Brighten or dim the Control OS picture. |
+| Brightness + / − | } / { | Brighten or dim the Control Room TV OS picture. |
 | Search / Info | F3 or / / I or F4 | Open Search / show details for the focused title or app. |
 | Channel + / − | Page Up / Page Down | Jump three rows. |
 | Play/Pause, Fast forward, Rewind, Stop | P, ], [ | Control the player and apps that play something. |
@@ -54,9 +54,9 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 
 - **Favorites.** Press **Menu** on any app or title tile and choose **Pin to Home**; pinned tiles appear in the Favorites row at the top of Home, per profile. The same menu unpins a tile or moves it left or right. Store details and media details have a **Pin to Home** button too.
 - **Continue.** One row on Home mixes the titles you were watching with the apps you opened last. **Settings › Privacy › Clear recently used** empties it (recent apps, titles in progress, and resume positions); Favorites stay.
-- **Sleep timer.** 15, 30, 60, or 90 minutes, with a notification one minute before standby. Standby is in Control OS only; the bridge does not put the device to sleep.
+- **Sleep timer.** 15, 30, 60, or 90 minutes, with a notification one minute before standby. Standby is in Control Room TV OS only; the bridge does not put the device to sleep.
 - **Parental controls.** **Settings › Parental controls** sets a 4-digit PIN that locks the App Store, Terminal, and any apps you choose. Type the PIN with the remote's number buttons or the on-screen pad. Once entered, locked apps stay open until you press Home or the TV goes to standby. It is a convenience lock to keep casual hands out, not security: the salted SHA-256 hash is stored in this browser, so anyone who can clear site data can remove it. Hashing is plain JavaScript, so it works over plain http on the local network.
-- **Kids profile (0.7.0).** **Profiles › Kids** shows only the apps a parent ticks in **Profiles › Choose Kids apps** (Media, Music, Photos, and Game Hub at first), with bigger tiles and only basic settings (Display & Sound, Accessibility, Screensaver, Bedtime mode, About). The App Store, Terminal, Browser, and Files never show there. Choosing apps and leaving Kids need the parental PIN; if no PIN is set yet, Control OS asks you to choose one first. Kids keeps its own history and game saves.
+- **Kids profile (0.7.0).** **Profiles › Kids** shows only the apps a parent ticks in **Profiles › Choose Kids apps** (Media, Music, Photos, and Game Hub at first), with bigger tiles and only basic settings (Display & Sound, Accessibility, Screensaver, Bedtime mode, About). The App Store, Terminal, Browser, and Files never show there. Choosing apps and leaving Kids need the parental PIN; if no PIN is set yet, Control Room TV OS asks you to choose one first. Kids keeps its own history and game saves.
 - **Bedtime mode (0.7.0).** **Settings › Bedtime mode** sets a window (22:00–07:00 by default, in 30-minute steps, device local time). During it the screen dims and warms; **Auto sleep timer** also starts a 60-minute sleep timer when the window begins.
 - **Screensaver.** **Settings › Screensaver** (Off, 2, 5, or 10 minutes; 5 by default). After that long without a button press, outside the player, the robot core drifts slowly across a dark screen with the clock. Any button wakes it without doing anything else. With **Animations** Reduced or Off it stays still.
 
@@ -65,17 +65,17 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | App | What you can do |
 | --- | --- |
 | Media | Browse Movies, TV, Music, Photos, Recent, and Favorites. Play original bundled samples or choose local files. |
-| Browser | Enter an HTTP or HTTPS address, or pick a quick-launch tile (Google, YouTube, Wikipedia, and more). On a Control OS device the page opens full screen in a real browser window; in the preview it opens in a new tab. See [Browser](#browser). |
+| Browser | Enter an HTTP or HTTPS address, or pick a quick-launch tile (Google, YouTube, Wikipedia, and more). On a Control Room TV OS device the page opens full screen in a real browser window; in the preview it opens in a new tab. See [Browser](#browser). |
 | Music | Open the music library directly. |
 | Photos | Open the photo library directly. |
 | Files | Choose local video, audio, and image files for Media. |
 | Game Hub | Practice remote navigation or open the simulated input selector. |
-| App Store | Browse, install, open, and uninstall apps from the Control OS catalog. |
+| App Store | Browse, install, open, and uninstall apps from the Control Room TV OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
 
 ## New in 0.8.0
 
-- **App Store, upgraded.** New Categories, Updates, and Android tabs. Every app shows an age rating (Everyone or Teen) that Parental controls can use, details list size, version, rating, and use, and the store remembers which version of each app you opened so the Updates tab lists apps that changed with a Control OS update. Install, uninstall, and open work as before.
+- **App Store, upgraded.** New Categories, Updates, and Android tabs. Every app shows an age rating (Everyone or Teen) that Parental controls can use, details list size, version, rating, and use, and the store remembers which version of each app you opened so the Updates tab lists apps that changed with a Control Room TV OS update. Install, uninstall, and open work as before.
 - **Android apps.** Settings › Android apps installs .apk files from Downloads or a USB drive and opens, lists, and removes Android apps through Waydroid when the TV has it and its kernel supports binder. Without that, the page says plainly that Android apps are not supported on this hardware.
 - **Universal Search.** Search now finds files on the TV (Videos, Music, Pictures, Downloads, USB drives, network shares) and offers a Search the web row, next to apps, titles, App Store apps, settings, and inputs. Videos, music, and pictures open right on the TV.
 - **Voice Assistant.** Say or type "open YouTube", "volume 30", "play my movie", "sleep in 30 minutes", or "search nature". Speech is recognized on the TV itself with a USB or remote microphone; typed commands and the phone remote's command box work everywhere.
@@ -83,7 +83,7 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 
 ## New in 0.7.5
 
-- **No more browser pop-ups when joining Wi-Fi.** Control OS ships a Chromium managed policy (`/etc/chromium/policies/managed/control-os.json`, from `configs/chromium-policy.json`) that turns off the password manager ("Save password?"), password leak checks, address and card autofill, Translate, browser sign-in and sync, the default-browser check, promotional tabs and surveys, the Privacy Sandbox prompt, and usage reports. The kiosk windows also start with `--no-first-run`, `--hide-crash-restore-bubble`, `--disable-search-engine-choice-screen`, and `--disable-features=Translate,TranslateUI`, and each profile is marked as cleanly closed before it starts, so a power cut never brings up "Restore pages?". The Wi-Fi key field in Settings › Network is a plain text field drawn as dots with autocomplete off, so the browser never treats it as a sign-in form. Notifications, autoplay, and Widevine are unchanged. The policy is system-wide: on a desktop PC it also applies to your everyday Chromium.
+- **No more browser pop-ups when joining Wi-Fi.** Control Room TV OS ships a Chromium managed policy (`/etc/chromium/policies/managed/control-os.json`, from `configs/chromium-policy.json`) that turns off the password manager ("Save password?"), password leak checks, address and card autofill, Translate, browser sign-in and sync, the default-browser check, promotional tabs and surveys, the Privacy Sandbox prompt, and usage reports. The kiosk windows also start with `--no-first-run`, `--hide-crash-restore-bubble`, `--disable-search-engine-choice-screen`, and `--disable-features=Translate,TranslateUI`, and each profile is marked as cleanly closed before it starts, so a power cut never brings up "Restore pages?". The Wi-Fi key field in Settings › Network is a plain text field drawn as dots with autocomplete off, so the browser never treats it as a sign-in form. Notifications, autoplay, and Widevine are unchanged. The policy is system-wide: on a desktop PC it also applies to your everyday Chromium.
 
 ## New in 0.7.4
 
@@ -95,11 +95,11 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | 1 | Weather on Home | A **Today** row with the temperature, conditions, and today's high/low from open-meteo.com (no key) for New York, London, Tokyo, Sydney, Toronto, or Cape Town, in °F or °C. Cached 30 minutes; OK refreshes it. | Settings › Home screen |
 | 2 | Most used row | Your six most-opened apps on Home (pinned Favorites left out). | Settings › Home screen |
 | 3 | 24-hour clock | 24-hour time in the top bar and the screensaver. | Settings › Home screen |
-| 4 | Open at start | An installed app opens automatically after Control OS starts. | Settings › Home screen › Open at start |
+| 4 | Open at start | An installed app opens automatically after Control Room TV OS starts. | Settings › Home screen › Open at start |
 | 5 | Offline badge & alerts | An **Offline** badge in the top bar and a notification when the connection drops or comes back. | Settings › Home screen |
 | 6 | Number keys open Favorites | 1–9 on Home open the first nine Favorites (0 still starts a search). | Settings › Remote |
-| 7 | Button sounds | A soft tick when focus moves and a click on OK, at the Control OS volume. | Settings › Remote |
-| 8 | Keyboard layouts | QWERTY, AZERTY, QWERTZ, or ABC on Control OS keyboards (Search, App Store, Browser, Notes, Terminal). | Settings › Remote |
+| 7 | Button sounds | A soft tick when focus moves and a click on OK, at the Control Room TV OS volume. | Settings › Remote |
+| 8 | Keyboard layouts | QWERTY, AZERTY, QWERTZ, or ABC on Control Room TV OS keyboards (Search, App Store, Browser, Notes, Terminal). | Settings › Remote |
 | 9 | Spoken focus | Reads the focused item aloud with its on/off state (the browser's speech engine). | Settings › Accessibility |
 | 10 | Color filters | Grayscale, or red-, green-, or blue-weak color correction for the whole picture. | Settings › Accessibility |
 | 11 | Bold focus ring | A thick, high-contrast outline around the focused control. | Settings › Accessibility |
@@ -125,16 +125,16 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 ## New in 0.7.1
 
 - **Conake app.** A launcher for [conake.com](https://conake.com/), the home of Conake Studio. It is the App Store's featured app, first in the Streaming row, and arrives installed and pinned to Home once on the Main profile (uninstall or unpin it like any app). 41 apps in the App Store.
-- **Remote cursor on web pages.** Every launcher (Conake, YouTube, Netflix, ...) and every Browser page opened on a Control OS device shows a TV-style cursor: the arrows move it and it speeds up while held, **OK** clicks under it, and **holding OK** (0.6 s) switches to **Scroll mode**: the cursor becomes a scroll icon with a **SCROLL** badge and the arrows scroll the page (or the scrolling box under the cursor), faster while held. **OK** or **Back** leaves Scroll mode; **Back** otherwise goes back a page. On sites that use the arrow keys themselves, such as video players, **Menu** or **C** turns the cursor off and on, with a toast. See [docs/REMOTE.md](docs/REMOTE.md#remote-cursor-on-web-pages).
+- **Remote cursor on web pages.** Every launcher (Conake, YouTube, Netflix, ...) and every Browser page opened on a Control Room TV OS device shows a TV-style cursor: the arrows move it and it speeds up while held, **OK** clicks under it, and **holding OK** (0.6 s) switches to **Scroll mode**: the cursor becomes a scroll icon with a **SCROLL** badge and the arrows scroll the page (or the scrolling box under the cursor), faster while held. **OK** or **Back** leaves Scroll mode; **Back** otherwise goes back a page. On sites that use the arrow keys themselves, such as video players, **Menu** or **C** turns the cursor off and on, with a toast. See [docs/REMOTE.md](docs/REMOTE.md#remote-cursor-on-web-pages).
 - **Settings › Remote.** Cursor on web pages (on by default), cursor speed (Slow, Normal, Fast), and the hold-to-scroll time (0.4–1 s). The cursor follows **Animations**: Reduced drops the ripple and pulse, Off scrolls a step at a time. **Try the cursor** opens a test page.
 - **How it works.** The cursor is an unpacked Manifest V3 Chromium extension in `extensions/remote-cursor/`. `control-launch.sh` and `control-browse.sh` copy it beside the browser profiles (so snap and flatpak Chromium can read it), write its `config.js` from Settings › Remote (saved by the launch bridge with `POST /cursor` in `~/.local/share/control-os/cursor.json`), and add `--load-extension`. `CONTROL_CURSOR=0` leaves it out.
 
 ## New in 0.7.0
 
-- **Mini player.** Leave a playing title, Night Radio, the visualizer, or a streaming launcher for Home and a **Now playing** card sits in the bottom-right corner with **Resume** and a dismiss button. Control OS cannot see or control streaming sites in their own windows, so the card says so and Resume just reopens the app.
+- **Mini player.** Leave a playing title, Night Radio, the visualizer, or a streaming launcher for Home and a **Now playing** card sits in the bottom-right corner with **Resume** and a dismiss button. Control Room TV OS cannot see or control streaming sites in their own windows, so the card says so and Resume just reopens the app.
 - **Notification center.** The bell in the top bar (or **N** on Home) lists the last 30 notifications with their times; **Clear all** empties it. The badge counts what arrived since you last looked.
 - **Accent colors.** **Settings › Display & Sound › Accent color**: Cyan (default), Conake Blue, Lime, Amber, Magenta, Red. It sets `--accent` for the whole interface.
-- **Robot HUD.** Volume and brightness keys show a chamfered, segmented readout that fades. Volume is the Control OS level (players follow it); the launch bridge has no system mixer call. Brightness dims the Control OS picture only, not the TV backlight.
+- **Robot HUD.** Volume and brightness keys show a chamfered, segmented readout that fades. Volume is the Control Room TV OS level (players follow it); the launch bridge has no system mixer call. Brightness dims the Control Room TV OS picture only, not the TV backlight.
 - **Home backgrounds.** Robot Grid (default), Circuit, Starfield, Plain dark, or **Rotate daily**. They hold still with Animations Off.
 - **Quick settings.** **Q** (or Menu away from a tile) opens a side panel: Animations, Sleep timer, Accent, Easter eggs, Network info, Bedtime mode, and the Control Center shortcuts. Select cycles each setting.
 - **App folders and sorting.** The Apps tab sorts A–Z, Recently used, or Most used, and holds up to 6 folders. **Menu › Move to folder** on any app files it.
@@ -144,7 +144,7 @@ Accent, background, sorting, folders, usage counts, brightness, and Bedtime are 
 
 ## Look and animations
 
-Control OS starts with a short boot animation (press any key to skip it), then shows a living background behind every screen: a slow parallax pan across the bundled landscapes, a soft aurora glow, and drifting light particles. A glowing focus ring glides to the control you move to, focused tiles lift with a light sweep, pages slide in with their rows arriving one after another, and panels, Control Center, and notifications animate in on glass surfaces.
+Control Room TV OS starts with a short boot animation (press any key to skip it), then shows a living background behind every screen: a slow parallax pan across the bundled landscapes, a soft aurora glow, and drifting light particles. A glowing focus ring glides to the control you move to, focused tiles lift with a light sweep, pages slide in with their rows arriving one after another, and panels, Control Center, and notifications animate in on glass surfaces.
 
 Choose how much moves in **Settings › Accessibility** (or **Display & Sound**) › **Animations**:
 
@@ -160,7 +160,7 @@ The **Reduced motion** switch in Accessibility, and your system's reduced-motion
 
 Type an address with the keyboard or the on-screen keyboard, or choose a quick-launch tile. Only `http` and `https` addresses open; `example.com` becomes `https://example.com/`.
 
-- **On a Control OS device** (started with `control-os` or `scripts/control-os-session.sh`), the interface asks the [launch bridge](#linux-launcher) to open the page with `POST /browse`. The page opens full screen in Chromium or Google Chrome, in a window without a toolbar, with its own browser profile in `~/.local/share/control-os/profiles/browser`, so sign-ins there stay separate from your everyday browser and from the streaming apps. Press Alt+F4 to come back to Control OS. Set `CONTROL_BROWSE_MODE=window` for a full-screen window with tabs and an address bar instead (F11 leaves full screen).
+- **On a Control Room TV OS device** (started with `control-os` or `scripts/control-os-session.sh`), the interface asks the [launch bridge](#linux-launcher) to open the page with `POST /browse`. The page opens full screen in Chromium or Google Chrome, in a window without a toolbar, with its own browser profile in `~/.local/share/control-os/profiles/browser`, so sign-ins there stay separate from your everyday browser and from the streaming apps. Press Alt+F4 to come back to Control Room TV OS. Set `CONTROL_BROWSE_MODE=window` for a full-screen window with tabs and an address bar instead (F11 leaves full screen).
 - **In the browser preview**, the page opens in a new tab.
 
 ## App Store
@@ -168,16 +168,16 @@ Type an address with the keyboard or the on-screen keyboard, or choose a quick-l
 Open **App Store** from Apps, Home, Search, or **Settings › Apps**. The storefront has three sections:
 
 - **Discover** shows a featured app and rows for Streaming, Entertainment, Gaming, Utilities, and Lifestyle.
-- **My Apps** lists apps installed from the App Store and the apps included with Control OS.
+- **My Apps** lists apps installed from the App Store and the apps included with Control Room TV OS.
 - **Search** filters the catalog as you type, with the on-screen keyboard available.
 
-Select any app to see its details, version, size, and category. **Install** shows a short simulated download. Press **Cancel** to stop it. When it finishes, a notification appears and the app joins the launcher, Search, and the recent-app row. **Uninstall** asks for confirmation, then removes the app and its saved data from the active profile. Apps included with Control OS cannot be uninstalled.
+Select any app to see its details, version, size, and category. **Install** shows a short simulated download. Press **Cancel** to stop it. When it finishes, a notification appears and the app joins the launcher, Search, and the recent-app row. **Uninstall** asks for confirmation, then removes the app and its saved data from the active profile. Apps included with Control Room TV OS cannot be uninstalled.
 
 Installed apps belong to a profile. Main Profile installs and app data are saved in this browser and stay after a reload. Guest installs and app data are temporary, isolated from the Main Profile, and clear when Guest Mode ends or the preview restarts.
 
 ### Store apps
 
-The App Store catalog has 60 apps, alongside the 8 included with Control OS.
+The App Store catalog has 60 apps, alongside the 8 included with Control Room TV OS.
 
 | App | Category | What you can do |
 | --- | --- | --- |
@@ -234,13 +234,13 @@ The App Store catalog has 60 apps, alongside the 8 included with Control OS.
 | World Clock | Utilities | Up to six of 24 cities, each with an analog dial, digital time, day, and UTC offset from the browser’s time zone data. Cities saved per profile. |
 | Calculator | Utilities | Remote-friendly keypad. Number keys, `*`, `/`, and `=` also work; `+` and `−` keep adjusting volume. Try 9 + 10. |
 
-**Easter egg.** Ask Control OS what 9 + 10 is: Calculator and Search both say 21 (nineteen, actually), and pressing 9, 1, 0 quickly on Home makes the robot core flash 21. It stays still with animations Reduced or Off. Turn it off in **Settings › System › Easter eggs**.
+**Easter egg.** Ask Control Room TV OS what 9 + 10 is: Calculator and Search both say 21 (nineteen, actually), and pressing 9, 1, 0 quickly on Home makes the robot core flash 21. It stays still with animations Reduced or Off. Turn it off in **Settings › System › Easter eggs**.
 | Pixel Paint | Utilities · Creative | Paint on a 32×24 pixel canvas: arrows move, Enter paints. Pen, Trail, and Fill tools, Undo, and Clear. Number keys 1–9 and 0 and the Red, Green, Yellow, and Blue buttons pick colors. Up to six drawings saved per profile, with a gallery. |
 | Notes | Utilities | Write short notes with a keyboard or the on-screen keyboard. |
 | Unit Converter | Utilities | Convert length, weight, temperature, and volume. |
 | Network Check | Utilities | Latency, jitter, and download speed against the free `speed.cloudflare.com` test service (no account), with what the connection can stream. Runs only when you select **Run check**. |
-| Terminal | Utilities | On a Control OS device, opens the system’s terminal emulator full screen with your login shell (needs a keyboard; type `exit` or press Home to come back). In the browser preview, or with only a remote, runs **Control Shell**, a sandboxed shell with `help`, `ls`, `open <app>`, `about`, history, Tab completion, and an on-screen keyboard. See [Terminal](#terminal). |
-| System Info | Utilities | Control OS version, display (resolution, refresh rate, HDR), device, and storage details, plus **Remote test**, which shows the key name, code, and action of every button you press. |
+| Terminal | Utilities | On a Control Room TV OS device, opens the system’s terminal emulator full screen with your login shell (needs a keyboard; type `exit` or press Home to come back). In the browser preview, or with only a remote, runs **Control Shell**, a sandboxed shell with `help`, `ls`, `open <app>`, `about`, history, Tab completion, and an on-screen keyboard. See [Terminal](#terminal). |
+| System Info | Utilities | Control Room TV OS version, display (resolution, refresh rate, HDR), device, and storage details, plus **Remote test**, which shows the key name, code, and action of every button you press. |
 | Weather | Lifestyle | Current conditions and a five-day forecast from the free [Open-Meteo](https://open-meteo.com/) API, which needs no key. Shows the last loaded forecast when offline. |
 | Breathe | Lifestyle | A guided breathing session of one, three, or five minutes. |
 
@@ -248,7 +248,7 @@ While a game is playing, the arrow keys control the game. Press Enter or Esc to 
 
 ### Terminal
 
-**On a Control OS device** (started with `control-os` or the TV session), opening Terminal asks the launch bridge for `POST /terminal`. The bridge runs [scripts/control-terminal.sh](scripts/control-terminal.sh) with no arguments, which opens the first installed of `x-terminal-emulator`, `gnome-terminal`, `xfce4-terminal`, `konsole`, and `xterm` full screen with your own login shell. The request carries nothing the bridge would run: there is no endpoint that executes a command. Terminal needs a USB or Bluetooth keyboard; the app says so, and offers Control Shell to remote-only users. Type `exit`, or press **Home** on the remote in the TV session, to come back. Set `CONTROL_TERMINAL` to one of those five names to choose the terminal, or `CONTROL_NO_TERMINAL=1` (or the bridge's `--no-terminal`) to turn the system terminal off.
+**On a Control Room TV OS device** (started with `control-os` or the TV session), opening Terminal asks the launch bridge for `POST /terminal`. The bridge runs [scripts/control-terminal.sh](scripts/control-terminal.sh) with no arguments, which opens the first installed of `x-terminal-emulator`, `gnome-terminal`, `xfce4-terminal`, `konsole`, and `xterm` full screen with your own login shell. The request carries nothing the bridge would run: there is no endpoint that executes a command. Terminal needs a USB or Bluetooth keyboard; the app says so, and offers Control Shell to remote-only users. Type `exit`, or press **Home** on the remote in the TV session, to come back. Set `CONTROL_TERMINAL` to one of those five names to choose the terminal, or `CONTROL_NO_TERMINAL=1` (or the bridge's `--no-terminal`) to turn the system terminal off.
 
 **Control Shell** runs everywhere else, and whenever you choose it. It is drawn by the interface and only knows its own commands, so it never touches your computer or the device:
 
@@ -257,7 +257,7 @@ While a game is playing, the arrow keys control the game. Press Enter or Esc to 
 | `help` | Lists the commands. |
 | `ls`, `ls -l`, `apps` | Lists the installed apps. |
 | `open <app>` | Opens an app by name, for example `open weather`. |
-| `about` (`neofetch`) | Control OS version, mode, apps, display, theme, and uptime. |
+| `about` (`neofetch`) | Control Room TV OS version, mode, apps, display, theme, and uptime. |
 | `date`, `echo`, `whoami`, `pwd`, `uname [-a]`, `history` | What you’d expect. |
 | `settings`, `home`, `exit` | Open Settings, go to the start screen, or leave Control Shell. |
 | `clear` (Ctrl+L) | Clears the screen. |
@@ -266,12 +266,12 @@ Up and Down recall earlier commands, Tab completes commands and app names, Esc c
 
 ### Streaming apps
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, RetroCrush, Dailymotion, Pandora, iHeartRadio, PBS KIDS, YouTube Kids, Kanopy, Fubo, Haystack News, Vimeo, Sling TV, Philo, Xumo Play, NBC News NOW, TuneIn, TED, Khan Academy, and CuriosityStream are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, RetroCrush, Dailymotion, Pandora, iHeartRadio, PBS KIDS, YouTube Kids, Kanopy, Fubo, Haystack News, Vimeo, Sling TV, Philo, Xumo Play, NBC News NOW, TuneIn, TED, Khan Academy, and CuriosityStream are real services that refuse to load inside another page, so Control Room TV OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
 
-- **On a Control OS device** (started with `scripts/control-os-session.sh`), the [launch bridge](#linux-launcher) opens the service full screen in its own Chromium or Chrome window.
+- **On a Control Room TV OS device** (started with `scripts/control-os-session.sh`), the [launch bridge](#linux-launcher) opens the service full screen in its own Chromium or Chrome window.
 - **In the browser preview**, the service opens in a new window. If the browser blocks the pop-up, a notification appears and the launch screen focuses an **Open** button that tries again. You can also allow pop-ups for the preview.
 
-Press **Back** on the launch screen to return to Control OS, or **Open again** to bring the service back. In the TV session, **Home** on the remote closes the service window and returns to the start screen. The apps need an internet connection and, except for watching Twitch, Kick, Pluto TV, and Tubi and listening on YouTube Music and SoundCloud, your own account or subscription. Control OS never sees your sign-in. Tiles use original artwork; the service names are trademarks of their owners, and Control OS is not affiliated with any of them.
+Press **Back** on the launch screen to return to Control Room TV OS, or **Open again** to bring the service back. In the TV session, **Home** on the remote closes the service window and returns to the start screen. The apps need an internet connection and, except for watching Twitch, Kick, Pluto TV, and Tubi and listening on YouTube Music and SoundCloud, your own account or subscription. Control Room TV OS never sees your sign-in. Tiles use original artwork; the service names are trademarks of their owners, and Control Room TV OS is not affiliated with any of them.
 
 Notes:
 
@@ -290,7 +290,7 @@ The `context` passed to `mount` includes `root`, `store`, `notify`, `focus`, `on
 
 ## Linux launcher
 
-These scripts run Control OS on a Linux device with Chromium or Google Chrome. They need `bash` and `python3` (standard library only).
+These scripts run Control Room TV OS on a Linux device with Chromium or Google Chrome. They need `bash` and `python3` (standard library only).
 
 | File | Purpose |
 | --- | --- |
@@ -299,7 +299,7 @@ These scripts run Control OS on a Linux device with Chromium or Google Chrome. T
 | [scripts/control-launch.sh](scripts/control-launch.sh) | `control-launch.sh <app-id>` starts one streaming app full screen. Only ids in `configs/apps.json` are accepted. |
 | [scripts/control-browse.sh](scripts/control-browse.sh) | `control-browse.sh <url>` opens one http or https page full screen for the Browser app, with its own profile. |
 | [scripts/control-terminal.sh](scripts/control-terminal.sh) | Opens the system terminal emulator full screen for the Terminal app. Takes no command; `--check` prints which terminal it would open. |
-| [scripts/control-os-home.sh](scripts/control-os-home.sh) | The Home hotkey (`control-os-home`): closes the streaming, Browser, and Terminal windows Control OS opened and brings Control OS back. `--dry-run` shows what it would do. |
+| [scripts/control-os-home.sh](scripts/control-os-home.sh) | The Home hotkey (`control-os-home`): closes the streaming, Browser, and Terminal windows Control Room TV OS opened and brings Control Room TV OS back. `--dry-run` shows what it would do. |
 | [scripts/launch-bridge.py](scripts/launch-bridge.py) | A small local service the interface calls to start an app. |
 | [configs/apps.json](configs/apps.json) | The allowed apps: id, URL, launch mode (`kiosk` or `app`), optional user agent, and whether the app needs DRM. |
 | [configs/keymap.example.json](configs/keymap.example.json) | An example remote keymap. Copy it to `/etc/control-os/keymap.json` to remap buttons. |
@@ -327,7 +327,7 @@ The session opens the interface at `http://127.0.0.1:8000/?bridge=8787`. When th
 The bridge is deliberately narrow:
 
 - It listens on `127.0.0.1` only, and rejects requests whose `Host` or `Origin` is not this machine.
-- It accepts `POST /launch` with a JSON `id`, `POST /browse` with a JSON `url`, `POST /terminal` (a fixed action with no parameters), `GET /health`, `POST /home` and `GET /home` (the Home hotkey count), `GET /keymap` (the TV maker's keymap, read only from fixed paths), and `GET`/`POST /cursor` (Settings › Remote for the cursor extension: four values checked against fixed choices, saved to `~/.local/share/control-os/cursor.json`). Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
+- It accepts `POST /launch` with a JSON `id`, `POST /browse` with a JSON `url`, `POST /terminal` (a fixed action with no parameters), `GET /health`, `POST /home` and `GET /home` (the Home hotkey count), `GET /keymap` (the TV maker's keymap, read only from fixed paths), and `GET`/`POST /cursor` (Settings › Remote for the cursor extension: four values checked against fixed choices, saved to `~/.local/share/control-os/cursor.json`). Started with `--allow-exit`, as the session does, it also accepts `POST /exit`, which ends the session that started it (Control Center › Power › Exit Control Room TV OS). An id that is not in `configs/apps.json` gets `403`; a malformed request gets `400`.
 - It runs `scripts/control-launch.sh` with the id as a single argument, without a shell. Streaming URLs and commands always come from `configs/apps.json`, never from the request.
 - `POST /browse` parses the address with Python's `urllib.parse` and accepts it only when the scheme is `http` or `https`, it has a host, no user name or password, no spaces, control characters, or backslashes, and at most 2048 characters. Anything else, such as `file:`, `javascript:`, `chrome:`, `data:`, or `about:`, gets `403`. The normalized address goes to `scripts/control-browse.sh` as a single argument, without a shell, and the script checks it again.
 
@@ -337,20 +337,20 @@ Run the bridge and Home hotkey tests with `python3 -m unittest discover -s tests
 
 To add a streaming app, add it to `storeApps` in [ui/store/catalog.js](ui/store/catalog.js) with `module: 'streaming'`, `streaming: true`, and a `launch` URL, and add the same id and URL to `configs/apps.json`.
 
-When a streaming app runs full screen in kiosk mode, close it with the browser’s close shortcut (usually Alt+F4) to return to Control OS.
+When a streaming app runs full screen in kiosk mode, close it with the browser’s close shortcut (usually Alt+F4) to return to Control Room TV OS.
 
 ## Bootable image for PCs and mini PCs
 
 `packaging/iso/` builds `control-os-<version>-amd64.iso`, a complete bootable system for 64-bit
-Intel/AMD PCs: kernel, drivers and firmware, Wi-Fi and audio, and Control OS starting full screen
+Intel/AMD PCs: kernel, drivers and firmware, Wi-Fi and audio, and Control Room TV OS starting full screen
 with no desktop. Write it to a USB stick with balenaEtcher, Rufus (DD Image mode) or `dd`, boot
-from the stick, and the PC opens Control OS Home. It boots with UEFI (Secure Boot on or off) and
+from the stick, and the PC opens Control Room TV OS Home. It boots with UEFI (Secure Boot on or off) and
 legacy BIOS, and can install itself to the PC's disk. Wi-Fi is set up in Settings › Network.
 See [docs/FLASHING.md](docs/FLASHING.md) for flashing, boot keys, safe graphics, and known limits.
 
 ## Install on Linux
 
-Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
+Control Room TV OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
 packaging/build-deb.sh            # writes dist/control-os_0.8.0_all.deb
@@ -367,26 +367,26 @@ The package puts the interface and scripts in `/usr/share/control-os`, and adds 
 
 ### Launch
 
-- **From the menu:** open **Control OS** in the application menu for full screen. Right-click it and choose **Open in a Window** for a normal window.
+- **From the menu:** open **Control Room TV OS** in the application menu for full screen. Right-click it and choose **Open in a Window** for a normal window.
 - **From a terminal:** `control-os` (full screen), `control-os --windowed`, or `control-os --no-browser` to start only the local server and bridge and print the address. `control-os --help` lists every option; `man control-os` has the details.
 
-Only one Control OS runs per user. It uses ports 8000 and 8787 on `127.0.0.1`, and moves to the next free port when one is busy. App data is saved per address, so it is kept as long as the ports stay the same.
+Only one Control Room TV OS runs per user. It uses ports 8000 and 8787 on `127.0.0.1`, and moves to the next free port when one is busy. App data is saved per address, so it is kept as long as the ports stay the same.
 
 ### Run it as a TV session
 
 1. Log out of Cinnamon.
-2. On the login screen, select your name, then choose **Control OS** from the session menu (the icon next to the password field on Linux Mint).
-3. Sign in. Control OS starts full screen. If the browser crashes, it restarts; after five crashes in a minute the session ends.
-4. Press **Home** on the remote (or Home, or Super+H, on a keyboard) to come back to Control OS from YouTube, Netflix, or any app it opened.
+2. On the login screen, select your name, then choose **Control Room TV OS** from the session menu (the icon next to the password field on Linux Mint).
+3. Sign in. Control Room TV OS starts full screen. If the browser crashes, it restarts; after five crashes in a minute the session ends.
+4. Press **Home** on the remote (or Home, or Super+H, on a keyboard) to come back to Control Room TV OS from YouTube, Netflix, or any app it opened.
 
-To get back to Cinnamon, exit Control OS, which logs you out, then choose **Cinnamon** in the session menu and sign in again. The login screen remembers the last session you chose.
+To get back to Cinnamon, exit Control Room TV OS, which logs you out, then choose **Cinnamon** in the session menu and sign in again. The login screen remembers the last session you chose.
 
-### Exit Control OS
+### Exit Control Room TV OS
 
-- Press **Q** (or **F2** while typing) to open Control Center, then choose **Power › Exit Control OS**.
+- Press **Q** (or **F2** while typing) to open Control Center, then choose **Power › Exit Control Room TV OS**.
 - Or press **Ctrl+Shift+Q**, the browser's quit shortcut. In a window, Alt+F4 also works.
 
-In the TV session, exiting logs out. Streaming apps opened from Control OS run in their own windows; press Home to close them, or use Ctrl+Shift+Q or Alt+F4.
+In the TV session, exiting logs out. Streaming apps opened from Control Room TV OS run in their own windows; press Home to close them, or use Ctrl+Shift+Q or Alt+F4.
 
 ### Uninstall
 
@@ -406,9 +406,9 @@ The centralized settings store saves volume, mute, theme, display mode, accessib
 
 ## Preview limits
 
-Wi-Fi, Bluetooth, and source changes are simulated. The network indicator also reports the browser’s own online status. App Store downloads are simulated, and every catalog app except the streaming launchers is bundled with the preview. The streaming apps open the real services and need an internet connection. Network Check needs one too. Weather needs an internet connection for new forecasts. Sleep, Restart, and Power off affect the preview session. Volume and mute affect playback inside Control OS.
+Wi-Fi, Bluetooth, and source changes are simulated. The network indicator also reports the browser’s own online status. App Store downloads are simulated, and every catalog app except the streaming launchers is bundled with the preview. The streaming apps open the real services and need an internet connection. Network Check needs one too. Weather needs an internet connection for new forecasts. Sleep, Restart, and Power off affect the preview session. Volume and mute affect playback inside Control Room TV OS.
 
-Bundled media is original. Control OS reads files only after you choose them. Imported files are available to the profile that chose them until the preview reloads or restarts. Guest imports also clear when leaving Guest Mode. Media format support depends on the browser. Full screen uses the browser’s full-screen mode where available and expands the player inside the preview otherwise.
+Bundled media is original. Control Room TV OS reads files only after you choose them. Imported files are available to the profile that chose them until the preview reloads or restarts. Guest imports also clear when leaving Guest Mode. Media format support depends on the browser. Full screen uses the browser’s full-screen mode where available and expands the player inside the preview otherwise.
 
 ## Repository structure
 
@@ -421,7 +421,7 @@ Bundled media is original. Control OS reads files only after you choose them. Im
 
 ## Copyright
 
-Conake Control (Control OS)
+Control Room TV OS
 Copyright © 2026 Conake Studios. All rights reserved.
 
-The source is published for viewing only; no license is granted yet. Third-party service names are trademarks of their respective owners, and Conake Control is not affiliated with any of them. See [COPYRIGHT](COPYRIGHT).
+The source is published for viewing only; no license is granted yet. Third-party service names are trademarks of their respective owners, and Control Room TV OS is not affiliated with any of them. See [COPYRIGHT](COPYRIGHT).

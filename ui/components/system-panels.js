@@ -185,12 +185,12 @@ function display(state, values, includeAudio) {
 
 function wireless(id, state, values) {
   const wifi = id === 'network';
-  // On a Control OS device the launch bridge manages real Wi-Fi (ui/components/wifi-panel.js).
+  // On a Control Room TV OS device the launch bridge manages real Wi-Fi (ui/components/wifi-panel.js).
   if (wifi && wifiAvailable()) return detail('Wi-Fi', 'wifi', wifiPanelBody(), { width: 'guide-panel', kind: 'wifi-panel' });
   return detail(wifi ? 'Network' : 'Bluetooth', wifi ? 'wifi' : 'bluetooth', `
     <p class="panel-copy">${wifi
       ? 'Wi-Fi is a simulated preference. The browser connection is reported separately.'
-      : 'Bluetooth is a simulated preference that sets the indicator in Control OS.'}</p>
+      : 'Bluetooth is a simulated preference that sets the indicator in Control Room TV OS.'}</p>
     ${wifi ? `<p class="panel-note">${boundText(values, 'network')}</p>` : ''}
     ${actions(wifi ? toggle(state, 'wifiEnabled', 'Wi-Fi', 'wifi')
       : toggle(state, 'bluetoothEnabled', 'Bluetooth', 'bluetooth'))}`);
@@ -261,7 +261,7 @@ function settings(id, state, values) {
   if (id === 'bedtime') return bedtimePanel(state);
   if (id === 'remote') {
     return detail('Remote', 'cursor', `
-      <p class="panel-copy">Web pages you open from Control OS, such as Conake and the Browser app, show a cursor. Arrows move it and speed up while held, <kbd>OK</kbd> clicks, and holding <kbd>OK</kbd> switches to Scroll mode, where the arrows scroll the page. Press <kbd>OK</kbd> or <kbd>Back</kbd> to leave Scroll mode. On sites that use the arrow keys themselves, such as video players, press <kbd>Menu</kbd> or <kbd>C</kbd> to turn the cursor off and on. With the on-screen keyboard on, pressing <kbd>OK</kbd> on a text field opens a TV keyboard: arrows pick a key, <kbd>OK</kbd> types it, and <kbd>Back</kbd> closes it. Typing on a real keyboard hides it.</p>
+      <p class="panel-copy">Web pages you open from Control Room TV OS, such as Conake and the Browser app, show a cursor. Arrows move it and speed up while held, <kbd>OK</kbd> clicks, and holding <kbd>OK</kbd> switches to Scroll mode, where the arrows scroll the page. Press <kbd>OK</kbd> or <kbd>Back</kbd> to leave Scroll mode. On sites that use the arrow keys themselves, such as video players, press <kbd>Menu</kbd> or <kbd>C</kbd> to turn the cursor off and on. With the on-screen keyboard on, pressing <kbd>OK</kbd> on a text field opens a TV keyboard: arrows pick a key, <kbd>OK</kbd> types it, and <kbd>Back</kbd> closes it. Typing on a real keyboard hides it.</p>
       ${actions(toggle(state, 'cursorEnabled', 'Cursor on web pages', 'cursor'), toggle(state, 'cursorKeyboard', 'On-screen keyboard', 'keyboard'))}
       ${optionGroup('Cursor speed', choice(state, 'cursorSpeed', 'slow', 'Slow'), choice(state, 'cursorSpeed', 'normal', 'Normal'),
         choice(state, 'cursorSpeed', 'fast', 'Fast'))}
@@ -285,11 +285,11 @@ function settings(id, state, values) {
     { width: 'wide-panel' });
   }
   if (id === 'about') {
-    return detail('About Control OS', 'info', `
-      <div class="about"><span class="about-logo" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</span>
-        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.8.0 Development Preview</p>
+    return detail('About Control Room TV OS', 'info', `
+      <div class="about"><span class="about-logo" role="img" aria-label="Control Room TV OS by Conake Studio">${logoLockup()}</span>
+        <strong>Control Room TV OS</strong><p>by Conake Studios</p><p>Version 0.8.0 Development Preview</p>
         <p class="about-credit">© 2026 Conake Studios. All rights reserved.</p>
-        <p class="about-credit">Control TV design by Conake Studio</p>
+        <p class="about-credit">Control Room TV OS design by Conake Studio</p>
       </div>
       ${actions(actionButton('whats-new', '0.8.0', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
   }
@@ -299,7 +299,7 @@ function settings(id, state, values) {
 
   const help = {
     'app-management': {
-      message: 'The launcher lists the apps included with Control OS and apps you install from the App Store.',
+      message: 'The launcher lists the apps included with Control Room TV OS and apps you install from the App Store.',
       buttons: [actionButton('section', 'apps', 'Browse apps', 'apps'), actionButton('app', 'app-store', 'Open App Store', 'store')],
     },
     storage: {
@@ -330,7 +330,7 @@ function sleep(values) {
 function power() {
   const session = canExitSession();
   const copy = session
-    ? 'Sleep, restart, and power off affect Control OS only. Exit Control OS closes it.'
+    ? 'Sleep, restart, and power off affect Control Room TV OS only. Exit Control Room TV OS closes it.'
     : 'These actions affect this preview session only.';
   return detail('Power', 'power', `<p class="panel-copy">${copy}</p>
     ${actions(
@@ -339,7 +339,7 @@ function power() {
       actionButton('power-action', 'off', 'Power off', 'power'),
       ...(session ? [] : [actionButton('close', 'cancel', 'Cancel')]),
     )}
-    ${session ? actions(actionButton('power-action', 'exit', 'Exit Control OS', ''), actionButton('close', 'cancel', 'Cancel')) : ''}`,
+    ${session ? actions(actionButton('power-action', 'exit', 'Exit Control Room TV OS', ''), actionButton('close', 'cancel', 'Cancel')) : ''}`,
   { width: 'wide-panel' });
 }
 
@@ -348,7 +348,7 @@ function standby(id) {
   return `<section class="panel standby-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
     <span class="brand-mark standby-mark">${logoMark()}</span>
     <h2 id="panel-title">${off ? 'Powered off' : 'Standby'}</h2>
-    <p>${off ? 'Control OS is powered off in this preview.' : 'The preview is sleeping.'} Press Enter or Back to ${off ? 'turn it on' : 'wake it'}.</p>
+    <p>${off ? 'Control Room TV OS is powered off in this preview.' : 'The preview is sleeping.'} Press Enter or Back to ${off ? 'turn it on' : 'wake it'}.</p>
     ${actions(actionButton('close', 'wake', off ? 'Turn on' : 'Wake', 'power', true))}
   </section>`;
 }

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Control OS
-Comment=Full-screen TV session. Log out from Control Center › Power › Exit Control OS
+Name=Control Room TV OS
+Comment=Full-screen TV session. Log out from Control Center › Power › Exit Control Room TV OS
 Exec=/usr/share/control-os/scripts/control-os-xsession.sh
 TryExec=/usr/share/control-os/scripts/control-os-xsession.sh
 Icon=control-os

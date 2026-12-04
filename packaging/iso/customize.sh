@@ -18,8 +18,8 @@ if [[ ! -e /etc/os-release.debian ]]; then
 fi
 rm -f /etc/os-release
 cat > /etc/os-release <<EOF
-PRETTY_NAME="Control OS ${V}"
-NAME="Control OS"
+PRETTY_NAME="Control Room TV OS ${V}"
+NAME="Control Room TV OS"
 VERSION_ID="${V}"
 VERSION="${V}"
 VERSION_CODENAME=${SUITE}
@@ -30,24 +30,24 @@ HOME_URL="https://conake.com/"
 SUPPORT_URL="https://github.com/menacing-aura/control-tv-os/issues"
 BUG_REPORT_URL="https://github.com/menacing-aura/control-tv-os/issues"
 EOF
-printf 'Control OS %s \\n \\l\n\n' "$V" > /etc/issue
-printf 'Control OS %s\n' "$V" > /etc/issue.net
+printf 'Control Room TV OS %s \\n \\l\n\n' "$V" > /etc/issue
+printf 'Control Room TV OS %s\n' "$V" > /etc/issue.net
 # GRUB on an installed system names its menu entries after this and boots quietly to the splash
 mkdir -p /etc/default/grub.d
 cat > /etc/default/grub.d/control-os.cfg <<'EOF'
-GRUB_DISTRIBUTOR="Control OS"
+GRUB_DISTRIBUTOR="Control Room TV OS"
 GRUB_TIMEOUT=2
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 vt.global_cursor_default=0"
 EOF
 
-# Boot splash: Control OS Plymouth theme, zstd initramfs
+# Boot splash: Control Room TV OS Plymouth theme, zstd initramfs
 plymouth-set-default-theme control-os
 mkdir -p /etc/initramfs-tools/conf.d
 echo 'COMPRESS=zstd' > /etc/initramfs-tools/conf.d/control-os.conf
 
-# Openbox for the Control OS session: the package's own key bindings plus
+# Openbox for the Control Room TV OS session: the package's own key bindings plus
 #   Ctrl+Alt+T  terminal (xterm), for troubleshooting with a keyboard
-#   Ctrl+Alt+I  install Control OS to disk (live system only)
+#   Ctrl+Alt+I  install Control Room TV OS to disk (live system only)
 mkdir -p /etc/control-os/openbox
 python3 - /usr/share/control-os/system/openbox/rc.xml /etc/control-os/openbox/rc.xml <<'PY'
 import sys
@@ -60,11 +60,11 @@ if "control-os-install-to-disk" not in s:
 open(sys.argv[2], "w").write(s)
 PY
 
-# NetworkManager: the person at the TV can join Wi-Fi from Control OS Settings › Network.
+# NetworkManager: the person at the TV can join Wi-Fi from Control Room TV OS Settings › Network.
 # Members of netdev or sudo may change system connections without a password prompt.
 install -d -m 0755 /etc/polkit-1/rules.d
 cat > /etc/polkit-1/rules.d/50-control-os-network.rules <<'RULES'
-// Control OS: Settings › Network joins Wi-Fi through nmcli without a password dialog.
+// Control Room TV OS: Settings › Network joins Wi-Fi through nmcli without a password dialog.
 polkit.addRule(function(action, subject) {
   if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 &&
       (subject.isInGroup("netdev") || subject.isInGroup("sudo"))) {
@@ -75,7 +75,7 @@ RULES
 mkdir -p /etc/NetworkManager/conf.d
 printf '[main]\nplugins=keyfile\n\n[ifupdown]\nmanaged=true\n' > /etc/NetworkManager/conf.d/10-control-os.conf
 
-# Calamares: Control OS branding, offline bootloader repository, autologin into Control OS
+# Calamares: Control Room TV OS branding, offline bootloader repository, autologin into Control Room TV OS
 if [[ -d /etc/calamares ]]; then
   for f in show.qml slide1.png; do
     [[ -e /etc/calamares/branding/debian/$f ]] && cp -n "/etc/calamares/branding/debian/$f" /etc/calamares/branding/controlos/
@@ -102,7 +102,7 @@ EOF
   for helper in /usr/share/calamares/helpers/calamares-sources-media /usr/sbin/sources-media; do
     [[ -f $helper ]] && sed -i "s/^RELEASE=.*/RELEASE=\"${SUITE}\"/" "$helper"
   done
-  sed -i 's/^Name=.*/Name=Install Control OS/' /usr/share/applications/calamares-install-debian.desktop 2>/dev/null || true
+  sed -i 's/^Name=.*/Name=Install Control Room TV OS/' /usr/share/applications/calamares-install-debian.desktop 2>/dev/null || true
   rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
 fi
 

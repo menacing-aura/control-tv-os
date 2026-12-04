@@ -1,4 +1,4 @@
-// Conake Control (Control OS) — © 2026 Conake Studios. All rights reserved.
+// Control Room TV OS — © 2026 Conake Studios. All rights reserved.
 import { createMedia } from '../apps/media.js';
 import { appendKey, openBookmark, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
 import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.js';
@@ -139,7 +139,7 @@ const overlays = createOverlays({
     if (entry.type === 'hub') void hub.mounted(entry.id);
   },
 });
-// Settings › Network: real Wi-Fi through the launch bridge on a Control OS device.
+// Settings › Network: real Wi-Fi through the launch bridge on a Control Room TV OS device.
 const wifi = createWifi({ notify: (...args) => notify(...args), focus: (node) => remote.focus(node), currentNode: () => overlays.current()?.node });
 
 // ---------- 0.8: system panels (ui/core/hub.js) ----------
@@ -565,19 +565,19 @@ function restartPreview() {
   motion.enter(view, 'fade');
   window.scrollTo(0, 0);
   focusCurrentView({ nav: true });
-  notify('Control OS restarted', { detail: 'Preview session', icon: 'power', key: 'power' });
+  notify('Control Room TV OS restarted', { detail: 'Preview session', icon: 'power', key: 'power' });
 }
 
 // Ends the device session through the launch bridge. The browser's quit shortcut also works.
 async function leaveSession() {
   if (await exitSession()) {
-    notify('Exiting Control OS', { icon: 'power', key: 'power' });
+    notify('Exiting Control Room TV OS', { icon: 'power', key: 'power' });
     return;
   }
-  notify('Could not exit Control OS', { detail: 'Press Ctrl+Shift+Q to close it', icon: 'power', key: 'power' });
+  notify('Could not exit Control Room TV OS', { detail: 'Press Ctrl+Shift+Q to close it', icon: 'power', key: 'power' });
 }
 
-// Volume is a Control OS level: the launch bridge has no system mixer call yet, so the robot HUD
+// Volume is a Control Room TV OS level: the launch bridge has no system mixer call yet, so the robot HUD
 // shows it and the built-in players follow it.
 function adjustVolume(delta) {
   const { volume } = store.get().settings;
@@ -587,7 +587,7 @@ function adjustVolume(delta) {
   if (delta > 0 && limit < 100 && next.volume >= limit) notify('Volume limit', { detail: `${limit}% on this profile`, icon: 'audio', key: 'volume-limit' });
 }
 
-// Brightness dims the Control OS picture (an overlay); it does not touch the TV backlight.
+// Brightness dims the Control Room TV OS picture (an overlay); it does not touch the TV backlight.
 function adjustBrightness(delta) {
   const level = currentPrefs().brightness;
   const next = updatePrefs({ brightness: level + delta }).brightness;
@@ -1161,7 +1161,7 @@ function checkBedtime(now = new Date()) {
   } else notify('Bedtime mode off', { detail: 'Screen back to normal.', icon: 'moon', key: 'bedtime' });
 }
 
-// Mini player: what was playing when someone left for Home. Control OS cannot see or control
+// Mini player: what was playing when someone left for Home. Control Room TV OS cannot see or control
 // streaming sites in their own windows, so the card says so and Resume just reopens the app.
 function captureNowPlaying() {
   let next = null;
@@ -1465,7 +1465,7 @@ function favoriteDigit(key) {
   return true;
 }
 
-// Button sounds: a soft tick on focus and a click on OK, at the Control OS volume.
+// Button sounds: a soft tick on focus and a click on OK, at the Control Room TV OS volume.
 let audioContext = null;
 function beep(frequency, length, gain) {
   const { settings } = store.get();
@@ -1942,7 +1942,7 @@ void loadKeymap({ bridge: bridgeEndpoint(globalThis.location, '/keymap') });
 void saveCursorSettings(cursorSettings(store.get().settings));
 
 // The Home hotkey in the TV session (scripts/control-os-home.sh) closes streaming and browser windows and
-// tells the launch bridge; when Control OS gets focus back it goes Home.
+// tells the launch bridge; when Control Room TV OS gets focus back it goes Home.
 async function homeFromDevice() {
   if (await checkHomeRequest()) goHome();
 }
