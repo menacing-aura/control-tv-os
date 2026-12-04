@@ -227,7 +227,7 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="about-logo" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</span>
-        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.6.0 Development Preview</p>
+        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.6.1 Development Preview</p>
         <p class="about-credit">© 2026 Conake Studios. All rights reserved.</p>
         <p class="about-credit">Control TV design by Conake Studio</p>
       </div>`);
@@ -250,8 +250,8 @@ function settings(id, state, values) {
       buttons: [actionButton('clear-recent', 'recent', 'Clear recently used', 'trash', true), actionButton('profile', 'profile', 'Open profiles', 'profile')],
     },
     system: {
-      message: 'The clock follows your device’s local time.',
-      buttons: [actionButton('control', 'sleep', 'Sleep timer', 'clock'), actionButton('control', 'power', 'Power', 'power')],
+      message: 'The clock follows your device’s local time. Easter eggs adds a few small surprises, such as asking Calculator or Search what 9 + 10 is.',
+      buttons: [toggle(state, 'easterEggs', 'Easter eggs', 'robot'), actionButton('control', 'sleep', 'Sleep timer', 'clock'), actionButton('control', 'power', 'Power', 'power')],
     },
   }[id];
   return detail(item.title, item.icon, `<p class="panel-copy">${help?.message ?? item.description}</p>

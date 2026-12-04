@@ -13,6 +13,7 @@ import { createScreensaver } from '../core/screensaver.js';
 import { createSettingsStore } from '../core/settings.js';
 import { createAppData } from '../store/app-data.js';
 import { createAppStore } from '../store/app-store.js';
+import { createDigitSequence, eggsEnabled, nineTenToast, showTwentyOne } from '../core/easter-eggs.js';
 import { getStoreApp } from '../store/catalog.js';
 import { inputs, sections } from './catalog.js';
 import { createRemote } from './remote.js';
@@ -49,6 +50,7 @@ const systemToggles = {
   largeText: ['Larger text', 'accessibility'],
   reducedMotion: ['Reduced motion', 'accessibility'],
   highContrast: ['High contrast', 'accessibility'],
+  easterEggs: ['Easter eggs', 'robot'],
 };
 const settingChoices = {
   theme: { control: 'Control', midnight: 'Classic', dusk: 'Classic Dusk' },
@@ -459,7 +461,7 @@ function confirmUninstall(id) {
 
 function updateSearch(input) {
   const panel = input.closest('[role="dialog"]');
-  panel.querySelector('#search-results').innerHTML = searchResults(input.value, media.searchItems());
+  panel.querySelector('#search-results').innerHTML = searchResults(input.value, media.searchItems(), { eggs: eggsEnabled(store.get().settings) });
 }
 
 // Search has two columns. Left and Right at a column's edge cross to the other column, and
@@ -574,7 +576,7 @@ function openSearch() {
 // Number keys start a search with that number, except in the player and store apps,
 // which may use them (Calculator, Trivia).
 function quickSearch(key) {
-  if (!/^\d$/.test(key) || route.type === 'player' || (route.type === 'app' && getApp(route.id)?.store)) return false;
+  if (!/^\d+$/.test(key) || route.type === 'player' || (route.type === 'app' && getApp(route.id)?.store)) return false;
   openSearch();
   const input = overlays.current()?.node.querySelector('#search-query');
   if (!input) return false;
@@ -582,6 +584,18 @@ function quickSearch(key) {
   updateSearch(input);
   remote.focus(input);
   return true;
+}
+
+// Easter egg: 9, 1, 0 pressed quickly on Home flashes 21 on the robot core. Other numbers, or a
+// pause, hand the keys to quick search as usual. Settings › System › Easter eggs turns it off.
+function nineTen() {
+  showTwentyOne(document, robotCore());
+  notify(nineTenToast, { detail: 'Nineteen, actually.', icon: 'robot', key: 'easter-egg' });
+}
+const homeDigits = createDigitSequence({ onMatch: nineTen, flush: quickSearch });
+function homeDigit(key) {
+  if (!eggsEnabled(store.get().settings) || route.type !== 'section' || route.id !== 'home' || overlays.current()) return false;
+  return homeDigits.press(key);
 }
 
 // Info shows details for the focused title or app, or for the app that is open.
@@ -650,7 +664,7 @@ function handleAction(action, event) {
     case 'red': case 'green': case 'yellow': case 'blue': return colorShortcut(action);
     case 'digit':
       if (overlays.current()?.type === 'pin') { pinKey(event.key); return true; }
-      return quickSearch(event.key);
+      return homeDigit(event.key) || quickSearch(event.key);
     default: return mediaKey(action);
   }
 }
@@ -850,6 +864,7 @@ const actions = {
     if (controlPanels[id]) overlays.open(...controlPanels[id], trigger);
   },
   'setting-toggle': toggleSetting,
+  'easter-21': nineTen,
   'setting-choice': chooseSetting,
   'adjust-volume': (id) => adjustVolume(Number(id)),
   'select-input'(id) {

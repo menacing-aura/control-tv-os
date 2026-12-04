@@ -1,3 +1,21 @@
+control-os (0.6.1) unstable; urgency=medium
+
+  * New game: Blackjack 21. Play the dealer with pretend chips (no
+    money): Hit, Stand, or Double with the remote. Dealer stands on 17,
+    blackjack pays 3:2. Chips, high chips, and best streak are saved per
+    profile. Cards are drawn in CSS and SVG and follow the Animations
+    setting.
+  * New app: Pixel Paint. A 32x24 canvas painted with the arrows and
+    Enter, with Pen, Trail, and Fill tools, Undo, and Clear. Number keys
+    and the Red, Green, Yellow, and Blue buttons pick colors. Up to six
+    drawings per profile, shown in a gallery. 33 apps.
+  * Easter egg: what's 9 + 10? Calculator and Search say 21, and 9, 1, 0
+    pressed quickly on Home makes the robot core flash 21 (still with
+    animations Reduced or Off). Settings > System > Easter eggs, on by
+    default.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 19:15:00 -0500
+
 control-os (0.6.0) unstable; urgency=medium
 
   * Universal search in two columns: the on-screen keyboard on the left,

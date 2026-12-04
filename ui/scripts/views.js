@@ -4,6 +4,7 @@ import { actionButton, actions, button, escapeHTML, iconButton, panel } from '..
 import { featured, inputs, quickControls, sections, settingsCategories } from './catalog.js';
 import { icon } from './icons.js';
 import { logoLockup } from './brand.js';
+import { isNineTen } from '../core/easter-eggs.js';
 
 export function renderHeader() {
   return `
@@ -261,8 +262,17 @@ const searchGroups = [
 ];
 
 // Results are grouped by type, a few per group, so the column stays short enough to read from the couch.
-export function searchResults(query, mediaItems) {
+// With easter eggs on, "9+10" gets a 21 card above the results. Selecting it flashes 21 on Home.
+function nineTenCard() {
+  return `<div class="search-egg" data-focus-row>${button('easter-21', '21',
+    '<strong>21</strong><span>(nineteen, actually)</span><small>9 + 10</small>', 'search-egg-card', 'aria-label="9 plus 10 is 21, nineteen actually"')}</div>`;
+}
+
+export function searchResults(query, mediaItems, { eggs = true } = {}) {
   const phrase = query.trim().toLocaleLowerCase();
+  if (eggs && isNineTen(phrase)) {
+    return `<p class="search-summary" role="status">1 result for “${escapeHTML(query.trim())}”</p>${nineTenCard()}`;
+  }
   const searchItems = [
     ...mediaItems,
     ...listApps().map((app) => ({ ...app, title: app.name, kind: 'app' })),

@@ -104,7 +104,7 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 
 ### Store apps
 
-The App Store catalog has 31 apps, alongside the 8 included with Control OS.
+The App Store catalog has 33 apps, alongside the 8 included with Control OS.
 
 | App | Category | What you can do |
 | --- | --- | --- |
@@ -129,9 +129,13 @@ The App Store catalog has 31 apps, alongside the 8 included with Control OS.
 | Tile Merge | Gaming | Slide tiles with the arrow keys to reach 2048. Press Enter to play or pause. |
 | Trivia Night | Gaming | Ten multiple-choice questions per round from 50 original questions in eight topics. Answer with the arrows and Enter or with 1–4. Best round saved per profile. |
 | Circuit Match | Gaming | A 4×4 memory game with robot and circuit symbols. Arrows move, Enter flips. Best game (fewest moves) saved per profile. |
+| Blackjack 21 | Gaming | Blackjack against the dealer with pretend chips (no money). Hit, Stand, or Double with the arrows and Enter; dealer stands on 17, blackjack pays 3:2. Chips, high chips, and best winning streak saved per profile. |
 | Four in a Row | Gaming | Drop discs against an easy or hard computer opponent. Left and Right choose a column, Enter drops, or press 1–7. Wins, losses, and draws saved per profile. |
 | Clock & Timers | Utilities | World clock, stopwatch with laps, and a countdown timer that notifies you when it ends. |
-| Calculator | Utilities | Remote-friendly keypad. Number keys, `*`, `/`, and `=` also work; `+` and `−` keep adjusting volume. |
+| Calculator | Utilities | Remote-friendly keypad. Number keys, `*`, `/`, and `=` also work; `+` and `−` keep adjusting volume. Try 9 + 10. |
+
+**Easter egg.** Ask Control OS what 9 + 10 is: Calculator and Search both say 21 (nineteen, actually), and pressing 9, 1, 0 quickly on Home makes the robot core flash 21. It stays still with animations Reduced or Off. Turn it off in **Settings › System › Easter eggs**.
+| Pixel Paint | Utilities · Creative | Paint on a 32×24 pixel canvas: arrows move, Enter paints. Pen, Trail, and Fill tools, Undo, and Clear. Number keys 1–9 and 0 and the Red, Green, Yellow, and Blue buttons pick colors. Up to six drawings saved per profile, with a gallery. |
 | Notes | Utilities | Write short notes with a keyboard or the on-screen keyboard. |
 | Unit Converter | Utilities | Convert length, weight, temperature, and volume. |
 | Network Check | Utilities | Latency, jitter, and download speed against the free `speed.cloudflare.com` test service (no account), with what the connection can stream. Runs only when you select **Run check**. |
@@ -240,13 +244,13 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.6.0_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.6.1_all.deb
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.6.0_all.deb
+sudo apt install ./dist/control-os_0.6.1_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

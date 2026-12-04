@@ -1,4 +1,5 @@
-import { button } from '../../components/markup.js';
+import { actionButton, button } from '../../components/markup.js';
+import { eggsEnabled } from '../../core/easter-eggs.js';
 
 const keypad = [
   [['clear', 'C'], ['sign', '±'], ['percent', '%'], ['÷', '÷']],
@@ -37,15 +38,21 @@ export function render() {
       <span class="calc-expression" data-calc-expression></span>
       <strong data-calc-value>0</strong>
     </div>
+    <div class="calc-egg" data-calc-egg hidden>
+      <p><strong>21</strong><span>Calculator says 19. We say 21.</span></p>
+      <div class="action-row" data-focus-row>${actionButton('calc-real', '19', 'Real answer: 19', 'check')}</div>
+    </div>
     <div class="calc-pad">${rows}</div>
     <p class="panel-note">Number keys, *, /, and = also work. + and − keep adjusting volume.</p>
   </section>`;
 }
 
-export function mount({ root, on }) {
+export function mount({ root, on, store, focus }) {
   const state = { display: '0', stored: null, operator: null, fresh: true };
   const value = root.querySelector('[data-calc-value]');
   const expression = root.querySelector('[data-calc-expression]');
+  const egg = root.querySelector('[data-calc-egg]');
+  const eggs = () => eggsEnabled(store?.get().settings);
 
   function show() {
     value.textContent = state.display;
@@ -53,6 +60,7 @@ export function mount({ root, on }) {
   }
 
   function press(id) {
+    if (!egg.hidden) egg.hidden = true;
     if (state.display === 'Error' && id !== 'clear') Object.assign(state, { display: '0', stored: null, operator: null, fresh: true });
     if (/^\d$/.test(id)) {
       if (state.fresh || state.display === '0') state.display = id;
@@ -74,7 +82,10 @@ export function mount({ root, on }) {
       state.fresh = true;
     } else if (operators.includes(id) || id === '=') {
       const current = Number(state.display);
-      if (state.operator && !state.fresh) state.display = format(compute(Number(state.stored), state.operator, current));
+      // Easter egg: 9 + 10 = 21, with a button for the real answer.
+      const meme = state.operator === '+' && !state.fresh && Number(state.stored) === 9 && current === 10 && eggs();
+      if (state.operator && !state.fresh) state.display = meme ? '21' : format(compute(Number(state.stored), state.operator, current));
+      if (meme) egg.hidden = false;
       if (state.operator && state.fresh && id !== '=') {
         state.operator = id;
         show();
@@ -88,6 +99,13 @@ export function mount({ root, on }) {
   }
 
   on(root, 'click', (event) => {
+    if (event.target.closest('[data-action="calc-real"]')) {
+      state.display = '19';
+      egg.hidden = true;
+      show();
+      focus(root.querySelector('[data-action="calc-key"][data-id="="]'));
+      return;
+    }
     const key = event.target.closest('[data-action="calc-key"]');
     if (key) press(key.dataset.id);
   });

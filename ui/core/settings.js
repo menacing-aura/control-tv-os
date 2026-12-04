@@ -16,6 +16,7 @@ const defaults = Object.freeze({
   sleepUntil: 0,
   selectedInput: null,
   screensaver: '5',
+  easterEggs: true,
 });
 
 const choices = {
