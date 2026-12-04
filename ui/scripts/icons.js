@@ -77,10 +77,15 @@ const drawings = {
   'stream-diamond': '<path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.5 15.5 12 12 15.5 8.5 12z" fill="currentColor" stroke="none"/>',
   'stream-peak': '<path d="m3 19 6.5-11 3.5 6 2-3 6 8z"/><path d="M8 5.5h.01M12 3.5h.01M16 5.5h.01" stroke-width="2.2"/>',
   'stream-apple': '<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8.5 21h7M12 17v4"/><path d="M10 9.5v4l3.5-2z" fill="currentColor" stroke="none"/>',
+  'stream-note': '<rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M10 15.5V8l6-1.5v7.5"/><circle cx="8.6" cy="15.6" r="1.6" fill="currentColor"/><circle cx="14.6" cy="14.1" r="1.6" fill="currentColor"/>',
+  'stream-pulse': '<path d="M3.5 4.5h17v15h-17z"/><path d="M6 12h3l1.5-3.5 3 7L15 12h3"/>',
+  'stream-ripple': '<circle cx="7" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M11 8.5a5 5 0 0 1 0 7m3.5-10a9 9 0 0 1 0 13m3.5-15.5a12.5 12.5 0 0 1 0 18"/>',
   'stream-guide': '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M8 9v10.5M11 12.5h7m-7 3.5h5"/>',
   cards: '<rect x="3.5" y="6" width="10" height="14" rx="1.6" transform="rotate(-10 8.5 13)"/><rect x="10" y="4" width="10" height="14" rx="1.6"/><path d="M15 8.2c-1.6 1.3-2.4 2.3-2.4 3.2a1.2 1.2 0 0 0 2.4.4 1.2 1.2 0 0 0 2.4-.4c0-.9-.8-1.9-2.4-3.2zM15 12v2"/>',
   paint: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/><rect x="9.2" y="9.2" width="5.6" height="5.6" fill="currentColor" stroke="none"/><rect x="3.5" y="14.8" width="5.7" height="5.7" fill="currentColor" stroke="none" opacity=".5"/>',
   circuit: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/><path d="M11 7.5h4.5a1 1 0 0 1 1 1V13M13 16.5H8.5a1 1 0 0 1-1-1V11"/><circle cx="16.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="7.5" cy="16.5" r="1" fill="currentColor" stroke="none"/>',
+  blocks: '<path d="M9.5 3.5h5v5h-5zM4.5 15.5h5v5h-5zm5 0h5v5h-5zm5 0h5v5h-5zm0-5h5v5h-5z"/>',
+  pong: '<path d="M3.5 7v6m17-2v6"/><path d="M12 3.5v2m0 3v2m0 3v2m0 3v2" stroke-width="1.2"/><path d="m15.5 9.5 1.5 1.5-1.5 1.5L14 11z" fill="currentColor"/>',
   refresh: '<path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/>',
 };
 

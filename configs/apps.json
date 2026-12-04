@@ -101,6 +101,24 @@
       "mode": "kiosk",
       "drm": true,
       "notes": "Needs the user's own Apple Account. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-youtube-music": {
+      "name": "YouTube Music",
+      "url": "https://music.youtube.com/",
+      "mode": "kiosk",
+      "notes": "Free with ads on the user's own Google account; no Widevine DRM needed for ordinary playback."
+    },
+    "store-kick": {
+      "name": "Kick",
+      "url": "https://kick.com/",
+      "mode": "kiosk",
+      "notes": "Watching is free and needs no account."
+    },
+    "store-soundcloud": {
+      "name": "SoundCloud",
+      "url": "https://soundcloud.com/",
+      "mode": "kiosk",
+      "notes": "Listening is free; the user's own SoundCloud account is optional."
     }
   }
 }
