@@ -1,0 +1,83 @@
+/* Conake Control (Control OS) — © 2026 Conake Studios. All rights reserved.
+   0.7.4: Night light, color filters, bold focus ring, offline badge, Today row (Weather, Kids screen
+   time), App Store "New" badges, and the photo and clock screensaver styles. Loaded last. */
+
+/* Night light and Bedtime share the warm layer; its strength comes from --warm (ui/scripts/app.js). */
+.tint-warm { opacity: var(--warm, 0); }
+:root[data-bedtime] .tint-warm { opacity: var(--warm, 0.2); }
+
+/* Color filters: correction matrices defined in an inline SVG; grayscale is a plain CSS filter. */
+:root[data-color-filter="grayscale"] { filter: grayscale(1); }
+:root[data-color-filter="protan"] { filter: url(#cf-protan); }
+:root[data-color-filter="deutan"] { filter: url(#cf-deutan); }
+:root[data-color-filter="tritan"] { filter: url(#cf-tritan); }
+
+/* Bold focus ring: a thick, high-visibility outline on whatever has focus. */
+:root[data-bold-focus] :focus-visible,
+:root[data-bold-focus] [data-focus]:focus,
+:root[data-bold-focus] button:focus {
+  outline: 0.3rem solid var(--accent, #38e1ff) !important;
+  outline-offset: 0.25rem !important;
+  box-shadow: 0 0 0 0.55rem rgba(0, 0, 0, 0.75) !important;
+}
+
+/* Offline badge in the top bar. */
+.offline-badge {
+  padding: 0.16rem 0.55rem;
+  border: 1px solid #ff8f8f;
+  border-radius: 999px;
+  color: #ffd0d0;
+  background: rgba(120, 10, 20, 0.55);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.offline-badge[hidden] { display: none; }
+
+/* Today row on Home. */
+.today-row { gap: 1rem; }
+.today-row .quick-card { flex: 0 1 30rem; inline-size: 30rem; max-inline-size: 30rem; min-inline-size: 20rem; }
+.weather-card .card-title { font-size: 1.15rem; }
+.kids-time-card { display: flex; align-items: center; gap: 0.8rem; }
+
+/* App Store: apps added in this update. */
+.store-card { position: relative; }
+.store-new-badge {
+  position: absolute;
+  inset-block-start: 0.55rem;
+  inset-inline-end: 0.55rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.3rem;
+  color: var(--accent-ink, #021219);
+  background: var(--accent, #38e1ff);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Screensaver styles. */
+.saver-photos { position: absolute; inset: 0; }
+.saver-photo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; opacity: 0; transition: opacity 2.4s ease; }
+.saver-photo.is-on { opacity: 0.85; }
+:root[data-motion="off"] .saver-photo { transition: none; }
+.saver-photos::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.6)); }
+.saver-photos ~ .screensaver-drift { inset-block-start: auto; inset-block-end: 12%; inset-inline-start: 6%; justify-items: start; animation: none; }
+.saver-photos ~ .screensaver-drift time { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7); }
+.saver-clock .screensaver-clock time { font-size: 8rem; }
+
+/* Kids time's up panel. */
+.kids-timeup .panel-copy { font-size: 1.05rem; }
+
+/* What's New for 0.7.4: nine apps and twenty features fit one screen. */
+.whatsnew-panel .whatsnew-latest { grid-template-columns: 0.85fr 2.6fr; gap: 1.2rem; }
+.whatsnew-panel .whatsnew-features-grid { grid-template-columns: repeat(3, 1fr); gap: 0.3rem 0.6rem; }
+.whatsnew-panel .whatsnew-features-grid li { padding: 0.22rem 0.5rem; gap: 0; }
+.whatsnew-panel .whatsnew-features-grid strong { font-size: 0.84rem; }
+.whatsnew-panel .whatsnew-features-grid span { font-size: 0.72rem; line-height: 1.25; }
+.whatsnew-panel .whatsnew-apps li { padding: 0.28rem 0.55rem; }
+.whatsnew-panel .whatsnew-apps strong { font-size: 0.88rem; }
+.whatsnew-panel .whatsnew-apps span { font-size: 0.74rem; }
+.whatsnew-panel .whatsnew-earlier { margin-block-start: 0.7rem; padding-block-start: 0.6rem; }
+.whatsnew-panel .whatsnew-chips li { padding: 0.16rem 0.5rem; font-size: 0.72rem; }

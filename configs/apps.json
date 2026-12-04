@@ -14,6 +14,237 @@
       "mode": "kiosk",
       "drm": true,
       "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-twitch": {
+      "name": "Twitch",
+      "url": "https://www.twitch.tv/",
+      "mode": "kiosk"
+    },
+    "store-spotify": {
+      "name": "Spotify",
+      "url": "https://open.spotify.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "The web player needs Widevine DRM for playback. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-prime-video": {
+      "name": "Prime Video",
+      "url": "https://www.primevideo.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-disney-plus": {
+      "name": "Disney+",
+      "url": "https://www.disneyplus.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-hulu": {
+      "name": "Hulu",
+      "url": "https://www.hulu.com/welcome",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not. Hulu shows also play in the Disney+ app with the same MyDisney login."
+    },
+    "store-crunchyroll": {
+      "name": "Crunchyroll",
+      "url": "https://www.crunchyroll.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-xfinity-stream": {
+      "name": "Xfinity Stream",
+      "url": "https://www.xfinity.com/stream/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM and the user's own Xfinity ID. Xfinity officially lists Chrome, Firefox, Edge, and Safari on Windows and macOS, so Linux playback may be limited; some content plays only in-home on the Xfinity network."
+    },
+    "store-plex": {
+      "name": "Plex",
+      "url": "https://app.plex.tv/desktop/",
+      "mode": "kiosk",
+      "notes": "Plex web app; signs in to the user's own Plex Media Server."
+    },
+    "store-pluto-tv": {
+      "name": "Pluto TV",
+      "url": "https://pluto.tv/",
+      "mode": "kiosk",
+      "notes": "Free, ad-supported live TV and on demand; no account needed."
+    },
+    "store-tubi": {
+      "name": "Tubi",
+      "url": "https://tubitv.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Free, ad-supported. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-peacock": {
+      "name": "Peacock",
+      "url": "https://www.peacocktv.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs the user's own Peacock plan. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-max": {
+      "name": "HBO Max",
+      "url": "https://www.hbomax.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs the user's own HBO Max plan. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-paramount-plus": {
+      "name": "Paramount+",
+      "url": "https://www.paramountplus.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs the user's own Paramount+ plan. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-apple-tv": {
+      "name": "Apple TV",
+      "url": "https://tv.apple.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs the user's own Apple Account. Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-youtube-music": {
+      "name": "YouTube Music",
+      "url": "https://music.youtube.com/",
+      "mode": "kiosk",
+      "notes": "Free with ads on the user's own Google account; no Widevine DRM needed for ordinary playback."
+    },
+    "store-kick": {
+      "name": "Kick",
+      "url": "https://kick.com/",
+      "mode": "kiosk",
+      "notes": "Watching is free and needs no account."
+    },
+    "store-soundcloud": {
+      "name": "SoundCloud",
+      "url": "https://soundcloud.com/",
+      "mode": "kiosk",
+      "notes": "Listening is free; the user's own SoundCloud account is optional."
+    },
+    "store-conake": {
+      "name": "Conake",
+      "url": "https://conake.com/",
+      "mode": "kiosk",
+      "notes": "Conake Studio's home on the web. No account or DRM needed."
+    },
+    "store-retrocrush": {
+      "name": "RetroCrush",
+      "url": "https://www.retrocrush.tv/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-pandora": {
+      "name": "Pandora",
+      "url": "https://www.pandora.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-iheartradio": {
+      "name": "iHeartRadio",
+      "url": "https://www.iheart.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-pbs-kids": {
+      "name": "PBS KIDS",
+      "url": "https://pbskids.org/videos",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-youtube-kids": {
+      "name": "YouTube Kids",
+      "url": "https://www.youtubekids.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-kanopy": {
+      "name": "Kanopy",
+      "url": "https://www.kanopy.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-fubo": {
+      "name": "Fubo",
+      "url": "https://www.fubo.tv/welcome",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-haystack-news": {
+      "name": "Haystack News",
+      "url": "https://www.haystack.tv/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-dailymotion": {
+      "name": "Dailymotion",
+      "url": "https://www.dailymotion.com/",
+      "mode": "kiosk",
+      "notes": "Free to watch; no account or Widevine DRM needed."
+    },
+    "store-vimeo": {
+      "name": "Vimeo",
+      "url": "https://vimeo.com/watch-home",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-sling": {
+      "name": "Sling TV",
+      "url": "https://www.sling.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-philo": {
+      "name": "Philo",
+      "url": "https://www.philo.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-xumo-play": {
+      "name": "Xumo Play",
+      "url": "https://play.xumo.com/live-guide",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-nbc-news": {
+      "name": "NBC News NOW",
+      "url": "https://www.nbcnews.com/watch",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-tunein": {
+      "name": "TuneIn",
+      "url": "https://tunein.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-ted": {
+      "name": "TED",
+      "url": "https://www.ted.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-khan-academy": {
+      "name": "Khan Academy",
+      "url": "https://www.khanacademy.org/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-curiositystream": {
+      "name": "CuriosityStream",
+      "url": "https://curiositystream.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
     }
   }
 }

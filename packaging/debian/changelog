@@ -1,3 +1,223 @@
+control-os (0.7.4) unstable; urgency=medium
+
+  * Nine new launchers (60 apps in the App Store), each with an original
+    tile: Vimeo (vimeo.com/watch-home), Sling TV (Widevine DRM), Philo
+    (Widevine DRM), Xumo Play (play.xumo.com/live-guide, free), NBC News
+    NOW (nbcnews.com/watch, free), TuneIn, TED, Khan Academy, and
+    CuriosityStream (Widevine DRM). Only official services; URLs checked.
+  * App Store: a Learning row (TED, Khan Academy, CuriosityStream), a
+    "New in 0.7.4" shelf with New badges, and App info facts in details
+    (Widevine available on this device, times opened, last opened).
+  * Settings › Home screen: Weather on Home (open-meteo.com, no key; six
+    cities, °F/°C, 30-minute cache), Most used row, offline badge with
+    connection alerts, 24-hour clock (top bar and screensaver), and an
+    app to open at start.
+  * Settings › Power saving: dim after 1/3/5 idle minutes and standby
+    after 1/2/4 idle hours, with a one-minute warning.
+  * Settings › Remote: number keys 1-9 open Favorites on Home, button
+    sounds, and on-screen keyboard layouts (QWERTY, AZERTY, QWERTZ, ABC).
+  * Settings › Accessibility: speak focused items (speechSynthesis),
+    color filters (grayscale, red-, green-, blue-weak correction), and a
+    bold focus ring.
+  * Settings › Display & Sound: night light (low/medium/high), volume
+    limit, and per-app volume memory.
+  * Settings › Screensaver: style (robot core, photo slideshow, clock).
+  * Parental controls: Kids daily screen time (30-120 min, a parent adds
+    30 minutes with the PIN) and a Kids volume limit.
+  * All new settings are kept per profile (Main, Kids; Guest resets).
+  * What's New, About, footer, boot log, man pages, README, REMOTE
+    guide, OEM guide, extension manifest, and copyright notices updated
+    for 0.7.4.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Fri, 04 Dec 2026 00:30:00 -0500
+
+control-os (0.7.3) unstable; urgency=medium
+
+  * Nine new launchers (51 apps in the App Store), each with an original
+    tile: RetroCrush (retrocrush.tv, free classic anime), Dailymotion,
+    Pandora, iHeartRadio, PBS KIDS (pbskids.org/videos), YouTube Kids,
+    Kanopy (Widevine DRM), Fubo (fubo.tv, Widevine DRM), and Haystack
+    News. Only official services; URLs checked.
+  * App Store Discover shows streaming launchers in rows by kind:
+    Streaming & Web, Anime, Music & Radio, Kids & Family, and Live TV,
+    Sports & News.
+  * Remote cursor: on-screen keyboard. OK on a text field (input,
+    textarea, contenteditable) opens a TV keyboard (QWERTY, ?123 symbols,
+    Shift/caps, space, backspace, Enter/Go, Close) driven by the arrows
+    and OK; it types through the browser's editing commands so pages get
+    real input events. Back closes it; typing on a real keyboard hides it.
+    Follows Animations. Settings › Remote › On-screen keyboard (default
+    on), saved by the launch bridge as "keyboard" in cursor.json.
+  * Browser app: OK in the empty address field opens its keyboard when
+    the on-screen keyboard setting is on.
+  * What's New, About, footer, boot log, man pages, README, extension
+    manifest, OEM guide, and copyright notices updated for 0.7.3.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 22:00:00 -0500
+
+control-os (0.7.2) unstable; urgency=medium
+
+  * New Hulu launcher (42 apps in the App Store): opens hulu.com full
+    screen with the user's own Hulu account. Needs Widevine DRM like
+    Disney+. Listed in Streaming & Web right after Disney+, with an
+    original tile; Search finds it as "hulu". Hulu shows also play in the
+    Disney+ app with the same MyDisney login.
+  * What's New, About, footer, man pages, README, and copyright notices
+    updated for 0.7.2.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 21:30:00 -0500
+
+control-os (0.7.1) unstable; urgency=medium
+
+  * New Conake launcher (41 apps in the App Store): opens conake.com full
+    screen. Featured in the App Store, first in Streaming, and installed
+    and pinned to Home once on the Main profile.
+  * Remote cursor for web pages: an unpacked Chromium extension
+    (extensions/remote-cursor, Manifest V3) loaded with --load-extension
+    by control-launch.sh and control-browse.sh, so every launcher and the
+    Browser app get it. Arrows move a pointer that speeds up while held;
+    OK clicks; holding OK (0.6 s) switches to Scroll mode with a SCROLL
+    badge, where the arrows scroll the page; OK or Back leaves it. Back
+    otherwise goes back. Menu or C turns the cursor off and on for sites
+    that use the arrow keys themselves. CONTROL_CURSOR=0 leaves it out.
+  * Settings > Remote: cursor on/off (on by default), speed Slow, Normal,
+    or Fast, and the hold-to-scroll time. The cursor follows Animations
+    Full, Reduced, or Off. Try the cursor opens ui/cursor-test.html.
+  * Launch bridge: GET and POST /cursor keep those settings in
+    $XDG_DATA_HOME/control-os/cursor.json for the launch scripts.
+  * build-deb.sh --check checks the version everywhere without building.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 20:30:00 -0500
+
+control-os (0.7.0) unstable; urgency=medium
+
+  * New apps (40 in the App Store): YouTube Music, Kick, and SoundCloud
+    launchers; Block Drop and Mech Pong games; World Clock; Sudoku.
+  * Mini player: leaving a playing title, Night Radio, the visualizer,
+    or a streaming launcher for Home shows a Now playing card with
+    Resume and dismiss. External sites are not controlled.
+  * Notification center: a bell in the top bar (N on Home) lists the
+    last 30 notifications, with an unread badge and Clear all.
+  * Accent colors in Settings > Display & Sound: Cyan, Conake Blue,
+    Lime, Amber, Magenta, Red, applied through CSS variables.
+  * Kids profile: only apps a parent ticks (PIN to edit and to leave),
+    bigger tiles, basic settings only; no App Store, Terminal, Browser,
+    or Files.
+  * Robot volume and brightness HUD: a chamfered segmented readout that
+    fades. Brightness dims the Control OS picture only; volume is the
+    Control OS level (no system mixer call in the bridge).
+  * Home backgrounds: Robot Grid, Circuit, Starfield, Plain dark, or
+    Rotate daily; still when animations are Off.
+  * Quick settings side panel on Q / Menu: animations, sleep timer,
+    accent, easter eggs, network info, Bedtime, Control Center items.
+  * Apps tab: sort A-Z, Recently used, or Most used; up to 6 folders;
+    Menu > Move to folder.
+  * Bedtime mode: a schedule (22:00-07:00 by default) that dims and
+    warms the screen, with an optional 60-minute sleep timer.
+  * What's New screen shown once after an update, reopened from About.
+  * Accent, background, sorting, folders, brightness, and Bedtime are
+    saved per profile.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 19:55:00 -0500
+
+control-os (0.6.1) unstable; urgency=medium
+
+  * New game: Blackjack 21. Play the dealer with pretend chips (no
+    money): Hit, Stand, or Double with the remote. Dealer stands on 17,
+    blackjack pays 3:2. Chips, high chips, and best streak are saved per
+    profile. Cards are drawn in CSS and SVG and follow the Animations
+    setting.
+  * New app: Pixel Paint. A 32x24 canvas painted with the arrows and
+    Enter, with Pen, Trail, and Fill tools, Undo, and Clear. Number keys
+    and the Red, Green, Yellow, and Blue buttons pick colors. Up to six
+    drawings per profile, shown in a gallery. 33 apps.
+  * Easter egg: what's 9 + 10? Calculator and Search say 21, and 9, 1, 0
+    pressed quickly on Home makes the robot core flash 21 (still with
+    animations Reduced or Off). Settings > System > Easter eggs, on by
+    default.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 19:15:00 -0500
+
+control-os (0.6.0) unstable; urgency=medium
+
+  * Universal search in two columns: the on-screen keyboard on the left,
+    results grouped by type (Apps, Media, App Store, Settings, Inputs) on
+    the right. Left and Right cross between the columns.
+  * Favorites: pin apps and titles to a Favorites row on Home, per
+    profile. Menu on a tile opens Open, Pin or Unpin, and Move left or
+    right. Store details and media details have a Pin to Home button.
+  * One Continue row on Home mixes recent apps and titles in progress.
+    Settings > Privacy > Clear recently used empties it.
+  * Sleep timer adds 90 minutes and warns one minute before standby.
+  * Parental controls (Settings > Parental controls): a 4-digit PIN locks
+    chosen apps, the App Store, and Terminal. Enter it with the remote's
+    number buttons or the on-screen pad; it stays unlocked until Home or
+    standby. A convenience lock, not security.
+  * Robot screensaver (Settings > Screensaver: Off, 2, 5, or 10 minutes;
+    5 by default): the robot core drifts with the clock, any button wakes
+    it, and it stays still with animations Reduced or Off.
+  * New App Store launchers: Pluto TV, Tubi, Peacock, HBO Max, Paramount+,
+    and Apple TV. New game: Circuit Match. 31 apps.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 18:30:00 -0500
+
+control-os (0.5.0) unstable; urgency=medium
+
+  * New default "Control" theme: a robotic HUD look in gunmetal with
+    electric cyan and Conake blue. Chamfered panels and tiles, a circuit
+    grid background with data pulses, HUD corner brackets that lock on to
+    the focused control with servo-like motion, numbered section headings,
+    and a robot core on the start screen whose visor eye follows focus.
+  * Robotic boot sequence: the core powers on, the visor opens, system
+    checks report in, and the Control TV logo is revealed. Any key skips.
+  * The 0.4 look stays available as Classic and Classic Dusk in
+    Settings > Display > Theme. Saved settings move to Control once.
+  * Control TV logo by Conake Studio in the boot screen, top bar, About,
+    standby, and favicon; SVG files in docs/brand/ and ui/assets/.
+  * New App Store launcher: Xfinity Stream (xfinity.com/stream), 24 apps.
+  * All of it follows Animations Full / Reduced / Off and the system's
+    reduced-motion setting; Off keeps a still, lit focus edge.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Wed, 02 Dec 2026 22:11:23 -0500
+
+control-os (0.4.1) unstable; urgency=medium
+
+  * New App Store app: Terminal. On a Control OS device it opens the
+    system's terminal emulator full screen (x-terminal-emulator,
+    gnome-terminal, xfce4-terminal, konsole, or xterm, the first one
+    installed) with the user's own login shell, through a new fixed
+    POST /terminal bridge request that takes no command or argument.
+    It needs a keyboard. Home closes it like other app windows.
+    Turn it off with --no-terminal or CONTROL_NO_TERMINAL=1.
+  * Without the bridge, as in the browser preview, Terminal runs Control
+    Shell: a sandboxed shell with history, Tab completion, and an
+    on-screen keyboard that lists and opens apps and never touches the
+    system.
+  * New script control-terminal.sh; control-os-home closes the Terminal
+    app's shell with SIGHUP. Bridge and Home tests for both.
+  * Recommends a terminal emulator (xterm | x-terminal-emulator).
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Wed, 02 Dec 2026 22:30:00 -0500
+
+control-os (0.4.0) unstable; urgency=medium
+
+  * Remote keys: a central keymap (ui/core/keymap.js) of logical actions
+    for every remote button: Home, Back, Menu, Search, Info, Channel up
+    and down, media keys, volume and mute, color keys, and digits. TV
+    makers can remap it with /etc/control-os/keymap.json.
+  * Home returns to the start screen from anywhere. In the login session,
+    openbox runs the new control-os-home from any window, which closes
+    the streaming and Browser windows Control OS opened and brings
+    Control OS back (new POST and GET /home bridge requests).
+  * Settings > Controllers & Remotes shows a Remote guide, and the first
+    start shows a Home tip.
+  * New App Store apps: Twitch, Spotify, Prime Video, Disney+, and Plex
+    launchers, Trivia Night, Four in a Row, Network Check, and System Info
+    with a remote button tester.
+  * Docs: docs/REMOTE.md and docs/OEM-INTEGRATION.md.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Wed, 02 Dec 2026 21:30:00 -0500
+
 control-os (0.3.0) unstable; urgency=medium
 
   * New look: animated boot sequence, a living home background (photo

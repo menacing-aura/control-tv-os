@@ -1,14 +1,22 @@
 import { builtInApps } from '../core/app-registry.js';
 import { actionButton, actions, button, escapeHTML, panel } from '../components/markup.js';
 import { icon } from '../scripts/icons.js';
-import { renderKeyboard } from '../scripts/views.js';
-import { getStoreApp, storeApps, storeCategories } from './catalog.js';
+import { pinButton, renderKeyboard } from '../scripts/views.js';
+import { getStoreApp, storeApps, storeCategories, streamingRows } from './catalog.js';
+import { newAppsVersion } from '../core/extras.js';
 
 const pages = [
   { id: 'discover', title: 'Discover' },
   { id: 'installed', title: 'My Apps' },
   { id: 'search', title: 'Search' },
 ];
+
+// 0.7.4 App info: whether this device plays Widevine DRM, and how often and when each app was opened.
+const info = { widevine: null, usage: {}, opened: {} };
+export function setStoreInfo(values) {
+  Object.assign(info, values);
+}
+const openedFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 const categoryTitle = (id) => storeCategories.find((item) => item.id === id)?.title ?? 'System';
 
@@ -28,6 +36,7 @@ function storeCard(app, state) {
     <span class="app-icon">${icon(app.icon)}</span>
     <span class="card-title">${escapeHTML(app.name)}</span>
     <span class="card-meta">${escapeHTML(app.meta)}</span>
+    ${app.added === newAppsVersion ? '<span class="store-new-badge">New</span>' : ''}
     <span class="store-badge" data-store-status="${app.id}" data-state="${status === 'Get' ? 'get' : 'owned'}">${escapeHTML(status)}</span>`,
   `app-card store-card tone-${app.tone}`, `aria-label="${escapeHTML(`${app.name} · ${status}`)}"`);
 }
@@ -70,6 +79,9 @@ export function installControls(app, state, { initial = false, details = false }
   } else {
     body = actionButton('store-install', app.id, details ? `Install · ${app.size}` : 'Install', 'download', true, focus);
   }
+  if (details && (app.system || state.installed.includes(app.id)) && app.id !== 'app-store' && app.id !== 'app-settings') {
+    body += pinButton(app.id, Boolean(state.pinned?.includes(app.id)));
+  }
   if (!details) body += actionButton('store-detail', app.id, 'Details', 'info');
   return `<div class="action-row store-actions" data-focus-row data-store-actions="${app.id}"
     data-store-details="${details}">${body}</div>`;
@@ -95,7 +107,7 @@ function discover(state) {
         <p class="hero-label"><span></span> Featured app</p>
         <h1 id="store-featured-title">${escapeHTML(featured.name)}</h1>
         <p class="hero-meta">${featured.streaming
-          ? 'Streaming<span aria-hidden="true">·</span>Free app<span aria-hidden="true">·</span>Needs internet'
+          ? `${escapeHTML(featured.meta.split(' · ')[0])}<span aria-hidden="true">·</span>Free app<span aria-hidden="true">·</span>Needs internet`
           : `${categoryTitle(featured.category)}<span aria-hidden="true">·</span>${escapeHTML(featured.size)}<span aria-hidden="true">·</span>Free`}</p>
         <p class="hero-description">${escapeHTML(featured.description)}</p>
         ${installControls(featured, state)}
@@ -103,7 +115,9 @@ function discover(state) {
       <span class="store-hero-halo tone-${featured.tone}" aria-hidden="true"></span>
       <span class="store-hero-icon tone-${featured.tone}" aria-hidden="true">${icon(featured.icon)}</span>
     </section>
-    ${shelf('store-streaming-title', 'Streaming', storeApps.filter((app) => app.streaming), state)}
+    ${shelf('store-new-title', `New in ${newAppsVersion}`, storeApps.filter((app) => app.added === newAppsVersion), state)}
+    ${streamingRows.map(({ id, title }) => shelf(id === 'video' ? 'store-streaming-title' : `store-streaming-${id}-title`, title,
+      storeApps.filter((app) => app.streaming && app.row === id), state)).join('')}
     ${storeCategories.map(({ id, title }) => shelf(`store-${id}-title`, title,
       storeApps.filter((app) => app.category === id && !app.streaming), state)).join('')}`;
 }
@@ -126,8 +140,8 @@ function installed(state) {
 export function storeSearchResults(query, state) {
   const phrase = query.trim().toLocaleLowerCase();
   const matches = phrase
-    ? storeApps.filter(({ name, description, meta, category }) =>
-      `${name} ${description} ${meta} ${categoryTitle(category)}`.toLocaleLowerCase().includes(phrase))
+    ? storeApps.filter(({ name, description, meta, category, keywords }) =>
+      `${name} ${keywords ?? ''} ${description} ${meta} ${categoryTitle(category)}`.toLocaleLowerCase().includes(phrase))
     : storeApps;
   if (!matches.length) return '<p class="empty-results" role="status">No matching apps.</p>';
   return `<h2 class="results-heading">${phrase ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'}` : 'All apps'}</h2>
@@ -158,6 +172,8 @@ function facts(app, state) {
     ['Size', app.system ? 'Included' : app.size],
     ['Category', categoryTitle(app.category)],
     ...(app.launch ? [['Opens', app.launch.label]] : []),
+    ...(app.streaming ? [['DRM', app.drm ? `Widevine · ${info.widevine === null ? 'checking this device' : info.widevine ? 'available here' : 'not found here'}` : 'Not needed']] : []),
+    ['Opened', info.usage[app.id] ? `${info.usage[app.id]} time${info.usage[app.id] === 1 ? '' : 's'}${info.opened[app.id] ? ` · last ${openedFormat.format(info.opened[app.id])}` : ''}` : 'Never'],
     ['Developer', app.developer ?? 'Control OS'],
     ['Status', statusLabel(app, state) === 'Get' ? 'Not installed' : statusLabel(app, state)],
   ];

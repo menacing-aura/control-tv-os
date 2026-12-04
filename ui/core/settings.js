@@ -1,9 +1,11 @@
 const storageKey = 'control-os.settings.v1';
+// Saved settings from before 0.5.0 (no schema) move to the new Control theme once; after that the choice sticks.
+const schema = 2;
 
 const defaults = Object.freeze({
   volume: 65,
   muted: false,
-  theme: 'midnight',
+  theme: 'control',
   displayMode: 'standard',
   wifiEnabled: true,
   bluetoothEnabled: false,
@@ -13,13 +15,24 @@ const defaults = Object.freeze({
   animations: 'full',
   sleepUntil: 0,
   selectedInput: null,
+  screensaver: '5',
+  easterEggs: true,
+  // 0.7.1 Settings › Remote: the cursor on web pages opened from Control OS.
+  cursorEnabled: true,
+  cursorSpeed: 'normal',
+  cursorHold: '600',
+  // 0.7.3 Settings › Remote: the on-screen keyboard for text fields on web pages.
+  cursorKeyboard: true,
 });
 
 const choices = {
-  theme: ['midnight', 'dusk'],
+  theme: ['control', 'midnight', 'dusk'],
   displayMode: ['standard', 'cinema'],
   animations: ['full', 'reduced', 'off'],
   selectedInput: [null, 'hdmi-1', 'hdmi-2', 'hdmi-3', 'av-other'],
+  screensaver: ['off', '2', '5', '10'],
+  cursorSpeed: ['slow', 'normal', 'fast'],
+  cursorHold: ['400', '600', '800', '1000'],
 };
 
 const sections = ['home', 'apps', 'media', 'inputs', 'gaming', 'settings'];
@@ -72,6 +85,8 @@ function normalizeActivity(values, durable = false) {
     recentApps: list(values?.recentApps, 12),
     recentMedia: list(values?.recentMedia, 32),
     favorites: list(values?.favorites, 100),
+    // Apps and titles pinned to the Favorites row on Home, in the order shown.
+    pinned: list(values?.pinned, 24),
     installedApps: list(values?.installedApps, 50),
     playback: Object.freeze(playback),
   });
@@ -97,13 +112,27 @@ function read(storage) {
 
 export function createSettingsStore({ storage = defaultStorage() } = {}) {
   const saved = read(storage);
+  if (saved.settings && saved.schema !== schema) saved.settings = { ...saved.settings, theme: defaults.theme };
   let settings = normalizeSettings(saved.settings);
-  let profile = saved.profile === 'guest' ? 'guest' : 'main';
+  let profile = ['guest', 'kids'].includes(saved.profile) ? saved.profile : 'main';
   let mainActivity = normalizeActivity(saved.mainActivity, true);
+  // 0.7.0: the Kids profile keeps its own saved activity.
+  let kidsActivity = normalizeActivity(saved.kidsActivity, true);
   let guestActivity = emptyActivity;
+  // 0.7.1: the Conake launcher arrives installed and pinned to Home once; after that it is an ordinary app.
+  let conakeSeeded = saved.conakeSeeded === true;
+  if (!conakeSeeded) {
+    mainActivity = normalizeActivity({
+      ...mainActivity,
+      installedApps: ['store-conake', ...mainActivity.installedApps],
+      pinned: ['store-conake', ...mainActivity.pinned],
+    }, true);
+    conakeSeeded = true;
+  }
   const listeners = new Set();
 
   function getActivity() {
+    if (profile === 'kids') return kidsActivity;
     return profile === 'main' ? mainActivity : guestActivity;
   }
 
@@ -112,11 +141,18 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
   }
 
   function serialize() {
-    return JSON.stringify({ settings, profile, mainActivity: normalizeActivity(mainActivity, true) });
+    return JSON.stringify({
+      schema, settings, profile, conakeSeeded,
+      mainActivity: normalizeActivity(mainActivity, true),
+      kidsActivity: normalizeActivity(kidsActivity, true),
+    });
   }
 
   let current = snapshot();
   let persisted = serialize();
+  if (saved.conakeSeeded !== true && storage) {
+    try { storage.setItem(storageKey, persisted); } catch { /* storage unavailable: seed again next time */ }
+  }
 
   function publish(shouldPersist) {
     const previous = current;
@@ -152,8 +188,9 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
     if (JSON.stringify(next) === JSON.stringify(previous)) return current;
 
     if (profile === 'main') mainActivity = next;
+    else if (profile === 'kids') kidsActivity = next;
     else guestActivity = next;
-    return publish(profile === 'main');
+    return publish(profile !== 'guest');
   }
 
   return {
@@ -161,11 +198,13 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
     updateSettings,
     updateActivity,
     selectProfile(next) {
-      if ((next !== 'main' && next !== 'guest') || next === profile) return current;
+      if (!['main', 'guest', 'kids'].includes(next) || next === profile) return current;
       guestActivity = emptyActivity;
       profile = next;
       return publish(true);
     },
+    // Store apps installed on the Main profile; Kids sees the ones a parent ticked.
+    mainInstalled: () => mainActivity.installedApps,
     recordApp(id) {
       const { recentApps } = getActivity();
       return updateActivity({ recentApps: [id, ...recentApps] });
@@ -176,11 +215,27 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
       return updateActivity({ installedApps: [...installedApps, id] });
     },
     uninstallApp(id) {
-      const { installedApps, recentApps } = getActivity();
+      const { installedApps, recentApps, pinned } = getActivity();
       return updateActivity({
         installedApps: installedApps.filter((saved) => saved !== id),
         recentApps: recentApps.filter((saved) => saved !== id),
+        pinned: pinned.filter((saved) => saved !== id),
       });
+    },
+    togglePin(id) {
+      const { pinned } = getActivity();
+      return updateActivity({ pinned: pinned.includes(id) ? pinned.filter((saved) => saved !== id) : [...pinned, id] });
+    },
+    movePin(id, step) {
+      const pinned = [...getActivity().pinned];
+      const from = pinned.indexOf(id);
+      const to = from + step;
+      if (from < 0 || to < 0 || to >= pinned.length) return current;
+      [pinned[from], pinned[to]] = [pinned[to], pinned[from]];
+      return updateActivity({ pinned });
+    },
+    clearRecent() {
+      return updateActivity({ recentApps: [], recentMedia: [], playback: {} });
     },
     clearActivity() {
       return updateActivity({ ...emptyActivity, lastSection: getActivity().lastSection });

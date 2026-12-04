@@ -17,7 +17,7 @@ function updateButton(button, title, glyph) {
 
 export function createMedia({ store, notify, focus }) {
   const items = new Map(bundledMedia.map((item) => [item.id, item]));
-  const imports = new Map([['main', new Map()], ['guest', new Map()]]);
+  const imports = new Map([['main', new Map()], ['guest', new Map()], ['kids', new Map()]]);
   let player;
 
   function currentImports() {
@@ -316,6 +316,30 @@ export function createMedia({ store, notify, focus }) {
     player.media.pause();
   }
 
+  // Remote media keys while the player is open. Returns true when the key did something.
+  function remote(action) {
+    const session = player;
+    if (!session?.media || session.media.error) return false;
+    switch (action) {
+      case 'playPause':
+        if (session.playRequest || !session.media.paused) pause();
+        else void play();
+        return true;
+      case 'play':
+        void play();
+        return true;
+      case 'pause':
+        pause();
+        return true;
+      case 'fastForward':
+      case 'rewind':
+        seekTo(session, session.media.currentTime + (action === 'fastForward' ? seekSeconds : -seekSeconds));
+        return true;
+      default:
+        return false;
+    }
+  }
+
   function unmountPlayer() {
     if (!player) return;
     if (player.media) savePlayback(player, true);
@@ -327,7 +351,7 @@ export function createMedia({ store, notify, focus }) {
   }
 
   return {
-    renderLibrary, renderPlayer, mountPlayer, unmountPlayer, syncSettings, play, pause, exitFullscreen,
+    renderLibrary, renderPlayer, mountPlayer, unmountPlayer, syncSettings, play, pause, exitFullscreen, remote,
     importFiles, clearImports, getItem, getContinue, searchItems,
   };
 }

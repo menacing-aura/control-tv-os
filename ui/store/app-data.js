@@ -33,17 +33,21 @@ export function createAppData({ getProfile, storage = defaultStorage() }) {
     }
   }
 
+  // 0.7.0: the Kids profile keeps its own saved entries next to Main's.
+  const slot = (appId) => (getProfile() === 'kids' ? `kids:${appId}` : appId);
+
   return {
     get(appId, fallback = null) {
-      const value = bucket()[appId];
+      const value = bucket()[slot(appId)];
       return value === undefined ? fallback : structuredClone(value);
     },
     set(appId, value) {
-      bucket()[appId] = structuredClone(value);
+      bucket()[slot(appId)] = structuredClone(value);
       persist();
     },
     remove(appId) {
       delete bucket()[appId];
+      if (getProfile() === 'main') delete saved[`kids:${appId}`];
       persist();
     },
     clearGuest() {

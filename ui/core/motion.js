@@ -24,9 +24,10 @@ function element(tag, className, attributes = {}) {
 }
 
 // Particles: soft motes of light drifting upward, drawn from one pre-rendered sprite per colour.
-function createParticles(canvas) {
+// In the Control theme the same sprites become data pulses that run along the background grid.
+function createParticles(canvas, root) {
   const context = canvas.getContext('2d', { alpha: true });
-  const colors = ['227,255,154', '134,222,209', '192,171,255', '255,154,180'];
+  const colors = ['227,255,154', '134,222,209', '192,171,255', '255,154,180', '56,225,255', '96,150,255'];
   const sprites = colors.map((rgb) => {
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = 32;
@@ -45,6 +46,46 @@ function createParticles(canvas) {
   let height = 0;
   let frame = 0;
   let last = 0;
+  let grid = 0;
+  let pulses = [];
+
+  // The grid is 3rem in control-theme.css; the canvas draws at half resolution.
+  function spawnPulse(anywhere) {
+    const across = Math.random() < 0.55;
+    const lines = Math.max(1, Math.floor((across ? height : width) / grid));
+    const length = across ? width : height;
+    const forward = Math.random() < 0.5;
+    return {
+      across,
+      line: (1 + Math.floor(Math.random() * lines)) * grid,
+      at: anywhere ? Math.random() * length : (forward ? -40 : length + 40),
+      speed: (28 + Math.random() * 48) * (forward ? 1 : -1),
+      tail: 18 + Math.random() * 34,
+      sprite: sprites[Math.random() < 0.7 ? 4 : 5],
+      rgb: Math.random() < 0.7 ? colors[4] : colors[5],
+    };
+  }
+
+  function drawPulses(time, step) {
+    for (const pulse of pulses) {
+      pulse.at += pulse.speed * step;
+      const length = pulse.across ? width : height;
+      if (pulse.at < -60 || pulse.at > length + 60) Object.assign(pulse, spawnPulse(false));
+      const tailEnd = pulse.at - Math.sign(pulse.speed) * pulse.tail;
+      const [x1, y1, x2, y2] = pulse.across ? [tailEnd, pulse.line, pulse.at, pulse.line] : [pulse.line, tailEnd, pulse.line, pulse.at];
+      const gradient = context.createLinearGradient(x1, y1, x2, y2);
+      gradient.addColorStop(0, `rgba(${pulse.rgb},0)`);
+      gradient.addColorStop(1, `rgba(${pulse.rgb},0.85)`);
+      context.globalAlpha = 1;
+      context.strokeStyle = gradient;
+      context.beginPath();
+      context.moveTo(x1, y1);
+      context.lineTo(x2, y2);
+      context.stroke();
+      context.globalAlpha = 0.9;
+      context.drawImage(pulse.sprite, x2 - 4, y2 - 4, 8, 8);
+    }
+  }
 
   function spawn(anywhere) {
     return {
@@ -68,6 +109,9 @@ function createParticles(canvas) {
     const count = Math.min(48, Math.round((innerWidth * innerHeight) / 42_000)) >> (weak ? 1 : 0);
     while (motes.length < count) motes.push(spawn(true));
     motes.length = count;
+    grid = (Number.parseFloat(getComputedStyle(root).fontSize) || 24) * 1.5;
+    pulses = Array.from({ length: Math.max(6, Math.round(count / 2.5)) }, () => spawnPulse(true));
+    context.lineWidth = 1;
   }
 
   function draw(time) {
@@ -76,6 +120,10 @@ function createParticles(canvas) {
     const step = Math.min(0.1, (time - (last || time)) / 1000);
     last = time;
     context.clearRect(0, 0, width, height);
+    if (root.dataset.theme === 'control') {
+      drawPulses(time, step);
+      return;
+    }
     for (const mote of motes) {
       mote.y -= mote.speed * step;
       if (mote.y < -12) Object.assign(mote, spawn(false));
@@ -123,7 +171,7 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
     element('div', 'os-bg-aurora aurora-1'), element('div', 'os-bg-aurora aurora-2'),
     canvas, element('div', 'os-bg-veil'));
   body.prepend(background);
-  const particles = createParticles(canvas);
+  const particles = createParticles(canvas, root);
   let photoIndex = Math.floor(Math.random() * photos.length);
   let photoTimer;
   layers[0].dataset.art = photos[photoIndex];
@@ -158,6 +206,10 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
     }
     if (ringTarget !== target) {
       ringTarget = target;
+      // Control theme: the HUD brackets close in on each new target.
+      ring.classList.remove('is-locking');
+      void ring.offsetWidth; // eslint-disable-line no-void
+      ring.classList.add('is-locking');
       const radius = Number.parseFloat(getComputedStyle(target).borderTopLeftRadius) || 8;
       ring.style.borderRadius = `${Math.min(radius, rect.height / 2) + ringPadding}px`;
       ring.classList.toggle('is-field', target.matches('input, textarea'));
@@ -208,6 +260,28 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
     photoStage.style.setProperty('--py', Math.max(-1, Math.min(1, y)).toFixed(3));
   }
 
+  // The robot eyes (the header logo and the home screen core) look toward the focused control at
+  // every level. Only Full glides them there (control-theme.css); Reduced and Off just jump.
+  let lookTarget = null;
+  function look() {
+    const target = document.activeElement;
+    if (!(target instanceof HTMLElement) || !target.matches('[data-focus]')) return;
+    const rect = target.getBoundingClientRect();
+    if (!rect.width) return;
+    const x = ((rect.left + rect.width / 2) / innerWidth - 0.5) * 2;
+    const y = ((rect.top + rect.height / 2) / innerHeight - 0.5) * 2;
+    root.style.setProperty('--look-x', Math.max(-1, Math.min(1, x)).toFixed(3));
+    root.style.setProperty('--look-y', Math.max(-1, Math.min(1, y)).toFixed(3));
+    if (lookTarget === target) return;
+    lookTarget = target;
+    const readout = document.querySelector('[data-core-target]');
+    if (readout) {
+      const name = (target.getAttribute('aria-label') || target.querySelector('.card-title, strong')?.textContent
+        || target.textContent || '').replace(/\s+/g, ' ').trim();
+      readout.textContent = name ? `Target · ${name.length > 24 ? `${name.slice(0, 23)}…` : name}` : 'Standing by';
+    }
+  }
+
   // Weak hardware: when the first seconds of the background run below 30 frames a second, hold the
   // background still (data-fx="lite") and keep every other animation. ?fx=full turns the check off.
   let lite = false;
@@ -236,7 +310,7 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
 
   function animating() {
     return level === 'full' && booted && !document.hidden && !body.classList.contains('modal-open')
-      && !body.classList.contains('standby') && !body.classList.contains('app-expanded') && routeKind === 'section';
+      && !body.classList.contains('standby') && !body.classList.contains('screensaver-on') && !body.classList.contains('app-expanded') && routeKind === 'section';
   }
 
   function syncPlayback() {
@@ -271,7 +345,8 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
     return level;
   }
 
-  // Boot: logo draws itself, the word mark lands letter by letter, and the shell rises in.
+  // Boot: a robotic power-on. The core's rings draw, the visor opens and the eye lights, the system
+  // check lines report in, the Control TV logo is revealed, and the shell rises in.
   function boot({ onReveal } = {}) {
     const splash = document.getElementById('boot');
     return new Promise((resolve) => {
@@ -286,6 +361,7 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
         syncPlayback();
         placeGlider();
         trackRing();
+        requestAnimationFrame(look);
         resolve();
       };
       if (!splash || level === 'off') {
@@ -294,7 +370,7 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
         return;
       }
       body.classList.add('is-booting');
-      const reveal = level === 'full' ? 1650 : 320;
+      const reveal = level === 'full' ? 2300 : 320;
       const fade = level === 'full' ? 520 : 220;
       let leaving = false;
       const leave = (delay) => {
@@ -320,7 +396,12 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
   // Page transitions with a staggered entrance for each block and each card in a row.
   let enterTimer;
   function enter(view, direction = 'forward') {
-    if (level === 'off' || !view) return;
+    if (!view) return;
+    if (level === 'off') {
+      lookTarget = null;
+      requestAnimationFrame(look);
+      return;
+    }
     clearTimeout(enterTimer);
     view.classList.remove('view-enter');
     const blocks = [...view.children];
@@ -333,6 +414,8 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
     void view.offsetWidth; // eslint-disable-line no-void -- restart the entrance animation
     view.classList.add('view-enter');
     enterTimer = setTimeout(() => view.classList.remove('view-enter'), 1400);
+    lookTarget = null;
+    requestAnimationFrame(look);
     trackRing();
     placeGlider();
   }
@@ -367,6 +450,7 @@ export function createMotion({ root = document.documentElement, topBar } = {}) {
   addEventListener('focusin', () => {
     trackRing();
     parallax();
+    look();
   });
   addEventListener('scroll', trackRing, { passive: true, capture: true });
   addEventListener('resize', () => {

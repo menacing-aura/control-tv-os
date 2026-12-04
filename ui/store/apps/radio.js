@@ -16,7 +16,7 @@ export function render() {
     </div>
     <canvas class="radio-visualizer" width="960" height="220" aria-hidden="true"></canvas>
     <div class="action-row" data-focus-row>
-      ${actionButton('radio-toggle', 'toggle', 'Play', 'play', true, 'data-initial-focus')}
+      ${actionButton('radio-toggle', 'toggle', 'Play', 'play', true, 'data-initial-focus data-remote="playPause"')}
       ${actionButton('radio-mute', 'mute', 'Mute', 'audio', false, 'aria-pressed="false"')}
       <span class="radio-volume" data-radio-volume></span>
     </div>

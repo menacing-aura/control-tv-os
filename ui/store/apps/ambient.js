@@ -23,9 +23,9 @@ export function render() {
       <p class="ambient-caption" data-ambient-caption role="status"><strong>${scenes[0].title}</strong> ${scenes[0].detail}</p>
     </div>
     <div class="action-row ambient-controls" data-focus-row>
-      ${actionButton('ambient-step', '-1', 'Previous', 'chevron-left')}
-      ${actionButton('ambient-toggle', 'toggle', 'Pause', 'pause', true, 'data-initial-focus')}
-      ${actionButton('ambient-step', '1', 'Next', 'chevron-right')}
+      ${actionButton('ambient-step', '-1', 'Previous', 'chevron-left', false, 'data-remote="previous rewind"')}
+      ${actionButton('ambient-toggle', 'toggle', 'Pause', 'pause', true, 'data-initial-focus data-remote="playPause"')}
+      ${actionButton('ambient-step', '1', 'Next', 'chevron-right', false, 'data-remote="next fastForward"')}
       ${actionButton('ambient-expand', 'expand', 'Full screen', 'display', false, 'aria-pressed="false"')}
     </div>
   </section>`;

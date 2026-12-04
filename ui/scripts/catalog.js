@@ -39,11 +39,20 @@ export const settingsCategories = [
   { id: 'network', title: 'Network', description: 'Wireless networks and connection status.', icon: 'wifi' },
   { id: 'bluetooth', title: 'Bluetooth', description: 'Pairing options for wireless accessories.', icon: 'bluetooth' },
   { id: 'display-sound', title: 'Display & Sound', description: 'Picture preferences and audio output.', icon: 'display' },
-  { id: 'controllers', title: 'Controllers & Remotes', description: 'Remote controls, keyboards, and controller pairing.', icon: 'remote' },
+  { id: 'controllers', title: 'Controllers & Remotes', description: 'Remote guide: every button and keyboard key.', icon: 'remote' },
+  { id: 'remote', title: 'Remote', description: 'The cursor on web pages: speed and hold OK to scroll.', icon: 'cursor' },
   { id: 'app-management', title: 'Apps', description: 'App information and launcher preferences.', icon: 'apps' },
   { id: 'storage', title: 'Storage', description: 'Storage and media location preferences.', icon: 'storage' },
   { id: 'accessibility', title: 'Accessibility', description: 'Text, motion, and navigation preferences.', icon: 'accessibility' },
-  { id: 'privacy', title: 'Privacy', description: 'Permissions and activity preferences.', icon: 'privacy' },
+  { id: 'home-screen', title: 'Home screen', description: 'Weather, Most used, clock format, and the app that opens at start.', icon: 'home' },
+  { id: 'power-saving', title: 'Power saving', description: 'Dim the picture and go to standby when idle.', icon: 'power' },
+  { id: 'privacy', title: 'Privacy', description: 'Activity history and clearing recently used.', icon: 'privacy' },
+  { id: 'parental', title: 'Parental controls', description: 'A PIN for chosen apps, the App Store, and Terminal.', icon: 'lock' },
+  { id: 'screensaver', title: 'Screensaver', description: 'The robot core screensaver and when it starts.', icon: 'robot' },
+  { id: 'bedtime', title: 'Bedtime mode', description: 'Dim and warm the screen on a schedule.', icon: 'moon' },
   { id: 'system', title: 'System', description: 'Date, time, and general preferences.', icon: 'system' },
   { id: 'about', title: 'About Control OS', description: 'Control OS version information.', icon: 'info' },
 ];
+
+// Settings a Kids profile keeps (0.7.0).
+export const kidsSettings = Object.freeze(['display-sound', 'accessibility', 'screensaver', 'bedtime', 'about']);

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remote cursor test · Control OS</title>
+  <!-- Conake Control (Control OS) — © 2026 Conake Studios. A page to try the remote cursor: Settings › Remote › Try the cursor. -->
+  <style>
+    :root { color-scheme: dark; font-family: Inter, "Segoe UI", Ubuntu, Arial, sans-serif; background: #070b12; color: #eaf6ff; }
+    body { margin: 0; }
+    header { padding: 56px 96px 24px; background: linear-gradient(180deg, #0e1826, #070b12); }
+    h1 { margin: 0 0 8px; font-size: 44px; letter-spacing: -.01em; }
+    h1 b { color: #3d82ff; }
+    p { font-size: 22px; line-height: 1.5; color: #b9cbe0; max-width: 60ch; }
+    kbd { padding: 2px 8px; border: 1px solid #38e1ff88; background: #38e1ff14; font: inherit; font-size: .85em; }
+    main { padding: 0 96px 120px; display: grid; gap: 28px; grid-template-columns: repeat(3, 1fr); }
+    .card { min-height: 220px; padding: 28px; background: #0e1724; box-shadow: inset 0 0 0 1px #ffffff1a;
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
+    .card:hover { box-shadow: inset 0 0 0 2px #38e1ff; }
+    .card h2 { margin: 0 0 10px; font-size: 26px; }
+    button { font-family: inherit; font-weight: 700; font-size: 22px; line-height: 1; padding: 16px 26px; color: #021219; background: #38e1ff; border: 0; cursor: pointer; }
+    button:hover { background: #8ff0ff; }
+    .count { font-size: 48px; font-weight: 800; color: #38e1ff; }
+    .scrollbox { height: 220px; overflow: auto; padding-right: 8px; }
+    .scrollbox li { padding: 10px 0; border-bottom: 1px solid #ffffff14; font-size: 20px; }
+    input { font: inherit; font-size: 22px; padding: 12px; width: 100%; box-sizing: border-box; background: #070b12; color: inherit; border: 1px solid #38e1ff66; }
+    .tall { grid-column: 1 / -1; height: 1800px; background: repeating-linear-gradient(180deg, #0b1320 0 160px, #0e1826 160px 320px); position: relative; }
+    .tall span { position: absolute; left: 28px; font-size: 22px; color: #6f86a3; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Remote cursor · <b>Co</b>nake Control</h1>
+    <p>Move with the arrow keys, press <kbd>OK</kbd> to click, and hold <kbd>OK</kbd> to switch to Scroll mode. <kbd>Back</kbd> leaves Scroll mode. <kbd>Menu</kbd> or <kbd>C</kbd> turns the cursor off and on. <kbd>OK</kbd> on a text field opens the on-screen keyboard.</p>
+  </header>
+  <main>
+    <section class="card"><h2>Click me</h2><button id="clicker" type="button">Press OK here</button><p>Clicks: <span class="count" id="clicks">0</span></p></section>
+    <section class="card"><h2>Scroll inside</h2><ol class="scrollbox" id="list"></ol></section>
+    <section class="card"><h2>Type</h2><input id="field" type="text" placeholder="Press OK here, then type"><p>OK on a field opens the on-screen keyboard; <kbd>Back</kbd> closes it. A real keyboard works too.</p></section>
+    <section class="tall" id="tall"></section>
+  </main>
+  <script>
+    const list = document.getElementById('list');
+    for (let i = 1; i <= 30; i += 1) list.insertAdjacentHTML('beforeend', `<li>Row ${i}</li>`);
+    const tall = document.getElementById('tall');
+    for (let i = 0; i < 11; i += 1) tall.insertAdjacentHTML('beforeend', `<span style="top:${i * 160 + 60}px">Section ${i + 1}</span>`);
+    let clicks = 0;
+    document.getElementById('clicker').addEventListener('click', () => { document.getElementById('clicks').textContent = String(++clicks); });
+    // Settings › Remote passes its values in the address: ?speed=fast&hold=800&motion=reduced
+    const query = new URLSearchParams(location.search);
+    window.__controlCursorConfig = {
+      speed: query.get('speed') || 'normal',
+      hold: Number(query.get('hold')) || 600,
+      motion: query.get('motion') || 'full',
+      keyboard: query.get('keyboard') !== 'off',
+    };
+  </script>
+  <script src="core/remote-cursor.js"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 .tone-yellow { --tone: #f5dc8a; }
 .tone-red { --tone: #ff8f86; }
 .tone-rose { --tone: #ff9ab4; }
+.tone-violet { --tone: #d9a2ff; }
 
 .app-store { margin-block: 1rem; }
 
@@ -241,3 +242,16 @@
   .store-detail-copy h1 { font-size: 2.4rem; }
   .store-row { display: grid; overflow: visible; margin: 0; padding: 0; }
 }
+
+/* 0.7.1 Conake launcher: the wordmark on a dark chamfered tile, whatever the theme. */
+.tone-conake { --tone: #3d82ff; }
+.app-icon.tone-conake, .tone-conake .app-icon, .tone-conake .store-hero-icon, .store-hero-icon.tone-conake,
+.tone-conake .store-detail-icon, .store-detail-art.tone-conake .store-detail-icon {
+  --cut: 0.45rem;
+  border-radius: 0;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background: linear-gradient(150deg, #131c2c, #070b12 70%) !important;
+  box-shadow: inset 0 0 0 1px #3d82ff66, inset 0 -2px 0 #3d82ff !important;
+}
+.icon.icon-conake { inline-size: 92% !important; block-size: 92% !important; filter: drop-shadow(0 0 0.35rem #3d82ff55); }
+.store-hero-icon.tone-conake { --cut: 1rem; }

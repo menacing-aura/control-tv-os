@@ -1,3 +1,5 @@
+import { currentKeymap } from "../core/keymap.js";
+
 const focusTarget = "[data-focus]";
 const focusRow = "[data-focus-row]";
 const blocked = "[hidden], [inert], [aria-hidden='true']";
@@ -60,9 +62,28 @@ function focus(element, { scroll = true } = {}) {
   return true;
 }
 
-export function createRemote({ getScope, onBack, onShortcut }) {
+const navigation = new Set(["up", "down", "left", "right", "select", "back"]);
+const pageRows = 3;
+
+// The remote focus engine. Keys are read through the keymap (ui/core/keymap.js), so remapped remotes
+// move focus the same way. Actions other than navigation go to onAction(action, event, editingText),
+// which returns true when it handled the key.
+export function createRemote({ getScope, onBack, onAction }) {
   function focusFirst(scope = getScope(), options) {
     return scope ? focus(focusableItems(scope)[0], options) : false;
+  }
+
+  // Channel + and − jump a few rows at a time, keeping the column.
+  function page(step, scope = getScope()) {
+    if (!scope) return false;
+    const items = focusableItems(scope);
+    const current = document.activeElement;
+    if (!items.includes(current)) return focus(items[0]);
+    const rows = focusRows(items, scope);
+    const rowIndex = rows.findIndex((row) => row.includes(current));
+    const target = Math.max(0, Math.min(rows.length - 1, rowIndex + step * pageRows));
+    if (target === rowIndex) return false;
+    return focus(nearestColumn(rows[target], current));
   }
 
   document.addEventListener("keydown", (event) => {
@@ -80,34 +101,32 @@ export function createRemote({ getScope, onBack, onShortcut }) {
     const editingText = current instanceof HTMLElement &&
       (current.matches(textField) || current.isContentEditable);
     const emptyBack = current instanceof HTMLInputElement && current.hasAttribute("data-empty-back") && !current.value;
+    const keymap = currentKeymap();
+    let action = keymap.actionFor(event, editingText);
+    if (!action && emptyBack && keymap.actionFor(event) === "back") action = "back";
+    if (!action) return;
 
-    if (onShortcut?.(event, editingText)) {
-      event.preventDefault();
+    if (!navigation.has(action)) {
+      if (onAction?.(action, event, editingText)) event.preventDefault();
       return;
     }
 
-    if (event.key === "Escape" || (event.key === "Backspace" && (!editingText || emptyBack))) {
+    if (action === "back") {
       event.preventDefault();
       if (!event.repeat) onBack();
       return;
     }
 
-    if (event.key === "Tab" && scope.closest('[role="dialog"], dialog')) {
-      const items = focusableItems(scope).filter((item) => item.tabIndex >= 0);
+    // Remote OK buttons that are not Enter (Accept, or a remapped key) press the focused control.
+    if (action === "select") {
+      if (event.key === "Enter") return;
       event.preventDefault();
-      if (!items.length) return;
-
-      const index = items.indexOf(current);
-      const start = index < 0 ? (event.shiftKey ? 0 : -1) : index;
-      const step = event.shiftKey ? -1 : 1;
-      focus(items[(start + step + items.length) % items.length]);
+      if (!event.repeat && current instanceof HTMLElement && current.matches(focusTarget) && scope.contains(current)) current.click();
       return;
     }
 
-    const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
-    const vertical = event.key === "ArrowUp" || event.key === "ArrowDown";
-    if ((!horizontal && !vertical) ||
-        (horizontal && (editingText || current?.hasAttribute("data-horizontal-native")))) return;
+    const horizontal = action === "left" || action === "right";
+    if (horizontal && (editingText || current?.hasAttribute("data-horizontal-native"))) return;
 
     event.preventDefault();
     const items = focusableItems(scope);
@@ -121,14 +140,28 @@ export function createRemote({ getScope, onBack, onShortcut }) {
     const currentRow = rows[rowIndex];
 
     if (horizontal) {
-      const step = event.key === "ArrowLeft" ? -1 : 1;
+      const step = action === "left" ? -1 : 1;
       focus(currentRow[currentRow.indexOf(current) + step]);
       return;
     }
 
-    const nextRow = rows[rowIndex + (event.key === "ArrowUp" ? -1 : 1)];
+    const nextRow = rows[rowIndex + (action === "up" ? -1 : 1)];
     if (nextRow) focus(nearestColumn(nextRow, current));
   });
 
-  return { focus, focusFirst };
+  // Tab keeps focus inside dialogs, as before.
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+    const scope = getScope();
+    if (!scope?.closest('[role="dialog"], dialog')) return;
+    const items = focusableItems(scope).filter((item) => item.tabIndex >= 0);
+    event.preventDefault();
+    if (!items.length) return;
+    const index = items.indexOf(document.activeElement);
+    const start = index < 0 ? (event.shiftKey ? 0 : -1) : index;
+    const step = event.shiftKey ? -1 : 1;
+    focus(items[(start + step + items.length) % items.length]);
+  });
+
+  return { focus, focusFirst, page };
 }

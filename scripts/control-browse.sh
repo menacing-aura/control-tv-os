@@ -11,6 +11,7 @@
 #   CONTROL_BROWSER_FLAGS   extra browser flags, separated by spaces (e.g. --ozone-platform=wayland)
 #   CONTROL_BROWSE_MODE     app (default: full-screen app window, no browser toolbar)
 #                           window (full-screen ordinary window with tabs and an address bar; F11 leaves full screen)
+#   CONTROL_CURSOR          0 leaves out the remote cursor extension (extensions/remote-cursor)
 #   CONTROL_LAUNCH_DRY_RUN  1 prints the browser command instead of starting it
 set -euo pipefail
 
@@ -53,8 +54,9 @@ if ! find_browser ""; then
 fi
 
 common_flags
+cursor_flags "$(dirname -- "$here")"
 profile=$(profile_dir browser)
-cmd=("${BROWSER_CMD[@]}" "--user-data-dir=$profile" "${COMMON_FLAGS[@]}" --start-fullscreen)
+cmd=("${BROWSER_CMD[@]}" "--user-data-dir=$profile" "${COMMON_FLAGS[@]}" "${CURSOR_FLAGS[@]}" --start-fullscreen)
 if [[ $mode == app ]]; then cmd+=("--app=$url")
 else cmd+=(--new-window "$url")
 fi
@@ -64,4 +66,6 @@ if dry_run; then
   exit 0
 fi
 mkdir -p -- "$profile"
+# exec keeps this pid, so the record points at the browser (scripts/control-os-home.sh closes it).
+record_window browser "$profile"
 exec "${cmd[@]}"

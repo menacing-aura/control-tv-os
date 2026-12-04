@@ -288,7 +288,7 @@ strong.convert-value { color: var(--accent); }
 
 .snake-app { inline-size: min(100%, 38rem); }
 .hero-label b { font-weight: inherit; }
-.merge-app { inline-size: min(100%, 26rem); }
+.merge-app { inline-size: min(100%, 18rem); }
 .merge-app .merge-board { inline-size: min(100%, 21rem); justify-self: center; }
 .merge-app .game-stage-row { display: grid; }
 .merge-board { aspect-ratio: 1; padding: 0.7rem; }
@@ -509,3 +509,293 @@ strong.convert-value { color: var(--accent); }
   .streaming-title { font-size: 1.7rem; }
 }
 .streaming-app .action-button:disabled { opacity: 0.45; }
+
+/* Trivia Night */
+.trivia-app { inline-size: min(100%, 52rem); }
+.trivia-body { display: grid; gap: 0.9rem; inline-size: 100%; }
+.trivia-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.05rem 1.2rem;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone, var(--accent)) 12%, #10151f), #10151f);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+}
+.trivia-question { margin: 0; font-size: 1.55rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.025em; }
+.trivia-progress { display: block; block-size: 0.28rem; overflow: hidden; background: #ffffff12; border-radius: 1rem; }
+.trivia-progress > span { display: block; block-size: 100%; background: var(--accent); border-radius: inherit; transition: inline-size 300ms ease; }
+.trivia-answers { display: grid; gap: 0.6rem; }
+.trivia-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.trivia-answer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3.4rem;
+  padding: 0.55rem 0.9rem;
+  text-align: start;
+  background: #1c2431;
+  border: 1px solid #e3ebfc26;
+  border-radius: 0.7rem;
+  font-size: 1.05rem;
+  font-weight: 620;
+}
+.trivia-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  color: var(--muted);
+  background: #ffffff0d;
+  border-radius: 0.45rem;
+  font-size: 0.85rem;
+}
+.trivia-text { min-inline-size: 0; }
+.trivia-answer[data-result="correct"] { color: #0c1a0c; background: #a8e6a1; border-color: #a8e6a1; }
+.trivia-answer[data-result="wrong"] { color: #2a0d0d; background: #ff9a92; border-color: #ff9a92; }
+.trivia-answer[data-result] .trivia-number { color: inherit; background: #00000018; }
+.trivia-answer[aria-disabled="true"]:not([data-result]) { opacity: 0.55; }
+.trivia-next-row { justify-content: space-between; min-block-size: 2.6rem; }
+.trivia-feedback { margin: 0; font-size: 1.05rem; font-weight: 650; }
+.trivia-feedback[data-result="correct"] { color: #a8e6a1; }
+.trivia-feedback[data-result="wrong"] { color: #ffb0a8; }
+.trivia-result { justify-items: start; }
+.trivia-final { display: flex; align-items: baseline; gap: 0.4rem; margin: 0; }
+.trivia-final strong { color: var(--accent); font-size: 4rem; line-height: 1; letter-spacing: -0.05em; }
+.trivia-final span { color: var(--muted); font-size: 1.5rem; font-weight: 640; }
+
+/* Four in a Row */
+.four-app { inline-size: min(100%, 40rem); gap: 0.7rem; }
+.four-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.four-board { padding: 2.5rem 0.9rem 0.8rem; background: #0e1624; }
+.four-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.36rem;
+  inline-size: min(100%, 18rem);
+  padding: 0.55rem;
+  background: linear-gradient(180deg, #2c4f86, #1e3a66);
+  border-radius: 0.8rem;
+  box-shadow: inset 0 0 0 1px #9cc0ff33, 0 0.6rem 1.6rem #0008;
+}
+.four-cell {
+  position: relative;
+  aspect-ratio: 1;
+  background: #0b111b;
+  border-radius: 50%;
+  box-shadow: inset 0 0.15rem 0.35rem #000a;
+}
+.four-disc { position: absolute; inset: 8%; border-radius: 50%; }
+.four-cell[data-player] .four-disc { animation: four-drop calc(120ms + var(--drop, 1) * 55ms) cubic-bezier(0.5, 0, 0.75, 1.2) both; }
+.four-cell[data-player="1"] .four-disc { background: radial-gradient(circle at 35% 30%, #f6ffd0, var(--accent) 55%, #9fbf4f); }
+.four-cell[data-player="2"] .four-disc { background: radial-gradient(circle at 35% 30%, #ffe0e4, #ff8f9f 55%, #c9566a); }
+.four-cell[data-win] .four-disc { box-shadow: 0 0 0 0.18rem #fff, 0 0 1rem #fff8; }
+@keyframes four-drop {
+  from { transform: translateY(calc(var(--drop, 1) * -118%)); }
+  to { transform: translateY(0); }
+}
+.four-pointer {
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-start: calc(50% - min(100%, 18rem) / 2 + 0.55rem);
+  inline-size: calc((min(100%, 18rem) - 1.1rem - 6 * 0.36rem) / 7);
+  aspect-ratio: 1;
+  transform: translateX(calc(var(--column, 3) * (100% + 0.36rem))) scale(0.8);
+  transition: transform 140ms ease;
+}
+.four-pointer .four-disc { inset: 0; background: radial-gradient(circle at 35% 30%, #f6ffd0, var(--accent) 55%, #9fbf4f); }
+.four-board:not(:focus) .four-pointer { opacity: 0.45; }
+.four-message { margin: 0; color: #dce2eb; font-size: 1rem; font-weight: 600; }
+:root[data-motion="off"] .four-cell .four-disc { animation: none; }
+
+/* Network Check */
+.netcheck-app { inline-size: min(100%, 52rem); }
+.netcheck-main { display: flex; align-items: center; gap: 1.6rem; inline-size: 100%; }
+.netcheck-gauge { position: relative; flex: none; inline-size: 11rem; block-size: 11rem; --gauge: var(--accent); }
+.netcheck-gauge[data-level="good"] { --gauge: #86ded1; }
+.netcheck-gauge[data-level="ok"] { --gauge: #f5dc8a; }
+.netcheck-gauge[data-level="slow"] { --gauge: #ff9a92; }
+.netcheck-gauge svg { inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
+.netcheck-gauge circle { fill: none; stroke-width: 9; }
+.netcheck-track { stroke: #ffffff12; }
+.netcheck-arc { stroke: var(--gauge); stroke-linecap: round; stroke-dasharray: 0 315; transition: stroke-dasharray 200ms linear; filter: drop-shadow(0 0 0.4rem color-mix(in srgb, var(--gauge), transparent 50%)); }
+.netcheck-reading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
+.netcheck-reading strong { font-size: 2.6rem; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.netcheck-reading span { color: var(--muted); font-size: 0.85rem; font-weight: 650; }
+.netcheck-copy { display: grid; gap: 0.4rem; min-inline-size: 0; }
+.netcheck-title { margin: 0; font-size: 1.9rem; line-height: 1.1; letter-spacing: -0.03em; }
+.netcheck-facts { grid-template-columns: repeat(4, minmax(0, auto)); justify-content: start; }
+.netcheck-history { inline-size: 100%; }
+.netcheck-history h3 { margin: 0 0 0.4rem; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.netcheck-history ol { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+.netcheck-history li {
+  display: grid;
+  grid-template-columns: 6rem 5rem 1fr;
+  padding: 0.35rem 0.7rem;
+  background: #ffffff08;
+  border-radius: 0.45rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.netcheck-history li.netcheck-empty { display: block; color: var(--muted); }
+.netcheck-fineprint { margin: 0; }
+
+/* System Info */
+.sysinfo-app { inline-size: min(100%, 52rem); }
+.sysinfo-body { inline-size: 100%; }
+.sysinfo-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+}
+.sysinfo-facts > div { padding: 0.7rem 0.9rem; background: #ffffff08; border: 1px solid #ffffff0f; border-radius: 0.6rem; }
+.sysinfo-facts dt { color: var(--muted); font-size: 0.75rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+.sysinfo-facts dd { margin: 0.25rem 0 0; font-size: 1.05rem; font-weight: 620; overflow-wrap: anywhere; }
+.sysinfo-remote { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; }
+.sysinfo-pad {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.45rem;
+  min-block-size: 15rem;
+  padding: 1rem;
+  text-align: center;
+  background: radial-gradient(circle at 50% 35%, #ffffff0d, #0c1018 70%);
+  border: 1px dashed #e3ebfc40;
+  border-radius: 0.9rem;
+}
+.sysinfo-pad.is-testing { border-style: solid; border-color: var(--accent); box-shadow: 0 0 1.4rem color-mix(in srgb, var(--accent), transparent 75%); }
+.sysinfo-pad-title { color: var(--muted); font-size: 0.9rem; font-weight: 650; }
+.sysinfo-pad-key { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.sysinfo-pad-action { color: var(--accent); font-size: 1rem; font-weight: 650; }
+.sysinfo-log-wrap h3 { margin: 0 0 0.45rem; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.sysinfo-log { display: grid; gap: 0.3rem; margin: 0 0 0.6rem; padding: 0; list-style: none; }
+.sysinfo-log li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.6rem;
+  padding: 0.35rem 0.6rem;
+  background: #ffffff08;
+  border-radius: 0.45rem;
+  font-size: 0.82rem;
+}
+.sysinfo-log li kbd { justify-self: start; }
+.sysinfo-log li span { color: var(--muted); }
+.sysinfo-log li strong { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; color: var(--accent); font-weight: 650; }
+.sysinfo-log li.sysinfo-empty { display: block; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .trivia-row, .sysinfo-facts, .sysinfo-remote { grid-template-columns: minmax(0, 1fr); }
+  .netcheck-main { flex-direction: column; align-items: start; }
+  .netcheck-facts { grid-template-columns: repeat(2, minmax(0, auto)); }
+}
+
+/* Terminal: the device's terminal launch screen and the sandboxed Control Shell */
+
+.terminal-app { inline-size: min(100%, 62rem); }
+.terminal-host, .terminal-device { display: grid; gap: 1.1rem; inline-size: 100%; }
+.terminal-device { padding: 0; background: none; border: 0; }
+
+.terminal-keyboard-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--tone) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tone), transparent 70%);
+  border-radius: 0.8rem;
+}
+.terminal-keyboard-note .icon { flex: none; inline-size: 1.4rem; block-size: 1.4rem; color: var(--tone); }
+.terminal-keyboard-note b { color: var(--text); }
+
+.terminal-window {
+  --mono: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  inline-size: 100%;
+  overflow: hidden;
+  background: #05070dee;
+  border: 1px solid color-mix(in srgb, var(--tone), transparent 72%);
+  border-radius: 0.9rem;
+  box-shadow: 0 1.2rem 3rem #02040873, inset 0 0 0 1px #ffffff08;
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.55rem 0.9rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  background: #ffffff0a;
+  border-block-end: 1px solid #ffffff12;
+}
+.terminal-dots { display: flex; gap: 0.35rem; }
+.terminal-dots i { inline-size: 0.62rem; block-size: 0.62rem; background: #ffffff26; border-radius: 50%; }
+.terminal-dots i:first-child { background: color-mix(in srgb, var(--tone) 75%, transparent); }
+.terminal-bar-title { flex: 1; font-family: var(--mono); }
+.terminal-badge {
+  padding: 0.1rem 0.55rem;
+  color: var(--tone);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid color-mix(in srgb, var(--tone), transparent 60%);
+  border-radius: 1rem;
+}
+
+.terminal-screen {
+  block-size: clamp(15rem, 46vh, 30rem);
+  padding: 0.9rem 1.1rem 1rem;
+  overflow-y: auto;
+  color: #dfe6f2;
+  font-family: var(--mono);
+  font-size: 1.02rem;
+  line-height: 1.45;
+  cursor: text;
+  scrollbar-width: thin;
+}
+.terminal-app.has-keyboard .terminal-screen { block-size: clamp(10rem, 24vh, 16rem); }
+
+.terminal-out { min-block-size: 1.45em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal-cmd { color: #f4f5f2; }
+.terminal-err { color: #ffa89f; }
+.terminal-about { color: var(--tone); }
+
+.terminal-line { display: flex; align-items: baseline; gap: 0.6ch; }
+.terminal-prompt { flex: none; color: var(--tone); font-weight: 700; }
+.terminal-input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.1rem 0.25rem;
+  color: #f4f5f2;
+  font: inherit;
+  caret-color: var(--tone);
+  background: transparent;
+  border: 0;
+  border-radius: 0.3rem;
+  outline: none;
+}
+.terminal-input:focus { background: color-mix(in srgb, var(--tone) 8%, transparent); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--tone), transparent 40%); }
+.terminal-keyboard { inline-size: 100%; }
+
+/* New output slides in at Full, fades at Reduced, and appears at once with animations Off. */
+:root[data-motion="full"] .terminal-out.is-new { animation: terminal-in 0.22s var(--ease-out, ease-out) both; }
+:root[data-motion="reduced"] .terminal-out.is-new { animation: terminal-fade 0.12s linear both; }
+:root[data-motion="full"] .terminal-window { animation: terminal-open 0.32s var(--ease-out, ease-out) both; }
+:root[data-motion="off"] .terminal-window, :root[data-motion="off"] .terminal-out { animation: none; }
+[data-reduced-motion] .terminal-out.is-new { animation-name: terminal-fade; }
+
+@keyframes terminal-in { from { opacity: 0; translate: 0 0.35rem; } }
+@keyframes terminal-fade { from { opacity: 0; } }
+@keyframes terminal-open { from { opacity: 0; scale: 0.985; } }
+
+@media (max-width: 760px) {
+  .terminal-screen { font-size: 0.9rem; }
+  .terminal-bar-title { display: none; }
+}

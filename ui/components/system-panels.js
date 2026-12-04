@@ -1,7 +1,19 @@
+import { getApp, listApps } from '../core/app-registry.js';
+import { currentKeymap, displayKeys } from '../core/keymap.js';
 import { canExitSession } from '../core/launcher.js';
+import { getStoreApp } from '../store/catalog.js';
 import { inputs, settingsCategories } from '../scripts/catalog.js';
 import { icon } from '../scripts/icons.js';
+import { logoLockup, logoMark } from '../scripts/brand.js';
 import { actionButton, actions, button, escapeHTML, panel } from './markup.js';
+import { accents } from '../core/prefs.js';
+import {
+  accentGroup, backgroundGroup, bedtimePanel, brightnessGroup, folderPanel, kidsAppsPanel, moveToFolderPanel,
+  newFolderPanel, notificationCenter, quickPanel, resolve, whatsNewPanel,
+} from './v07-panels.js';
+import {
+  accessibilityExtras, extraLabels, homeScreenPanel, kidsTimeGroup, kidsTimeUpPanel, powerSavingPanel, remoteExtras, saverExtras, soundExtras,
+} from './v074-panels.js';
 
 const controls = [
   { id: 'wifi', title: 'Wi-Fi', icon: 'wifi' },
@@ -22,7 +34,7 @@ function labelsFor(state) {
   const { settings, profile } = state;
   const source = inputs.find(({ id }) => id === selectedInput(state));
   const volume = settings.muted ? `Muted · ${settings.volume}%` : `${settings.volume}%`;
-  const themes = { midnight: 'Midnight', dusk: 'Dusk' };
+  const themes = { control: 'Control', midnight: 'Classic', dusk: 'Classic Dusk' };
   const modes = { standard: 'Standard', cinema: 'Cinema' };
   return {
     'control-wifi': `${settings.wifiEnabled ? 'On' : 'Off'} · Simulated`,
@@ -38,9 +50,34 @@ function labelsFor(state) {
     timer: state.sleepLabel ? `${state.sleepLabel}.` : 'Timer is off.',
     'profile-main': profile === 'main' ? 'Active · History saved' : 'History saved in this browser',
     'profile-guest': profile === 'guest' ? 'Active · Guest Mode' : 'Temporary activity',
+    'profile-kids': profile === 'kids' ? 'Active · Kids' : 'Only apps a parent ticks',
+    ...prefLabels(state),
+    ...extraLabels(state),
     ...Object.fromEntries(inputs.map(({ id, meta }) => [
       `source-${id}`, source?.id === id ? 'Selected in preview' : meta,
     ])),
+  };
+}
+
+const animationNames = { full: 'Full', reduced: 'Reduced', off: 'Off' };
+
+// 0.7.0 labels: Quick settings, brightness, and Bedtime mode.
+function prefLabels(state) {
+  const prefs = state.prefs;
+  if (!prefs) return {};
+  const bed = prefs.bedtime;
+  return {
+    brightness: `${prefs.brightness}%`,
+    'quick-animations': animationNames[state.settings.animations],
+    'quick-sleep': state.sleepLabel || 'Off',
+    'quick-accent': accents[prefs.accent].label,
+    'quick-eggs': state.settings.easterEggs ? 'On' : 'Off',
+    'quick-network': state.online ? 'Online · open details' : 'Offline · open details',
+    'quick-bedtime': bed.enabled ? `${bed.start}–${bed.end}${state.bedtimeActive ? ' · now' : ''}` : 'Off',
+    'bedtime-start': bed.start,
+    'bedtime-end': bed.end,
+    'bedtime-status': !bed.enabled ? 'Bedtime mode is off.'
+      : state.bedtimeActive ? `Active now, until ${bed.end}.` : `Next starts at ${bed.start}.`,
   };
 }
 
@@ -50,6 +87,7 @@ function boundText(values, key, classes = '') {
 
 function isPressed(state, key) {
   const [name, value] = key.split(':');
+  if (name.startsWith('pref.')) return String(resolve(state.prefs, name.slice(5))) === value;
   if (name === 'profile') return state.profile === value;
   if (name === 'input') return selectedInput(state) === value;
   return value === undefined ? state.settings[name] === true : state.settings[name] === value;
@@ -84,11 +122,13 @@ function account(state, values) {
   return detail('Profiles', 'profile', twoColumns([
     { id: 'main', title: 'Main Profile' },
     { id: 'guest', title: 'Guest' },
+    { id: 'kids', title: 'Kids' },
   ], ({ id, title }) => button(
     'profile-select', id, `${icon('profile', 'setting-icon')}
       <span><strong class="card-title">${title}</strong>${boundText(values, `profile-${id}`, 'card-meta')}</span>`,
     'setting-card system-profile', `${pressed(state, `profile:${id}`)} ${state.profile === id ? 'data-initial-focus' : ''}`,
-  )) + '<p class="panel-note">Guest activity clears when the session ends or the preview reloads.</p>',
+  )) + (state.profile === 'kids' ? '' : actions(actionButton('kids-apps', 'edit', 'Choose Kids apps', 'kids')))
+    + '<p class="panel-note">Guest activity clears when the session ends or the preview reloads. Kids apps and leaving Kids need the parental PIN.</p>',
   { width: 'wide-panel' });
 }
 
@@ -134,10 +174,12 @@ function animationGroup(state) {
 
 function display(state, values, includeAudio) {
   return detail(includeAudio ? 'Display & Sound' : 'Display', 'display',
-    optionGroup('Theme', choice(state, 'theme', 'midnight', 'Midnight'), choice(state, 'theme', 'dusk', 'Dusk'))
+    optionGroup('Theme', choice(state, 'theme', 'control', 'Control'), choice(state, 'theme', 'midnight', 'Classic'), choice(state, 'theme', 'dusk', 'Classic Dusk'))
     + optionGroup('Display mode', choice(state, 'displayMode', 'standard', 'Standard'), choice(state, 'displayMode', 'cinema', 'Cinema'))
     + animationGroup(state)
-    + (includeAudio ? volumeControls(state, values) : ''), { width: 'wide-panel' });
+    + (state.prefs ? accentGroup(state) + backgroundGroup(state) + brightnessGroup(state) : '')
+    + (includeAudio ? volumeControls(state, values) : '')
+    + (includeAudio && state.prefs ? soundExtras(state) : ''), { width: 'guide-panel', kind: 'display-panel' });
 }
 
 function wireless(id, state, values) {
@@ -151,7 +193,56 @@ function wireless(id, state, values) {
       : toggle(state, 'bluetoothEnabled', 'Bluetooth', 'bluetooth'))}`);
 }
 
+const guideColors = { red: '#ff6b6b', green: '#7ee081', yellow: '#f5d76e', blue: '#6fa8ff' };
+
+// The Remote guide: every remote button, the keyboard keys that do the same, and what it does.
+// It reads the active keymap, so a TV maker's remapping shows here too.
+function guideEntries(keymap) {
+  const all = keymap.list();
+  const arrows = all.filter(({ id }) => ['up', 'down', 'left', 'right'].includes(id));
+  const entries = [{
+    id: 'arrows', label: 'Arrows', does: 'Move focus',
+    keys: arrows.every(({ keys }) => keys.length === 1 && keys[0].startsWith('Arrow')) ? ['↑ ↓ ← →']
+      : arrows.flatMap(({ keys }) => displayKeys(keys)),
+  }];
+  for (const action of all) {
+    if (arrows.includes(action)) continue;
+    let does = action.does;
+    if (action.group === 'color') {
+      const target = keymap.shortcuts[action.id];
+      const app = target && (getApp(target) ?? getStoreApp(target));
+      does = app ? `Opens ${app.name}` : 'Not set';
+    }
+    const keys = action.id === 'digit' ? ['0–9'] : displayKeys(action.keys);
+    entries.push({ id: action.id, label: action.label, does, keys, color: guideColors[action.id] });
+  }
+  return entries;
+}
+
+function remoteGuide() {
+  const keymap = currentKeymap();
+  const entries = guideEntries(keymap);
+  const items = entries.map(({ id, label, does, keys, color }) => `<li class="guide-item" data-guide-action="${id}">
+      <span class="guide-button"${color ? ` style="--guide-color:${color}"` : ''}>${color ? '<i aria-hidden="true"></i>' : ''}${escapeHTML(label)}</span>
+      <span class="guide-keys">${keys.length ? keys.slice(0, 3).map((key) => `<kbd>${escapeHTML(key)}</kbd>`).join('')
+        : '<span class="guide-remote-only">Remote button</span>'}</span>
+      <span class="guide-does">${escapeHTML(does)}</span>
+    </li>`).join('');
+  const source = keymap.custom
+    ? `Keymap: ${escapeHTML(keymap.name || 'Custom')} · ${escapeHTML(keymap.source)}`
+    : 'Default keymap. TV makers can remap buttons with configs/keymap.json (see docs/REMOTE.md).';
+  const problems = keymap.problems.length
+    ? `<p class="panel-note guide-problems" role="status">${keymap.problems.slice(0, 3).map(escapeHTML).join(' ')}</p>` : '';
+  return detail('Remote guide', 'remote', `
+    <p class="panel-copy guide-intro">Press <kbd>Home</kbd> or <kbd>H</kbd> on any screen to come back to the start. Keyboard keys are listed next to each button.</p>
+    <ul class="remote-guide" aria-label="Remote buttons">${items}</ul>
+    <p class="panel-note guide-source" data-keymap-source>${source}</p>${problems}
+    ${actions(actionButton('close', 'done', 'Done', 'check', true, 'data-initial-focus'),
+      actionButton('control', 'settings', 'All settings', 'settings'))}`, { width: 'guide-panel', kind: 'guide' });
+}
+
 function settings(id, state, values) {
+  if (id === 'controllers' || id === 'remote-guide') return remoteGuide();
   if (id === 'network' || id === 'bluetooth') return wireless(id, state, values);
   if (id === 'display' || id === 'display-sound') return display(state, values, id === 'display-sound');
 
@@ -161,23 +252,49 @@ function settings(id, state, values) {
       ${actions(toggle(state, 'largeText', 'Larger text', ''),
         toggle(state, 'reducedMotion', 'Reduced motion', ''),
         toggle(state, 'highContrast', 'High contrast', ''))}
-      ${animationGroup(state)}`, { width: 'wide-panel' });
+      ${state.prefs ? accessibilityExtras(state) : ''}
+      ${animationGroup(state)}`, { width: 'guide-panel' });
+  }
+  if (id === 'bedtime') return bedtimePanel(state);
+  if (id === 'remote') {
+    return detail('Remote', 'cursor', `
+      <p class="panel-copy">Web pages you open from Control OS, such as Conake and the Browser app, show a cursor. Arrows move it and speed up while held, <kbd>OK</kbd> clicks, and holding <kbd>OK</kbd> switches to Scroll mode, where the arrows scroll the page. Press <kbd>OK</kbd> or <kbd>Back</kbd> to leave Scroll mode. On sites that use the arrow keys themselves, such as video players, press <kbd>Menu</kbd> or <kbd>C</kbd> to turn the cursor off and on. With the on-screen keyboard on, pressing <kbd>OK</kbd> on a text field opens a TV keyboard: arrows pick a key, <kbd>OK</kbd> types it, and <kbd>Back</kbd> closes it. Typing on a real keyboard hides it.</p>
+      ${actions(toggle(state, 'cursorEnabled', 'Cursor on web pages', 'cursor'), toggle(state, 'cursorKeyboard', 'On-screen keyboard', 'keyboard'))}
+      ${optionGroup('Cursor speed', choice(state, 'cursorSpeed', 'slow', 'Slow'), choice(state, 'cursorSpeed', 'normal', 'Normal'),
+        choice(state, 'cursorSpeed', 'fast', 'Fast'))}
+      ${optionGroup('Hold OK to scroll', choice(state, 'cursorHold', '400', '0.4 s'), choice(state, 'cursorHold', '600', '0.6 s'),
+        choice(state, 'cursorHold', '800', '0.8 s'), choice(state, 'cursorHold', '1000', '1 s'))}
+      ${state.prefs ? remoteExtras(state) : ''}
+      <p class="panel-note">The cursor follows Animations (${escapeHTML({ full: 'Full', reduced: 'Reduced', off: 'Off' }[state.settings.animations])}): Off scrolls a step at a time. Changes apply to the next page you open.</p>
+      ${actions(actionButton('cursor-try', 'try', 'Try the cursor', 'cursor', true, 'data-initial-focus'),
+        actionButton('close', 'done', 'Done', 'check'))}`,
+    { width: 'guide-panel' });
+  }
+  if (id === 'home-screen' && state.prefs) return homeScreenPanel(state);
+  if (id === 'power-saving' && state.prefs) return powerSavingPanel(state);
+  if (id === 'screensaver') {
+    return detail('Screensaver', 'robot', `
+      <p class="panel-copy">After a while with no remote presses, the robot core drifts across the screen with the clock, so a still picture never sits on the panel. Any button wakes it. With animations Reduced or Off it stays still.</p>
+      ${optionGroup('Start after', choice(state, 'screensaver', 'off', 'Off'), choice(state, 'screensaver', '2', '2 min'),
+        choice(state, 'screensaver', '5', '5 min'), choice(state, 'screensaver', '10', '10 min'))}
+      ${state.prefs ? saverExtras(state) : ''}
+      ${actions(actionButton('screensaver-preview', 'preview', 'Preview', 'robot'), actionButton('close', 'done', 'Done', 'check'))}`,
+    { width: 'wide-panel' });
   }
   if (id === 'about') {
     return detail('About Control OS', 'info', `
-      <div class="about"><span class="brand-mark">${icon('brand')}</span>
-        <strong>Control OS</strong><p>Version 0.3.0 Development Preview</p>
-      </div>`);
+      <div class="about"><span class="about-logo" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</span>
+        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.7.4 Development Preview</p>
+        <p class="about-credit">© 2026 Conake Studios. All rights reserved.</p>
+        <p class="about-credit">Control TV design by Conake Studio</p>
+      </div>
+      ${actions(actionButton('whats-new', '0.7.4', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
   }
 
   const item = settingsCategories.find(({ id: key }) => key === id);
   if (!item) return detail('Settings', 'settings', actions(actionButton('section', 'settings', 'Open Settings', 'chevron-right')));
 
   const help = {
-    controllers: {
-      message: 'Use the arrow keys to move, Enter to select, and Escape or Backspace to go back.',
-      buttons: [actionButton('quick', 'quick', 'Open Control Center', 'quick')],
-    },
     'app-management': {
       message: 'The launcher lists the apps included with Control OS and apps you install from the App Store.',
       buttons: [actionButton('section', 'apps', 'Browse apps', 'apps'), actionButton('app', 'app-store', 'Open App Store', 'store')],
@@ -187,12 +304,12 @@ function settings(id, state, values) {
       buttons: [actionButton('app', 'app-files', 'Open Files', 'folder')],
     },
     privacy: {
-      message: 'Main Profile activity is saved in this browser. Guest activity resets with the session.',
-      buttons: [actionButton('profile', 'profile', 'Open profiles', 'profile')],
+      message: 'Main Profile activity is saved in this browser. Guest activity resets with the session. Clear recently used empties the Continue row on Home: recent apps, titles in progress, and resume positions. Favorites stay pinned.',
+      buttons: [actionButton('clear-recent', 'recent', 'Clear recently used', 'trash', true), actionButton('profile', 'profile', 'Open profiles', 'profile')],
     },
     system: {
-      message: 'The clock follows your device’s local time.',
-      buttons: [actionButton('control', 'sleep', 'Sleep timer', 'clock'), actionButton('control', 'power', 'Power', 'power')],
+      message: 'The clock follows your device’s local time. Easter eggs adds a few small surprises, such as asking Calculator or Search what 9 + 10 is.',
+      buttons: [toggle(state, 'easterEggs', 'Easter eggs', 'robot'), actionButton('control', 'sleep', 'Sleep timer', 'clock'), actionButton('control', 'power', 'Power', 'power')],
     },
   }[id];
   return detail(item.title, item.icon, `<p class="panel-copy">${help?.message ?? item.description}</p>
@@ -202,8 +319,9 @@ function settings(id, state, values) {
 function sleep(values) {
   return detail('Sleep timer', 'clock', `<p class="panel-copy">The preview enters standby when the timer ends.</p>
     <p class="panel-note">${boundText(values, 'timer')}</p>
-    ${actions(...[15, 30, 60].map((minutes) => actionButton('set-sleep', minutes, `${minutes} min`, 'clock')),
-      actionButton('set-sleep', 'off', 'Turn off'))}`, { width: 'wide-panel' });
+    ${actions(...[15, 30, 60, 90].map((minutes) => actionButton('set-sleep', minutes, `${minutes} min`, 'clock')))}
+    ${actions(actionButton('set-sleep', 'off', 'Turn off', 'close'))}
+    <p class="panel-note">A notification appears one minute before standby.</p>`, { width: 'wide-panel' });
 }
 
 function power() {
@@ -225,7 +343,7 @@ function power() {
 function standby(id) {
   const off = id === 'off';
   return `<section class="panel standby-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
-    <span class="brand-mark">${icon('brand')}</span>
+    <span class="brand-mark standby-mark">${logoMark()}</span>
     <h2 id="panel-title">${off ? 'Powered off' : 'Standby'}</h2>
     <p>${off ? 'Control OS is powered off in this preview.' : 'The preview is sleeping.'} Press Enter or Back to ${off ? 'turn it on' : 'wake it'}.</p>
     ${actions(actionButton('close', 'wake', off ? 'Turn on' : 'Wake', 'power', true))}
@@ -251,11 +369,99 @@ function sourceConfirmation(id, state, values) {
       actionButton('close', 'cancel', 'Cancel'))}`);
 }
 
+const pinCopy = {
+  unlock: ['Enter PIN', 'This app is locked by parental controls.'],
+  settings: ['Enter PIN', 'Enter the parental controls PIN to change its settings.'],
+  create: ['Choose a PIN', 'Choose a 4-digit PIN. You will need it to open locked apps.'],
+  confirm: ['Confirm PIN', 'Enter the same 4 digits again.'],
+};
+
+// The PIN pad: number keys on the remote type digits, or use the on-screen pad.
+function pinPad(mode, state) {
+  const [title, copy] = pinCopy[mode] ?? pinCopy.unlock;
+  const target = mode === 'unlock' && state.pinTarget ? `<p class="pin-target">${icon('lock')}<span>${escapeHTML(state.pinTarget)}</span></p>` : '';
+  const key = (id, label, extra = '') => button('pin-key', id, label, `pin-key${extra}`, id === '5' ? 'data-initial-focus' : '');
+  const rows = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']].map((row) =>
+    `<div class="pin-row" data-focus-row>${row.map((digit) => key(digit, digit)).join('')}</div>`).join('');
+  return detail(title, 'lock', `${target}
+    <p class="panel-copy pin-copy">${copy}</p>
+    <div class="pin-dots" data-pin-dots aria-label="0 of 4 digits entered" role="img">${'<span></span>'.repeat(4)}</div>
+    <p class="pin-error" data-pin-error role="alert"></p>
+    <div class="pin-pad">${rows}
+      <div class="pin-row" data-focus-row>${key('clear', 'Clear', ' pin-key-text')}${key('0', '0')}${key('delete', `${icon('back')}<span class="sr-only">Delete</span>`, ' pin-key-text')}</div>
+    </div>
+    <p class="panel-note pin-note">Number buttons on the remote type the PIN too.</p>`, { kind: 'pin-panel' });
+}
+
+function lockToggle(id, title, glyph, on) {
+  return actionButton('parental-toggle', id, title, glyph, false, `aria-pressed="${on}"`);
+}
+
+function parentalPanel(state) {
+  const config = state.parental;
+  const note = '<p class="panel-note parental-note">This is a convenience lock to keep casual hands out. It is not security: the PIN is kept in this browser, so anyone with access to the device’s files or site data can remove it.</p>';
+  if (!config.hash) {
+    return detail('Parental controls', 'lock', `
+      <p class="panel-copy">Set a 4-digit PIN, then choose which apps need it. The App Store and Terminal are locked by default. Once you enter the PIN, locked apps stay open until you press Home or the TV goes to standby.</p>
+      ${actions(actionButton('parental-setup', 'create', 'Set up a PIN', 'lock', true, 'data-initial-focus'), actionButton('close', 'done', 'Not now'))}
+      ${note}`, { width: 'wide-panel' });
+  }
+  const lockable = listApps().filter(({ id }) => !['app-settings', 'app-store', 'store-terminal'].includes(id));
+  const rows = [];
+  for (let index = 0; index < lockable.length; index += 4) {
+    rows.push(`<div class="action-row parental-apps" data-focus-row>${lockable.slice(index, index + 4)
+      .map((app) => lockToggle(app.id, app.name, app.icon, config.apps.includes(app.id))).join('')}</div>`);
+  }
+  return detail('Parental controls', 'lock', `
+    <p class="panel-copy">Locked apps ask for the PIN. Entering it unlocks them until you press Home or the TV goes to standby.</p>
+    <section class="system-option-group" aria-label="Always ask for the PIN"><h3>System</h3>
+      <div class="action-row" data-focus-row>${lockToggle('store', 'App Store', 'store', config.store)}${lockToggle('terminal', 'Terminal', 'terminal', config.terminal)}</div>
+    </section>
+    <section class="system-option-group" aria-label="Lock apps"><h3>Apps</h3>
+      <div class="parental-grid">${rows.join('')}</div>
+    </section>
+    ${kidsTimeGroup(state)}
+    ${actions(actionButton('parental-change', 'change', 'Change PIN', 'refresh'), actionButton('parental-off', 'off', 'Turn off', 'close'),
+      actionButton('close', 'done', 'Done', 'check', true))}
+    ${note}`, { width: 'guide-panel', kind: 'parental-panel' });
+}
+
+// Menu on a tile: Open, Pin or Unpin, and Move left or right in Favorites.
+function tileOptions(id, state) {
+  const tile = state.tile;
+  if (!tile) return detail('Options', 'apps', actions(actionButton('close', 'done', 'Done', 'check', true)));
+  const pinned = state.activity.pinned;
+  const index = pinned.indexOf(id);
+  const name = tile.item.name ?? tile.item.title;
+  const disabled = (off) => (off ? 'disabled aria-disabled="true"' : '');
+  return detail(name, tile.kind === 'app' ? tile.item.icon : 'media', `
+    <p class="panel-copy">${escapeHTML(tile.kind === 'app' ? tile.item.description ?? '' : tile.item.meta ?? '')}</p>
+    ${actions(
+      actionButton('tile-open', id, 'Open', 'play', true, 'data-initial-focus'),
+      actionButton('pin-toggle', id, index >= 0 ? 'Unpin from Home' : 'Pin to Home', 'pin', false, `aria-pressed="${index >= 0}"`),
+    )}
+    ${tile.kind === 'app' && state.profile !== 'kids' && state.prefs ? actions(
+      actionButton('folder-pick', id, 'Move to folder', 'folder'),
+    ) : ''}
+    ${index >= 0 ? actions(
+      actionButton('pin-move', `left:${id}`, 'Move left', 'chevron-left', false, disabled(index === 0)),
+      actionButton('pin-move', `right:${id}`, 'Move right', 'chevron-right', false, disabled(index === pinned.length - 1)),
+    ) : ''}
+    <p class="panel-note">${index >= 0 ? `Position ${index + 1} of ${pinned.length} in Favorites.` : 'Pinned tiles appear in Favorites on Home.'}</p>`);
+}
+
 export function renderSystemPanel(entry, state) {
   const values = labelsFor(state);
   const { type, id } = entry;
   const render = {
-    quick: () => center(values),
+    quick: () => (state.prefs ? quickPanel(state, values) : center(values)),
+    notifications: () => notificationCenter(state.notifications ?? []),
+    folder: () => folderPanel(state.prefs.folders.find(({ id: folderId }) => folderId === id)),
+    'folder-new': () => newFolderPanel(state.prefs),
+    'folder-move': () => moveToFolderPanel(id, state.prefs),
+    'kids-apps': () => kidsAppsPanel(state.kidsApps ?? [], state.allApps),
+    'whats-new': whatsNewPanel,
+    'kids-timeup': kidsTimeUpPanel,
     profile: () => account(state, values),
     setting: () => settings(id, state, values),
     sleep: () => sleep(values),
@@ -264,6 +470,9 @@ export function renderSystemPanel(entry, state) {
     input: () => sourceConfirmation(id, state, values),
     'input-switcher': () => sourcePicker(state, values),
     control: () => id === 'display' ? display(state, values, false) : audio(state, values),
+    pin: () => pinPad(id, state),
+    parental: () => parentalPanel(state),
+    tile: () => tileOptions(id, state),
   }[type];
   return render?.();
 }
@@ -282,5 +491,9 @@ export function syncSystemPanel(panelNode, _entry, state) {
   }
   for (const meter of panelNode.querySelectorAll('[data-system-meter]')) {
     if (meter.value !== state.settings.volume) meter.value = state.settings.volume;
+  }
+  for (const meter of panelNode.querySelectorAll('[data-pref-meter]')) {
+    const value = state.prefs?.[meter.dataset.prefMeter];
+    if (Number.isFinite(value) && meter.value !== value) meter.value = value;
   }
 }

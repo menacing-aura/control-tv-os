@@ -1,0 +1,4 @@
+#!/bin/sh
+# The Control OS Home button: close streaming and Browser windows and return to Control OS.
+# See control-os-home(1).
+exec /usr/share/control-os/scripts/control-os-home.sh "$@"

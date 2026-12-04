@@ -18,6 +18,7 @@
 #   CONTROL_UI_PORT         port for the interface (default 8000; the next free port is used when it is busy)
 #   CONTROL_BRIDGE_PORT     port for the launch bridge (default 8787; same fallback)
 #   CONTROL_NO_BRIDGE       1 runs without the bridge; streaming apps then open in a browser window
+#   CONTROL_KEYMAP          a keymap.json to use instead of /etc/control-os/keymap.json (docs/OEM-INTEGRATION.md)
 #   CONTROL_BROWSER, CONTROL_BROWSER_FLAGS, CONTROL_LAUNCH_DRY_RUN   as in control-launch.sh
 set -euo pipefail
 
@@ -140,6 +141,8 @@ fi
 
 url="http://127.0.0.1:$ui_port/"
 ((use_bridge)) && url+="?bridge=$bridge_port"
+# A TV maker's keymap (docs/OEM-INTEGRATION.md): the interface asks the bridge for it at GET /keymap.
+((use_bridge)) && keymap_file "$root" >/dev/null && url+="&keymap=1"
 
 server=(python3 -m http.server "$ui_port" --bind 127.0.0.1 --directory "$root/ui")
 bridge=(python3 "$here/launch-bridge.py" --port "$bridge_port")
@@ -168,6 +171,7 @@ log=$logs/session.log
 : >"$log"
 exec 3>>"$log"
 
+run=$(run_dir)
 pids=()
 browser_pid=
 exit_status=0
@@ -198,6 +202,7 @@ cleanup() {
   done
   for pid in "${pids[@]}"; do signal_child KILL "$pid"; done
   wait 2>/dev/null || true
+  rm -f -- "$run/bridge.port"
   echo "control-os: stopped" >&3
 }
 trap cleanup EXIT
@@ -211,6 +216,9 @@ pids+=("$SPAWNED")
 if ((use_bridge)); then
   spawn "${bridge[@]}"
   pids+=("$SPAWNED")
+  # control-os-home (the Home hotkey) finds the bridge here.
+  mkdir -p -- "$run"
+  printf '%s\n' "$bridge_port" >"$run/bridge.port"
 fi
 
 # Wait up to five seconds for the interface (and the bridge) to answer.

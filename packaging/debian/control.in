@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: menacing-aura <320008532+menacing-aura@users.noreply.github.com>
 Installed-Size: @INSTALLED_SIZE@
 Depends: python3
-Recommends: google-chrome-stable | chromium | chromium-browser
+Recommends: google-chrome-stable | chromium | chromium-browser, xdotool | wmctrl, xterm | x-terminal-emulator
 Suggests: openbox, libnotify-bin
 Section: video
 Priority: optional
@@ -16,6 +16,9 @@ Description: remote-first TV interface for media, apps, and streaming
  .
  The package runs the interface from a local web server on 127.0.0.1 in a
  Chromium or Google Chrome kiosk window, with a small local launch bridge
- that opens YouTube and Netflix full screen. It adds an application menu
- entry and a "Control OS" session that can be chosen at the login screen.
- Netflix needs Google Chrome, which includes Widevine DRM.
+ that opens streaming apps such as YouTube, Netflix, Twitch, and Plex full
+ screen. It adds an application menu entry and a "Control OS" session that
+ can be chosen at the login screen; with openbox, the remote's Home button
+ returns to Control OS from any app. Netflix, Spotify, Prime Video, and
+ Disney+ need Google Chrome, which includes Widevine DRM. The Terminal app
+ opens the system's terminal emulator full screen and needs a keyboard.

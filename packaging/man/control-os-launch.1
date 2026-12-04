@@ -1,4 +1,4 @@
-.TH CONTROL-OS-LAUNCH 1 "December 2026" "control-os 0.3.0" "User Commands"
+.TH CONTROL-OS-LAUNCH 1 "December 2026" "control-os 0.7.4" "User Commands"
 .SH NAME
 control-os-launch \- open a Control OS streaming app full screen
 .SH SYNOPSIS
@@ -7,15 +7,24 @@ control-os-launch \- open a Control OS streaming app full screen
 .SH DESCRIPTION
 .B control-os-launch
 opens one streaming app, such as
-.B store-youtube
-or
+.BR store-youtube ,
 .BR store-netflix ,
+.BR store-twitch ,
+.BR store-spotify ,
+.BR store-prime-video ,
+.BR store-disney-plus ,
+.BR store-hulu ,
+.BR store-retrocrush ,
+.BR store-khan-academy ,
+or
+.BR store-plex ,
 full screen in Chromium or Google Chrome. Only apps listed in
 .I /usr/share/control-os/configs/apps.json
 can be opened. Each app keeps its own browser profile, so sign-ins persist.
-Netflix needs Google Chrome, which includes Widevine DRM.
+Netflix, Spotify, Prime Video, Disney+, Hulu, Kanopy, Fubo, Sling TV, Philo, and CuriosityStream need Google Chrome, which includes Widevine DRM.
 .PP
-Close the app with Ctrl+Shift+Q or Alt+F4 to return to Control OS.
+Close the app with Ctrl+Shift+Q or Alt+F4, or press Home in the Control OS login session, to
+return to Control OS.
 .SH ENVIRONMENT
 .TP
 .B CONTROL_BROWSER
@@ -30,4 +39,5 @@ Another apps.json to read.
 .B CONTROL_LAUNCH_DRY_RUN=1
 Print the browser command instead of running it.
 .SH SEE ALSO
-.BR control-os (1)
+.BR control-os (1),
+.BR control-os-home (1)

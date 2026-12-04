@@ -99,3 +99,81 @@ print_command() {
   printf '%q ' "$@"
   printf '\n'
 }
+
+# run_dir: per-user runtime state shared by the session, the launch scripts, and control-os-home.
+# It holds <name>.pid files for the app windows Control OS started and bridge.port for the bridge.
+run_dir() {
+  printf '%s/run\n' "$(data_dir)"
+}
+
+# record_window <name> <profile>
+# Records the calling script's pid (which becomes the browser's pid after exec) and its profile, so
+# control-os-home can close the windows Control OS opened, and only those.
+record_window() {
+  local dir
+  dir=$(run_dir)
+  mkdir -p -- "$dir" 2>/dev/null || return 0
+  printf '%s %s\n' "$$" "$2" >"$dir/$1.pid" 2>/dev/null || true
+}
+
+# keymap_file <root>: the first keymap override that exists, in the order the launch bridge reads them:
+# $CONTROL_KEYMAP, /etc/control-os/keymap.json, ~/.config/control-os/keymap.json, <root>/configs/keymap.json.
+keymap_file() {
+  local candidate
+  for candidate in "${CONTROL_KEYMAP:-}" /etc/control-os/keymap.json \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/control-os/keymap.json" "$1/configs/keymap.json"; do
+    if [[ -n $candidate && -f $candidate && -r $candidate ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# cursor_flags <root>
+# Sets CURSOR_FLAGS to load the remote cursor extension (extensions/remote-cursor) into the window:
+# arrows move a pointer, OK clicks, holding OK switches to Scroll mode, Menu or C turns it off.
+# The extension is copied beside the browser profiles (snap and flatpak Chromium cannot read
+# /usr/share), with a config.js written from Settings › Remote (<data_dir>/cursor.json, saved by the
+# launch bridge). CONTROL_CURSOR=0, or the cursor turned off in Settings › Remote, leaves it out.
+# Google Chrome 137 and later ignore --load-extension unless the DisableLoadExtensionCommandLineSwitch
+# feature is turned off, so that flag is added too; Chromium honours --load-extension as is.
+cursor_flags() {
+  local root=$1 source dest prefs config
+  CURSOR_FLAGS=()
+  [[ ${CONTROL_CURSOR:-1} == 0 ]] && return 0
+  source="$root/extensions/remote-cursor"
+  [[ -f $source/manifest.json && -f $source/cursor.js ]] || return 0
+  prefs="$(data_dir)/cursor.json"
+  config=$(python3 - "$prefs" <<'PY'
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as handle:
+        saved = json.load(handle)
+except (OSError, ValueError):
+    saved = {}
+if not isinstance(saved, dict):
+    saved = {}
+hold = saved.get("hold")
+values = {
+    "enabled": saved.get("enabled") is not False,
+    "speed": saved.get("speed") if saved.get("speed") in ("slow", "normal", "fast") else "normal",
+    "hold": hold if isinstance(hold, int) and not isinstance(hold, bool) and 300 <= hold <= 1500 else 600,
+    "motion": saved.get("motion") if saved.get("motion") in ("full", "reduced", "off") else "full",
+    "keyboard": saved.get("keyboard") is not False,
+}
+print(json.dumps(values))
+PY
+) || config='{"enabled": true, "speed": "normal", "hold": 600, "motion": "full", "keyboard": true}'
+  [[ $config == *'"enabled": false'* ]] && return 0
+  dest="$(dirname -- "$(profile_dir x)")/../extensions/remote-cursor"
+  dest=$(realpath -m -- "$dest")
+  if ! dry_run; then
+    mkdir -p -- "$dest" || return 0
+    cp -fL -- "$source/manifest.json" "$source/cursor.js" "$dest/" || return 0
+    printf '// Written by Control OS from Settings › Remote.\nwindow.__controlCursorConfig = %s;\n' "$config" >"$dest/config.js" || return 0
+  fi
+  CURSOR_FLAGS=("--load-extension=$dest")
+  [[ $BROWSER_KIND == chrome ]] && CURSOR_FLAGS+=(--disable-features=DisableLoadExtensionCommandLineSwitch)
+  return 0
+}
