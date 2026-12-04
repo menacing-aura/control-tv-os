@@ -69,9 +69,14 @@ export const settingsCategories = [
   { id: 'hub:backup', title: 'Backup & Restore', description: 'Save your whole setup and bring it back.', icon: 'download' },
   { id: 'hub:updates', title: 'System updates', description: 'Check, download, install, and roll back updates.', icon: 'download' },
   { id: 'hub:storage-manager', title: 'Storage Manager', description: 'What uses space, and cleaning caches and downloads.', icon: 'storage' },
+  { id: 'hub:files', title: 'File Manager', description: 'USB drives, Downloads, your media, and network storage.', icon: 'folder' },
+  { id: 'hub:shares', title: 'Network shares', description: 'Connect to Windows, Mac, and NAS shares (SMB and NFS).', icon: 'globe' },
+  { id: 'hub:game', title: 'Game Mode', description: 'Lowest latency, controller navigation, and an FPS overlay.', icon: 'gamepad' },
+  { id: 'hub:accessibility-center', title: 'Accessibility Center', description: 'Captions, text size, screen reader, contrast, and color filters.', icon: 'accessibility' },
+  { id: 'hub:developer', title: 'Developer Mode', description: 'Debug overlay, logs, performance stats, and sideloaded web apps.', icon: 'terminal' },
   { id: 'hub:android', title: 'Android apps', description: 'Install and open Android apps where this TV supports them.', icon: 'apps' },
   { id: 'about', title: 'About Control OS', description: 'Control OS version information.', icon: 'info' },
 ];
 
 // Settings a Kids profile keeps (0.7.0).
-export const kidsSettings = Object.freeze(['display-sound', 'accessibility', 'screensaver', 'bedtime', 'about']);
+export const kidsSettings = Object.freeze(['display-sound', 'accessibility', 'hub:accessibility-center', 'screensaver', 'bedtime', 'about']);

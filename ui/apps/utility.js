@@ -66,6 +66,7 @@ function filesPage() {
     <div class="action-row" data-focus-row>
       ${actionButton('media-picker', 'files', 'Choose files', 'folder', true)}
       ${actionButton('app', 'app-media', 'Open Media', 'media')}
+      ${actionButton('hub-open', 'files', 'File Manager: drives and shares', 'folder')}
     </div>
   </section>`;
 }

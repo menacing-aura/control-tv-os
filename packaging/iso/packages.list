@@ -121,3 +121,15 @@ iputils-ping
 
 # 0.8.2: HDMI-CEC (TV power, the TV remote, switching HDMI devices)
 cec-utils
+
+# 0.8.5: File Manager and network shares (gio mount for SMB and NFS, share discovery), Game Mode
+# (xrandr/xset, pgrep), and the Accessibility Center's screen reader voice
+gvfs
+gvfs-backends
+gvfs-fuse
+libglib2.0-bin
+avahi-utils
+avahi-daemon
+nfs-common
+procps
+espeak-ng

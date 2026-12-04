@@ -93,3 +93,16 @@
 .hub-notes { max-block-size: 14rem; overflow: auto; margin: 0; padding: 0.7rem; white-space: pre-wrap; font: 0.85rem/1.4 ui-monospace, monospace;
   background: rgb(8 16 25 / 0.6); border: 1px solid rgb(62 232 255 / 0.18); border-radius: 0.5rem; }
 .hub-disk { display: grid; gap: 0.3rem; }
+/* 0.8.5 */
+:root[data-text-scale] { font-size: calc(clamp(14px, 1.25vw, 48px) * var(--text-scale, 1)); }
+:root[data-game-mode] *, :root[data-game-mode] *::before, :root[data-game-mode] *::after { backdrop-filter: none !important; }
+:root[data-game-mode] .home-bg, :root[data-game-mode] .boot-scan { animation: none !important; }
+.stats-overlay { position: fixed; inset-block-start: 0.8rem; inset-inline-end: 0.8rem; z-index: 2147483000; display: grid; gap: 0.15rem; margin: 0;
+  padding: 0.55rem 0.8rem; min-inline-size: 13rem; max-inline-size: 30rem; pointer-events: none; font: 0.78rem/1.35 ui-monospace, monospace; color: #d9fbff;
+  background: rgb(2 8 14 / 0.82); border: 1px solid rgb(62 232 255 / 0.4); border-radius: 0.5rem; }
+.stats-overlay div { display: flex; justify-content: space-between; gap: 1rem; }
+.stats-overlay dt { opacity: 0.65; } .stats-overlay dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
+.stats-overlay div:first-child dd { color: #6bff9e; font-size: 1.1rem; font-weight: 700; }
+.caption-sample { display: inline-block; }
+.hub-log { max-block-size: 22rem; }
+.hub-log:focus { outline: 3px solid var(--accent, #38e1ff); }

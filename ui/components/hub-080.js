@@ -3,6 +3,7 @@
 import { escapeHTML } from './markup.js';
 import { fileUrl, field, hubButton, hubCard, note, onDevice, row, stat, sys, unavailable } from '../core/hub.js';
 import { examples, parseCommand } from '../core/voice-commands.js';
+import { readA11y, subtitleFor } from '../core/a11y.js';
 
 const deviceOnly = (what) => unavailable(`${what} works on a Control Room TV OS device. This preview runs in a web browser, so it cannot reach the TV's hardware.`);
 const checking = note('Checking this TV…');
@@ -183,6 +184,12 @@ export function runVoiceCommand(text, host) {
     case 'pip': host.togglePip?.(); return 'Picture-in-picture';
     case 'split': host.close?.(); host.openHub?.('split'); return 'Split screen';
     case 'media': host.mediaKey('playPause'); return 'Paused';
+    case 'game': host.setGameMode?.(intent.value); return intent.value ? 'Game Mode on' : 'Game Mode off';
+    case 'overlay': return host.toggleOverlay?.() === 'off' ? 'Performance overlay off' : 'Performance overlay on';
+    case 'panel':
+      if (host.isKids?.() && intent.id !== 'accessibility-center') return 'Not on the Kids profile';
+      host.close?.(); host.openHub?.(intent.id); return { files: 'File Manager', shares: 'Network shares', game: 'Game Mode',
+      'accessibility-center': 'Accessibility Center', developer: 'Developer Mode' }[intent.id];
     default: return `Sorry, I did not understand “${intent.text}”. Try “open YouTube” or “volume 30”.`;
   }
 }
@@ -197,7 +204,9 @@ export const viewer = {
     if (!file) return note('No file chosen.');
     const url = fileUrl(file.path);
     if (!url) return deviceOnly('Opening files');
-    const media = file.kind === 'video' ? `<video class="hub-media" src="${escapeHTML(url)}" controls autoplay data-focus></video>`
+    const track = ctx.data.subtitle?.file === file.path && readA11y().showCaptions
+      ? `<track kind="subtitles" label="${escapeHTML(ctx.data.subtitle.name)}" src="${escapeHTML(ctx.data.subtitle.url)}" default>` : '';
+    const media = file.kind === 'video' ? `<video class="hub-media" src="${escapeHTML(url)}" controls autoplay data-focus>${track}</video>`
       : file.kind === 'audio' ? `<audio class="hub-audio" src="${escapeHTML(url)}" controls autoplay data-focus></audio>`
         : file.kind === 'image' ? `<img class="hub-media" src="${escapeHTML(url)}" alt="${escapeHTML(file.name)}">`
           : note('Control Room TV OS can play videos and music and show pictures. This kind of file cannot be opened on the TV.');
@@ -215,5 +224,21 @@ export const viewer = {
     },
   },
 };
+
+// 0.8.5: captions from a subtitle file next to the video (same name, .vtt or .srt), styled in the Accessibility
+// Center. Added to the playing <video> without restarting it; kept for when the viewer is drawn again.
+export async function attachCaptions(ctx) {
+  const { file } = ctx.data;
+  if (file?.kind !== 'video' || !ctx.onDevice || !readA11y().showCaptions) return;
+  const found = ctx.data.subtitle?.file === file.path ? ctx.data.subtitle : await subtitleFor(file.path, { sys, fileUrl });
+  if (!found || ctx.data.file?.path !== file.path) return;
+  ctx.set({ subtitle: { ...found, file: file.path } });
+  const video = ctx.root()?.querySelector('video');
+  if (!video || video.querySelector('track')) return;
+  const track = document.createElement('track');
+  Object.assign(track, { kind: 'subtitles', label: found.name, src: found.url, default: true });
+  video.append(track);
+  if (video.textTracks[0]) video.textTracks[0].mode = 'showing';
+}
 
 export const features080 = [android, phoneRemote, voice, viewer];

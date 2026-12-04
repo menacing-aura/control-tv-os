@@ -27,13 +27,17 @@ import { todayRow } from '../components/v074-panels.js';
 import { inputs, kidsSettings, sections } from './catalog.js';
 import { createRemote } from './remote.js';
 import { createHub, fileUrl, onDevice, sys } from '../core/hub.js';
-import { createRemoteListener, features080, runVoiceCommand } from '../components/hub-080.js';
+import { attachCaptions, createRemoteListener, features080, runVoiceCommand } from '../components/hub-080.js';
 import { features081 } from '../components/hub-081.js';
 import { createHdmiWatcher, features082 } from '../components/hub-082.js';
 import { createPip } from '../core/pip.js';
 import { features083, readAmbient } from '../components/hub-083.js';
 import { createPeople, recommend } from '../core/people.js';
 import { features084, guestLength, runSync, syncAutoKey } from '../components/hub-084.js';
+import { features085, gameModeKey } from '../components/hub-085.js';
+import { applyA11y, speakWith } from '../core/a11y.js';
+import { createGamepad } from '../core/gamepad.js';
+import { createStatsOverlay } from '../core/devtools.js';
 import { searchExtras } from '../components/universal-search.js';
 import { storeApps } from '../store/catalog.js';
 import {
@@ -206,8 +210,52 @@ async function loadMyPhotos() {
 if (onDevice()) { void loadMyPhotos(); setInterval(() => void loadMyPhotos(), 30 * 60_000); }
 const pip = createPip({ volume: () => (store.get().settings.muted ? 0 : store.get().settings.volume / 100) });
 let cecSettings = { tvPower: false, audio: false };
+// 0.8.5 Game Mode: the screen settings through the launch bridge (scripts/controlsys/game.py), and the
+// interface's heavier effects off (:root[data-game-mode]); controllers move focus like the remote; G shows the
+// FPS and latency overlay, which Developer Mode extends with a debug view.
+async function setGameMode(on) {
+  try { globalThis.localStorage?.setItem(gameModeKey, on ? 'on' : 'off'); } catch { /* private mode */ }
+  document.documentElement.toggleAttribute('data-game-mode', on);
+  const result = onDevice() ? await sys('game', { action: on ? 'on' : 'off' }, { timeout: 30000 }) : { ok: true, done: [] };
+  notify(on ? 'Game Mode on' : 'Game Mode off', { detail: on ? 'Low latency picture' : 'Normal picture', icon: 'gamepad', key: 'game-mode' });
+  return result;
+}
+document.documentElement.toggleAttribute('data-game-mode', globalThis.localStorage?.getItem(gameModeKey) === 'on');
+const statsOverlay = createStatsOverlay({
+  debugInfo: () => ({
+    route: route.type === 'section' ? `section:${route.id}` : `${route.type}:${route.id ?? ''}`,
+    overlays: overlays.current() ? `${overlays.current().type}:${overlays.current().id ?? ''}` : 'none',
+    focus: describeFocus(document.activeElement),
+    bridge: onDevice() ? 'connected' : 'preview (no bridge)',
+  }),
+});
+function describeFocus(element) {
+  if (!(element instanceof HTMLElement) || element === document.body) return 'none';
+  const label = (element.getAttribute('aria-label') || element.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  return `${element.tagName.toLowerCase()}${element.dataset.action ? `[${element.dataset.action}=${element.dataset.id ?? ''}]` : ''} ${label}`;
+}
+const gamepad = createGamepad({ press: (key) => phoneKey(key), notify: (...args) => notify(...args) });
+applyA11y();
 const hubHost = {
   pip,
+  // 0.8.5
+  setGameMode,
+  pads: () => gamepad.pads(),
+  overlayMode: () => statsOverlay.mode(),
+  setOverlay: (mode) => statsOverlay.set(mode),
+  toggleOverlay: () => statsOverlay.toggle(),
+  openWeb: (url) => openWebPage(url),
+  openFiles(path) {
+    hub.context('files').set({ goto: path, listing: null });
+    if (overlays.current()?.type === 'hub') overlays.replace('hub', 'files');
+    else overlays.open('hub', 'files', document.activeElement);
+  },
+  a11y: {
+    settings: () => store.get().settings,
+    toggle: (id) => store.updateSettings({ [id]: !store.get().settings[id] }),
+    extras: () => currentPrefs().extras,
+    setExtra: (key, value) => setPref(`extras.${key}`, value),
+  },
   pipExpand,
   togglePip: () => togglePip(),
   openRecent: () => openSwitcher(),
@@ -291,10 +339,14 @@ const hubHost = {
     hub.context('viewer').set({ file });
     if (overlays.current()?.type === 'hub' || overlays.current()?.type === 'search') overlays.replace('hub', 'viewer');
     else overlays.open('hub', 'viewer', trigger);
+    void attachCaptions(hub.context('viewer'));
   },
+  isKids: () => isKids(),
 };
+statsOverlay.restore();
+gamepad.start();
 const hub = createHub({
-  features: [...features080, ...features081, ...features082, ...features083, ...features084],
+  features: [...features080, ...features081, ...features082, ...features083, ...features084, ...features085],
   notify: (...args) => notify(...args),
   focus: (node) => remote.focus(node),
   currentNode: () => overlays.current()?.node,
@@ -1055,6 +1107,7 @@ function handleAction(action, event) {
   switch (action) {
     case 'recent': openSwitcher(); return true;
     case 'pip': togglePip(); return true;
+    case 'overlay': statsOverlay.toggle(); return true;
     case 'home': goHome(); return true;
     case 'menu':
       // Q always opens Quick settings; the Menu button opens a focused tile's options first.
@@ -1709,7 +1762,7 @@ function beep(frequency, length, gain) {
 // Speak focused items (speechSynthesis), like a TV screen reader.
 let lastSpoken = '';
 function speakFocus(element) {
-  if (!extras().speak || !globalThis.speechSynthesis || !(element instanceof HTMLElement)) return;
+  if (!extras().speak || !(element instanceof HTMLElement)) return;
   const text = describeControl({
     label: element.getAttribute('aria-label') ?? '',
     text: element.querySelector('.card-title')?.textContent || element.textContent || '',
@@ -1718,14 +1771,8 @@ function speakFocus(element) {
   });
   if (!text || text === lastSpoken) return;
   lastSpoken = text;
-  try {
-    speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.05;
-    speechSynthesis.speak(utterance);
-  } catch {
-    // No speech engine on this device.
-  }
+  // 0.8.5: the browser's voice, or espeak-ng through the launch bridge (Accessibility Center › Voice).
+  speakWith(text, { sys, onDevice: onDevice() });
 }
 document.addEventListener('focusin', ({ target }) => {
   beep(1800, 0.03, 0.04);

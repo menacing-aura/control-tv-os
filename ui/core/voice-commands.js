@@ -6,6 +6,8 @@
 //   'play my movie' -> { type: 'resume' }              'play Beyond the Blue' -> { type: 'play', id }
 //   'mute' / 'unmute', 'go home', 'open settings', 'search cats', 'sleep in 30 minutes', 'cancel sleep',
 //   'brightness 40', 'show recent apps', 'screensaver', 'pause' / 'resume playback'
+//   0.8.5: 'open file manager', 'network shares', 'game mode on' / 'turn off game mode', 'show fps',
+//   'accessibility center', 'developer mode'
 const numbers = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
 
@@ -64,6 +66,18 @@ export function parseCommand(text, { apps = [], titles = [] } = {}) {
   if (/^(start )?(the )?screensaver$/.test(words)) return { type: 'screensaver' };
   if (/^(picture in picture|pip|mini player)$/.test(words)) return { type: 'pip' };
   if (/^split( the)? screen$/.test(words)) return { type: 'split' };
+  // 0.8.5
+  const game = words.match(/^(?:turn |switch )?(on|off)? ?game mode ?(on|off)?$/);
+  if (game && (game[1] || game[2])) return { type: 'game', value: (game[1] || game[2]) === 'on' };
+  if (/^(start|enter|turn on) game mode$|^game mode$/.test(words)) return { type: 'game', value: true };
+  if (/^(show|hide|toggle) (the )?(fps|frame rate|performance overlay|stats)( overlay)?$|^fps$/.test(words)) return { type: 'overlay' };
+  const panel = words.match(/^(?:open |show |go to )?(?:the )?(file manager|files|my files|network shares?|shares|nas|accessibility( center| centre)?|developer( mode| options)?|dev mode|game mode settings)$/);
+  if (panel) {
+    const name = panel[1];
+    const id = /^(file manager|files|my files)$/.test(name) ? 'files' : /shares?$|^nas$/.test(name) ? 'shares'
+      : name.startsWith('accessibility') ? 'accessibility-center' : name.startsWith('game') ? 'game' : 'developer';
+    return { type: 'panel', id };
+  }
   if (/^(pause|stop)( playback| it| the video)?$/.test(words)) return { type: 'media', action: 'pause' };
   if (/^(resume|continue|keep playing)( playback| watching)?$/.test(words)) return { type: 'resume' };
   if (/^play (my|the last|what i was watching)( movie| show| video)?$/.test(words) || words === 'play') return { type: 'resume' };

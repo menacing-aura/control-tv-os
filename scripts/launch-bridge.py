@@ -33,6 +33,9 @@ scripts/control-terminal.sh. It listens on 127.0.0.1 only and accepts these requ
                         documents what it runs; GET /health lists the names.
     GET  /sys/file?path=... plays or shows a file from the media folders (Videos, Music, Pictures,
                         Downloads, USB drives, mounted shares) with HTTP Range; never another path.
+    GET  /dev/<id>/<file> a sideloaded dev app (Settings › Developer Mode), only while Developer Mode is on,
+                        from $XDG_DATA_HOME/control-os/devapps/<id>/, with a sandbox Content-Security-Policy
+                        so the app runs as an opaque origin and cannot use /sys (0.8.5)
     POST /exit     {}   only with --allow-exit: asks the Control OS session that started the
                         bridge (its parent process) to end, by sending it SIGUSR1
 
@@ -67,11 +70,12 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit, urlunsplit
+from urllib.parse import parse_qs, unquote, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import controlsys  # noqa: E402 - the /sys/<name> system services (scripts/controlsys)
 from controlsys.common import inside_roots  # noqa: E402
+from controlsys.dev import app_file  # noqa: E402
 
 HOST = "127.0.0.1"  # Fixed on purpose: the bridge must never be reachable from the network.
 ROOT = Path(__file__).resolve().parent.parent
@@ -443,6 +447,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):  # noqa: N802
+        if self.path.startswith("/dev/"):
+            self.send_dev_app()
+            return
         if not self.guard():
             return
         if self.path.startswith("/sys/file?"):
@@ -581,6 +588,38 @@ class Handler(BaseHTTPRequestHandler):
         status, response = controlsys.handle(method, name, parse_qs(parts.query), payload)
         self.send_json(status, response)
 
+    def send_dev_app(self):
+        """GET /dev/<id>/<file>: a sideloaded dev app's own files, sandboxed (see scripts/controlsys/dev.py)."""
+        origin = self.origin()
+        if not self.host_ok() or (origin is not None and origin != "null" and not is_loopback_origin(origin)):
+            self.send_json(403, {"ok": False, "error": "not allowed"})
+            return
+        parts = urlsplit(self.path).path.split("/", 3)
+        app_id = parts[2] if len(parts) > 2 else ""
+        if len(parts) == 3:  # /dev/<id> without the slash: relative links need it
+            self.send_response(301)
+            self.send_header("Location", f"/dev/{app_id}/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        path = app_file(app_id, unquote(parts[3]) if len(parts) > 3 else "")
+        if path is None:
+            self.send_json(404, {"ok": False, "error": "not found"})
+            return
+        body = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "sandbox allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock; "
+                         "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; connect-src 'self' https: wss:")
+        if origin is not None:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+        self.end_headers()
+        self.wfile.write(body)
+
     def send_file(self):
         """GET /sys/file?path=... plays a file from the media folders in the interface (Range supported)."""
         raw = (parse_qs(urlsplit(self.path).query).get("path") or [""])[0]
@@ -611,6 +650,10 @@ class Handler(BaseHTTPRequestHandler):
         if match:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         self.send_header("X-Content-Type-Options", "nosniff")
+        origin = self.origin()
+        if origin and is_loopback_origin(origin):  # 0.8.5: subtitle files are read with fetch()
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         self.end_headers()
         with open(path, "rb") as handle:
             handle.seek(start)

@@ -256,7 +256,8 @@ function settings(id, state, values) {
         toggle(state, 'reducedMotion', 'Reduced motion', ''),
         toggle(state, 'highContrast', 'High contrast', ''))}
       ${state.prefs ? accessibilityExtras(state) : ''}
-      ${animationGroup(state)}`, { width: 'guide-panel' });
+      ${animationGroup(state)}
+      ${actions(actionButton('setting', 'hub:accessibility-center', 'Accessibility Center: captions, text size, voice', 'accessibility'))}`, { width: 'guide-panel' });
   }
   if (id === 'bedtime') return bedtimePanel(state);
   if (id === 'remote') {

@@ -106,7 +106,7 @@ def media_roots():
     user = home()
     roots = [user / name for name in ("Videos", "Movies", "Music", "Pictures", "Downloads", "Documents")]
     login = os.environ.get("USER") or user.name
-    roots += [Path("/media") / login, Path("/run/media") / login, data_dir() / "shares"]
+    roots += [Path("/media") / login, Path("/run/media") / login, data_dir() / "shares", Path(f"/run/user/{os.getuid()}/gvfs")]
     extra = os.environ.get("CONTROL_MEDIA_ROOTS")
     if extra:
         roots += [Path(item) for item in extra.split(":") if item]
