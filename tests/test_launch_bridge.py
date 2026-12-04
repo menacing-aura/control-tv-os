@@ -32,7 +32,7 @@ TERMINAL_MARKER = "control-os-terminal"
 # The tools control-terminal.sh needs, linked into a private bin directory so the tests decide
 # exactly which terminal emulators exist.
 BASE_TOOLS = ["bash", "env", "readlink", "dirname", "basename", "sed", "cut", "id", "getent", "mkdir", "sh", "cat"]
-ALL_APPS = ["store-apple-tv", "store-conake", "store-crunchyroll", "store-disney-plus", "store-kick", "store-max",
+ALL_APPS = ["store-apple-tv", "store-conake", "store-crunchyroll", "store-disney-plus", "store-hulu", "store-kick", "store-max",
             "store-netflix", "store-paramount-plus", "store-peacock", "store-plex", "store-pluto-tv",
             "store-prime-video", "store-soundcloud", "store-spotify", "store-tubi", "store-twitch",
             "store-xfinity-stream", "store-youtube", "store-youtube-music"]
@@ -99,7 +99,8 @@ class DryRunBridge(unittest.TestCase):
     def test_new_streaming_apps_launch(self):
         for app_id, url in [("store-twitch", "https://www.twitch.tv/"), ("store-spotify", "https://open.spotify.com/"),
                             ("store-prime-video", "https://www.primevideo.com/"),
-                            ("store-disney-plus", "https://www.disneyplus.com/"), ("store-plex", "https://app.plex.tv/desktop/"),
+                            ("store-disney-plus", "https://www.disneyplus.com/"), ("store-hulu", "https://www.hulu.com/welcome"),
+                            ("store-plex", "https://app.plex.tv/desktop/"),
                             ("store-youtube-music", "https://music.youtube.com/"), ("store-kick", "https://kick.com/"),
                             ("store-soundcloud", "https://soundcloud.com/")]:
             with self.subTest(app=app_id):

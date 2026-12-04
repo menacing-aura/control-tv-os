@@ -217,11 +217,11 @@ export function bedtimePanel(state) {
 
 // ---------- What's New ----------
 
-// 0.7.1 is listed first; 0.7.0's apps and features follow under their own heading.
+// 0.7.2 is listed first with 0.7.1's remote cursor beside it; 0.7.0 follows as a row of chips.
 export const whatsNew = Object.freeze({
-  version: '0.7.1',
+  version: '0.7.2',
   latest: {
-    apps: [['Conake', 'Launcher · conake.com']],
+    apps: [['Hulu', 'Launcher · hulu.com'], ['Conake', 'Launcher · conake.com (0.7.1)']],
     features: [
       ['Remote cursor', 'Arrows move a pointer on web pages; OK clicks.'],
       ['Scroll mode', 'Hold OK: the arrows scroll the page. OK or Back leaves.'],
@@ -251,10 +251,10 @@ export function whatsNewPanel() {
   const { latest } = whatsNew;
   return panel(`What's new in ${whatsNew.version}`, `
     <div class="whatsnew-cols whatsnew-latest">
-      <section aria-label="New in 0.7.1: apps"><h3>New app · 41 in the App Store</h3>
+      <section aria-label="New in 0.7.2: apps"><h3>New apps · 42 in the App Store</h3>
         <ul class="whatsnew-apps">${latest.apps.map(([name, kind]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(kind)}</span></li>`).join('')}</ul>
       </section>
-      <section aria-label="New in 0.7.1: features"><h3>Remote cursor for web pages</h3>
+      <section aria-label="New in 0.7.1: features"><h3>Remote cursor for web pages (0.7.1)</h3>
         <ol class="whatsnew-features">${latest.features.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ol>
       </section>
     </div>

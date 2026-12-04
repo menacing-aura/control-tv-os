@@ -41,6 +41,13 @@
       "drm": true,
       "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
     },
+    "store-hulu": {
+      "name": "Hulu",
+      "url": "https://www.hulu.com/welcome",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not. Hulu shows also play in the Disney+ app with the same MyDisney login."
+    },
     "store-crunchyroll": {
       "name": "Crunchyroll",
       "url": "https://www.crunchyroll.com/",

@@ -60,6 +60,7 @@ const drawings = {
   'stream-wave': '<path d="M4 14v3m4-8v10m4-14v14m4-9v9m4-6v6"/>',
   'stream-film': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14m9-14v14M3 9.5h4.5m9 0H21M3 14.5h4.5m9 0H21"/>',
   'stream-star': '<path d="m11 3.5 1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15v5m-2.5-2.5h5"/>',
+  'stream-stack': '<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M5.5 5.5h13M8 3h8"/><path d="m10.4 11.2 4.2 2.8-4.2 2.8z" fill="currentColor" stroke="none"/>',
   'stream-crescent': '<circle cx="12" cy="12" r="8.5"/><path d="M15.6 8.4a4.6 4.6 0 1 0 0 7.2 3.6 3.6 0 1 1 0-7.2z" fill="currentColor" stroke="none"/>',
   'stream-signal': '<rect x="3" y="7" width="18" height="12.5" rx="2.5"/><path d="M8.5 3.5 12 7l3.5-3.5"/><path d="M8 13.25h.01M10.5 11a3.2 3.2 0 0 1 0 4.5m2.4-6.8a6.4 6.4 0 0 1 0 9.1"/><circle cx="8" cy="13.25" r="1.1" fill="currentColor" stroke="none"/>',
   'stream-server': '<rect x="3.5" y="4" width="17" height="7" rx="1.75"/><rect x="3.5" y="13" width="17" height="7" rx="1.75"/><path d="m11 5.9 3.2 1.6-3.2 1.6z" fill="currentColor" stroke="none"/><path d="M7 7.5h.5m-.5 9h.5m4 0h6"/>',

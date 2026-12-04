@@ -1,3 +1,15 @@
+control-os (0.7.2) unstable; urgency=medium
+
+  * New Hulu launcher (42 apps in the App Store): opens hulu.com full
+    screen with the user's own Hulu account. Needs Widevine DRM like
+    Disney+. Listed in Streaming & Web right after Disney+, with an
+    original tile; Search finds it as "hulu". Hulu shows also play in the
+    Disney+ app with the same MyDisney login.
+  * What's New, About, footer, man pages, README, and copyright notices
+    updated for 0.7.2.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Thu, 03 Dec 2026 21:30:00 -0500
+
 control-os (0.7.1) unstable; urgency=medium
 
   * New Conake launcher (41 apps in the App Store): opens conake.com full
