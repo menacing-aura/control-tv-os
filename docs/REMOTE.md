@@ -24,7 +24,7 @@ TV makers who build Control OS into a TV, set-top box, or stick can change any o
 | Info | I or F4 | `Info`, `F4`, `i` | Show details for the focused title or app. |
 | Channel + | Page Up | `ChannelUp`, `PageUp` | Jump up three rows. |
 | Channel − | Page Down | `ChannelDown`, `PageDown` | Jump down three rows. |
-| 0–9 | 0–9 | `0` … `9` | Start a search with that number. Inside apps that use numbers (Calculator, Trivia Night, Four in a Row), the numbers go to the app. |
+| 0–9 | 0–9 | `0` … `9` | Start a search with that number. With **Settings › Remote › Number keys open Favorites** on (0.7.4), 1–9 on Home open the first nine Favorites instead. Inside apps that use numbers (Calculator, Trivia Night, Four in a Row), the numbers go to the app. |
 
 ### Playing media
 
@@ -66,7 +66,7 @@ The TV maker can choose other apps for the color buttons. The Remote guide on th
 
 ## In streaming apps and Browser pages
 
-Conake, YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, RetroCrush, Dailymotion, Pandora, iHeartRadio, PBS KIDS, YouTube Kids, Kanopy, Fubo, Haystack News, and Browser pages run in their own full-screen browser window with the [remote cursor](#remote-cursor-on-web-pages). Sites built for TVs (such as YouTube's TV interface) also have their own arrow-key controls; press **Menu** or **C** to turn the cursor off and use them.
+Conake, YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, RetroCrush, Dailymotion, Pandora, iHeartRadio, PBS KIDS, YouTube Kids, Kanopy, Fubo, Haystack News, Vimeo, Sling TV, Philo, Xumo Play, NBC News NOW, TuneIn, TED, Khan Academy, CuriosityStream, and Browser pages run in their own full-screen browser window with the [remote cursor](#remote-cursor-on-web-pages). Sites built for TVs (such as YouTube's TV interface) also have their own arrow-key controls; press **Menu** or **C** to turn the cursor off and use them.
 
 To come back to Control OS:
 
@@ -113,3 +113,11 @@ With only a remote, choose **Control Shell** on the Terminal screen (it opens by
 ## Exit Control OS
 
 Press **Q** to open Quick settings, then choose **Power › Exit Control OS**. In the TV session this logs out and returns to the login screen.
+
+## Remote settings added in 0.7.4
+
+- **Number keys open Favorites** (off by default): on Home, 1–9 open the Favorites in order; a number with no favorite shows a hint. 0 still starts a search.
+- **Button sounds** (off by default): a soft tick when focus moves and a click on OK, at the Control OS volume; muted when Control OS is muted.
+- **Keyboard layout**: QWERTY (default), AZERTY, QWERTZ, or ABC for the on-screen keyboards in Search, the App Store, Browser, Notes, and Terminal. The web-page keyboard of the remote cursor stays QWERTY.
+- **Power saving** (Settings › Power saving): any button press wakes a dimmed picture, and pressing a button during the one-minute standby warning keeps the TV on.
+

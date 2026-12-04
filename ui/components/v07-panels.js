@@ -217,22 +217,38 @@ export function bedtimePanel(state) {
 
 // ---------- What's New ----------
 
-// 0.7.3 is listed first: nine launchers and the on-screen keyboard; 0.7.0–0.7.2 follow as a row of chips.
+// 0.7.4 is listed first: nine launchers and twenty TV features; 0.7.0–0.7.3 follow as a row of chips.
 export const whatsNew = Object.freeze({
-  version: '0.7.3',
+  version: '0.7.4',
   latest: {
-    apps: [['RetroCrush', 'Classic anime · free'], ['Dailymotion', 'Videos · free'], ['Pandora', 'Music stations'],
-      ['iHeartRadio', 'Live radio'], ['PBS KIDS', 'Kids · free'], ['YouTube Kids', 'Kids videos'],
-      ['Kanopy', 'Library films'], ['Fubo', 'Live sports'], ['Haystack News', 'News · free']],
+    apps: [['Vimeo', 'Creator films'], ['Sling TV', 'Live channels'], ['Philo', 'Live entertainment'],
+      ['Xumo Play', 'Free live TV'], ['NBC News NOW', 'Live news · free'], ['TuneIn', 'Live radio'],
+      ['TED', 'Talks · Learning'], ['Khan Academy', 'Free lessons'], ['CuriosityStream', 'Documentaries']],
     features: [
-      ['On-screen keyboard', 'OK on a text field on a web page opens a TV keyboard.'],
-      ['Arrows + OK', 'Pick a key and type; ?123 for numbers and symbols, Shift for capitals.'],
-      ['Back closes it', 'A real keyboard works too: typing on it hides the on-screen one.'],
-      ['Rows by kind', 'Streaming, Anime, Music & Radio, Kids & Family, Live TV & News.'],
-      ['Settings › Remote', 'Turn the on-screen keyboard on or off (on by default).'],
+      ['Weather on Home', 'Today row, your city, °F or °C.'],
+      ['Most used row', 'Your top apps on Home.'],
+      ['24-hour clock', 'Top bar and screensaver.'],
+      ['Open at start', 'Pick an app to open after start.'],
+      ['Offline badge', 'Plus alerts when the connection drops.'],
+      ['Number keys', '1–9 on Home open Favorites.'],
+      ['Button sounds', 'A soft tick on focus and OK.'],
+      ['Keyboard layouts', 'QWERTY, AZERTY, QWERTZ, ABC.'],
+      ['Spoken focus', 'Hear the focused item read aloud.'],
+      ['Color filters', 'Grayscale and color-weak correction.'],
+      ['Bold focus ring', 'A thick outline you can see across the room.'],
+      ['Night light', 'Warm the picture any time.'],
+      ['Volume limit', 'A cap per profile, Kids included.'],
+      ['Per-app volume', 'Each app remembers its level.'],
+      ['Screensaver styles', 'Robot core, photos, or clock.'],
+      ['Idle dim', 'Dims after a few idle minutes.'],
+      ['Auto standby', 'Standby after idle hours, with a warning.'],
+      ['Kids screen time', 'A daily limit; the PIN adds time.'],
+      ['App info', 'DRM check, times and last opened.'],
+      ['New shelf', 'This update\'s apps, badged New.'],
     ],
   },
   apps: [
+    ['RetroCrush', 'Launcher (0.7.3)'], ['Pandora', 'Launcher (0.7.3)'], ['PBS KIDS', 'Launcher (0.7.3)'], ['On-screen keyboard', 'Web pages (0.7.3)'],
     ['Hulu', 'Launcher (0.7.2)'], ['Conake', 'Launcher (0.7.1)'], ['Remote cursor', 'Web pages (0.7.1)'],
     ['YouTube Music', 'Launcher'], ['Kick', 'Launcher'], ['SoundCloud', 'Launcher'],
     ['Block Drop', 'Game'], ['Mech Pong', 'Game'], ['World Clock', 'Utility'], ['Sudoku', 'Game'],
@@ -255,11 +271,11 @@ export function whatsNewPanel() {
   const { latest } = whatsNew;
   return panel(`What's new in ${whatsNew.version}`, `
     <div class="whatsnew-cols whatsnew-latest">
-      <section aria-label="New in 0.7.3: apps"><h3>9 new apps · 51 in all</h3>
+      <section aria-label="New in 0.7.4: apps"><h3>9 new apps · 60 in all</h3>
         <ul class="whatsnew-apps">${latest.apps.map(([name, kind]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(kind)}</span></li>`).join('')}</ul>
       </section>
-      <section aria-label="New in 0.7.3: features"><h3>On-screen keyboard for web pages</h3>
-        <ol class="whatsnew-features">${latest.features.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ol>
+      <section aria-label="New in 0.7.4: features"><h3>20 new TV features</h3>
+        <ol class="whatsnew-features whatsnew-features-grid">${latest.features.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ol>
       </section>
     </div>
     <section class="whatsnew-earlier" aria-label="Earlier in 0.7">

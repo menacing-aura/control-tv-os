@@ -1,6 +1,6 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.3 Development Preview runs in a browser and includes the launcher, Media Center, App Store (51 apps), a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles, Quick settings, a notification center, and full TV-remote support.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.4 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -73,6 +73,34 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | App Store | Browse, install, open, and uninstall apps from the Control OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
 
+## New in 0.7.4
+
+- **Nine new apps (60 in the App Store).** Launchers for Vimeo, Sling TV, Philo, Xumo Play (free live TV), NBC News NOW (free live news), TuneIn, TED, Khan Academy, and CuriosityStream, each with an original tile. Sling TV, Philo, and CuriosityStream need Widevine DRM. A new **Learning** row on Discover holds TED, Khan Academy, and CuriosityStream, and a **New in 0.7.4** shelf with **New** badges sits at the top.
+- **Twenty TV features**, each with a setting saved per profile (Main and Kids; Guest resets with the session):
+
+| # | Feature | What it does | Where |
+| --- | --- | --- | --- |
+| 1 | Weather on Home | A **Today** row with the temperature, conditions, and today's high/low from open-meteo.com (no key) for New York, London, Tokyo, Sydney, Toronto, or Cape Town, in °F or °C. Cached 30 minutes; OK refreshes it. | Settings › Home screen |
+| 2 | Most used row | Your six most-opened apps on Home (pinned Favorites left out). | Settings › Home screen |
+| 3 | 24-hour clock | 24-hour time in the top bar and the screensaver. | Settings › Home screen |
+| 4 | Open at start | An installed app opens automatically after Control OS starts. | Settings › Home screen › Open at start |
+| 5 | Offline badge & alerts | An **Offline** badge in the top bar and a notification when the connection drops or comes back. | Settings › Home screen |
+| 6 | Number keys open Favorites | 1–9 on Home open the first nine Favorites (0 still starts a search). | Settings › Remote |
+| 7 | Button sounds | A soft tick when focus moves and a click on OK, at the Control OS volume. | Settings › Remote |
+| 8 | Keyboard layouts | QWERTY, AZERTY, QWERTZ, or ABC on Control OS keyboards (Search, App Store, Browser, Notes, Terminal). | Settings › Remote |
+| 9 | Spoken focus | Reads the focused item aloud with its on/off state (the browser's speech engine). | Settings › Accessibility |
+| 10 | Color filters | Grayscale, or red-, green-, or blue-weak color correction for the whole picture. | Settings › Accessibility |
+| 11 | Bold focus ring | A thick, high-contrast outline around the focused control. | Settings › Accessibility |
+| 12 | Night light | Warms the picture (Low, Medium, High) at any hour; Bedtime still warms on its schedule. | Settings › Display & Sound |
+| 13 | Volume limit | Caps volume at 80, 60, or 40% on this profile; parents set the Kids cap. | Settings › Display & Sound; Parental controls |
+| 14 | Per-app volume | Each app remembers the volume you last used in it and restores it when it opens. | Settings › Display & Sound |
+| 15 | Screensaver styles | Robot core, a slideshow of the bundled landscapes, or a large clock. | Settings › Screensaver |
+| 16 | Idle dim | Dims the picture after 1, 3, or 5 minutes with no button press (not while a title plays). | Settings › Power saving |
+| 17 | Auto standby | Goes to standby after 1, 2, or 4 idle hours, with a one-minute warning. | Settings › Power saving |
+| 18 | Kids screen time | A daily limit (30–120 min) for the Kids profile with a minutes-left card on Home; at zero a **Time's up** screen appears and a parent adds 30 minutes with the PIN. | Settings › Parental controls |
+| 19 | App info | App Store details show whether the app needs Widevine DRM and whether this device has it, how many times it was opened, and when last. | App Store › app details |
+| 20 | New shelf | The App Store's Discover page opens with this update's apps, badged **New**. | App Store › Discover |
+
 ## New in 0.7.3
 
 - **Nine new apps (51 in the App Store).** Launchers for RetroCrush (free classic anime), Dailymotion, Pandora, iHeartRadio, PBS KIDS, YouTube Kids, Kanopy, Fubo, and Haystack News, each with an original tile. Kanopy and Fubo need Widevine DRM. The App Store's Discover page now shows streaming launchers in rows by kind: **Streaming & Web**, **Anime**, **Music & Radio**, **Kids & Family**, and **Live TV, Sports & News**.
@@ -137,7 +165,7 @@ Installed apps belong to a profile. Main Profile installs and app data are saved
 
 ### Store apps
 
-The App Store catalog has 51 apps, alongside the 8 included with Control OS.
+The App Store catalog has 60 apps, alongside the 8 included with Control OS.
 
 | App | Category | What you can do |
 | --- | --- | --- |
@@ -170,6 +198,15 @@ The App Store catalog has 51 apps, alongside the 8 included with Control OS.
 | Kanopy | Entertainment · Streaming | Opens Kanopy (`kanopy.com`), free with a participating library card. Needs DRM. |
 | Fubo | Entertainment · Live TV & Sports | Opens Fubo (`fubo.tv`) for live sports and channels with your own plan. Needs DRM. |
 | Haystack News | Entertainment · Live TV & News | Opens Haystack News (`haystack.tv`) for free local and world news. |
+| Vimeo | Entertainment · Streaming | Opens Vimeo (`vimeo.com/watch-home`) for films and videos from independent creators. |
+| Sling TV | Entertainment · Live TV | Opens Sling TV (`sling.com`) with your own Sling account (US). Needs DRM. |
+| Philo | Entertainment · Live TV | Opens Philo (`philo.com`) with your own subscription (US). Needs DRM. |
+| Xumo Play | Entertainment · Live TV | Opens Xumo Play's live guide (`play.xumo.com`), free with ads (US). |
+| NBC News NOW | Entertainment · Live TV & News | Opens NBC News (`nbcnews.com/watch`) with the free NBC News NOW stream. |
+| TuneIn | Entertainment · Music & Radio | Opens TuneIn (`tunein.com`) for live radio, news, sports, and podcasts. |
+| TED | Entertainment · Learning | Opens TED (`ted.com`) for free talks. |
+| Khan Academy | Entertainment · Learning | Opens Khan Academy (`khanacademy.org`) for free lessons and practice. |
+| CuriosityStream | Entertainment · Learning | Opens CuriosityStream (`curiositystream.com`) for documentaries with your own subscription. Needs DRM. |
 | Night Radio | Entertainment | Play the bundled late-night station with a live audio visualizer. Follows system volume and mute. |
 | Ambient | Entertainment | Show a slow landscape slideshow with a clock. Previous and Next change the scene. Full screen hides the bars; Esc exits it. |
 | Snake | Gaming | Press Enter to play, steer with the arrow keys, and press Enter or Esc to pause. Best score is saved per profile. |
@@ -217,7 +254,7 @@ Up and Down recall earlier commands, Tab completes commands and app names, Esc c
 
 ### Streaming apps
 
-YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, RetroCrush, Dailymotion, Pandora, iHeartRadio, PBS KIDS, YouTube Kids, Kanopy, Fubo, and Haystack News are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
+YouTube, Netflix, Twitch, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Plex, Pluto TV, Tubi, Peacock, HBO Max, Paramount+, Apple TV, YouTube Music, Kick, SoundCloud, RetroCrush, Dailymotion, Pandora, iHeartRadio, PBS KIDS, YouTube Kids, Kanopy, Fubo, Haystack News, Vimeo, Sling TV, Philo, Xumo Play, NBC News NOW, TuneIn, TED, Khan Academy, and CuriosityStream are real services that refuse to load inside another page, so Control OS does not embed them. Installing one adds a launcher. Opening it shows an **Opening YouTube…** screen and starts the real service:
 
 - **On a Control OS device** (started with `scripts/control-os-session.sh`), the [launch bridge](#linux-launcher) opens the service full screen in its own Chromium or Chrome window.
 - **In the browser preview**, the service opens in a new window. If the browser blocks the pop-up, a notification appears and the launch screen focuses an **Open** button that tries again. You can also allow pop-ups for the preview.
@@ -226,7 +263,7 @@ Press **Back** on the launch screen to return to Control OS, or **Open again** t
 
 Notes:
 
-- **Netflix, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Tubi, Peacock, HBO Max, Paramount+, Apple TV, Kanopy, and Fubo need Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or the service shows a playback error. The launcher prefers Google Chrome for these apps when it is installed (`"drm": true` in `configs/apps.json`).
+- **Netflix, Spotify, Prime Video, Disney+, Hulu, Crunchyroll, Xfinity Stream, Tubi, Peacock, HBO Max, Paramount+, Apple TV, Kanopy, Fubo, Sling TV, Philo, and CuriosityStream need Widevine DRM.** Google Chrome includes it. Plain Chromium often does not; install your distribution’s Widevine package or use Google Chrome, or the service shows a playback error. The launcher prefers Google Chrome for these apps when it is installed (`"drm": true` in `configs/apps.json`).
 - **Xfinity Stream** needs your own Xfinity ID and an Xfinity TV plan. Xfinity officially lists Chrome, Firefox, Edge, and Safari on Windows and macOS, so playback on Linux may be limited or refused for some titles, and some channels and recordings play only at home on your Xfinity network.
 - **YouTube’s TV interface** redirects ordinary desktop browsers to the regular site. The Linux launcher sends a TV user agent for YouTube (set in `configs/apps.json`), so it stays in the remote-friendly interface. In the browser preview you may land on regular YouTube.
 
@@ -295,14 +332,14 @@ When a streaming app runs full screen in kiosk mode, close it with the browser�
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.7.3_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.7.4_all.deb
 packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.7.3_all.deb
+sudo apt install ./dist/control-os_0.7.4_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).

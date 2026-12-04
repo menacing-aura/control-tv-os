@@ -1,3 +1,36 @@
+control-os (0.7.4) unstable; urgency=medium
+
+  * Nine new launchers (60 apps in the App Store), each with an original
+    tile: Vimeo (vimeo.com/watch-home), Sling TV (Widevine DRM), Philo
+    (Widevine DRM), Xumo Play (play.xumo.com/live-guide, free), NBC News
+    NOW (nbcnews.com/watch, free), TuneIn, TED, Khan Academy, and
+    CuriosityStream (Widevine DRM). Only official services; URLs checked.
+  * App Store: a Learning row (TED, Khan Academy, CuriosityStream), a
+    "New in 0.7.4" shelf with New badges, and App info facts in details
+    (Widevine available on this device, times opened, last opened).
+  * Settings › Home screen: Weather on Home (open-meteo.com, no key; six
+    cities, °F/°C, 30-minute cache), Most used row, offline badge with
+    connection alerts, 24-hour clock (top bar and screensaver), and an
+    app to open at start.
+  * Settings › Power saving: dim after 1/3/5 idle minutes and standby
+    after 1/2/4 idle hours, with a one-minute warning.
+  * Settings › Remote: number keys 1-9 open Favorites on Home, button
+    sounds, and on-screen keyboard layouts (QWERTY, AZERTY, QWERTZ, ABC).
+  * Settings › Accessibility: speak focused items (speechSynthesis),
+    color filters (grayscale, red-, green-, blue-weak correction), and a
+    bold focus ring.
+  * Settings › Display & Sound: night light (low/medium/high), volume
+    limit, and per-app volume memory.
+  * Settings › Screensaver: style (robot core, photo slideshow, clock).
+  * Parental controls: Kids daily screen time (30-120 min, a parent adds
+    30 minutes with the PIN) and a Kids volume limit.
+  * All new settings are kept per profile (Main, Kids; Guest resets).
+  * What's New, About, footer, boot log, man pages, README, REMOTE
+    guide, OEM guide, extension manifest, and copyright notices updated
+    for 0.7.4.
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Fri, 04 Dec 2026 00:30:00 -0500
+
 control-os (0.7.3) unstable; urgency=medium
 
   * Nine new launchers (51 apps in the App Store), each with an original
