@@ -327,6 +327,15 @@ To add a streaming app, add it to `storeApps` in [ui/store/catalog.js](ui/store/
 
 When a streaming app runs full screen in kiosk mode, close it with the browser’s close shortcut (usually Alt+F4) to return to Control OS.
 
+## Bootable image for PCs and mini PCs
+
+`packaging/iso/` builds `control-os-<version>-amd64.iso`, a complete bootable system for 64-bit
+Intel/AMD PCs: kernel, drivers and firmware, Wi-Fi and audio, and Control OS starting full screen
+with no desktop. Write it to a USB stick with balenaEtcher, Rufus (DD Image mode) or `dd`, boot
+from the stick, and the PC opens Control OS Home. It boots with UEFI (Secure Boot on or off) and
+legacy BIOS, and can install itself to the PC's disk. Wi-Fi is set up in Settings › Network.
+See [docs/FLASHING.md](docs/FLASHING.md) for flashing, boot keys, safe graphics, and known limits.
+
 ## Install on Linux
 
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
@@ -394,6 +403,7 @@ Bundled media is original. Control OS reads files only after you choose them. Im
 - `ui/` holds the TV interface, built-in apps, shared components, services, styles, and media. `ui/store/` holds the App Store, its catalog, and the store apps.
 - `scripts/` holds the Linux session, launchers, the Home hotkey, and launch bridge. `tests/` holds the launch bridge and Home hotkey tests. `configs/apps.json` lists the apps the launcher may start; `configs/keymap.example.json` is an example remote keymap.
 - `docs/` holds the [remote guide](docs/REMOTE.md) and the [integration guide for TV makers](docs/OEM-INTEGRATION.md). `system/openbox/` holds the TV session's window manager configuration.
+- `packaging/iso/` builds the bootable image (`build-iso.sh`, package list, boot menu, splash, installer settings) and `test-qemu.sh` boots it in QEMU. `docs/FLASHING.md` explains flashing and booting.
 - `packaging/` holds the Debian package: `build-deb.sh`, the package metadata, desktop entries, icon, and manual pages. `VERSION` holds the version, which the build checks against the interface.
 - `services/` and `assets/` hold the wider project structure.
 
