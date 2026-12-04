@@ -98,7 +98,14 @@ const drawings = {
   brightness: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
 };
 
+// The Conake wordmark: blue "Co" and white "nake", drawn as text so it stays crisp at every size.
+const conakeMark = '<text x="12" y="14.6" text-anchor="middle" font-family="Inter, \'Segoe UI\', Ubuntu, sans-serif" font-size="7.6" font-weight="800" letter-spacing="-.25" textLength="21" lengthAdjust="spacingAndGlyphs" stroke="none"><tspan fill="#3d82ff">Co</tspan><tspan fill="#ffffff">nake</tspan></text>';
+
 export function icon(name, className = '') {
+  if (name === 'conake') {
+    const classes = ['icon', 'icon-conake', className].filter(Boolean).join(' ');
+    return `<svg class="${classes}" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${conakeMark}</svg>`;
+  }
   const drawing = Object.hasOwn(drawings, name) ? drawings[name] : drawings.info;
   const classes = ['icon', className].filter(Boolean).join(' ');
   return `<svg class="${classes}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${drawing}</svg>`;

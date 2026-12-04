@@ -7,6 +7,24 @@ export const storeCategories = [
 
 const records = [
   {
+    id: 'store-conake',
+    name: 'Conake',
+    keywords: 'conake studio studios web home control',
+    icon: 'conake',
+    category: 'entertainment',
+    module: 'streaming',
+    description: 'Visit Conake Studio, the team behind Conake Control, with the remote cursor.',
+    details: 'Opens Conake at conake.com, the home of Conake Studio. No account is needed. On a Control OS device it opens full screen with the remote cursor: move with the arrow keys, press OK to click, and hold OK to scroll. In the browser preview it opens in a new window.',
+    tone: 'conake',
+    meta: 'Web · Conake Studio',
+    version: '1.0',
+    size: '0.1 MB',
+    artwork: 'art-night',
+    featured: true,
+    streaming: true,
+    launch: { url: 'https://conake.com/', label: 'conake.com' },
+  },
+  {
     id: 'store-youtube',
     name: 'YouTube',
     icon: 'stream-play',
@@ -19,7 +37,6 @@ const records = [
     version: '1.0',
     size: '0.1 MB',
     artwork: 'art-night',
-    featured: true,
     streaming: true,
     launch: { url: 'https://www.youtube.com/tv', label: 'youtube.com/tv' },
   },

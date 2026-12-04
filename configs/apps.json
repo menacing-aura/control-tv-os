@@ -119,6 +119,12 @@
       "url": "https://soundcloud.com/",
       "mode": "kiosk",
       "notes": "Listening is free; the user's own SoundCloud account is optional."
+    },
+    "store-conake": {
+      "name": "Conake",
+      "url": "https://conake.com/",
+      "mode": "kiosk",
+      "notes": "Conake Studio's home on the web. No account or DRM needed."
     }
   }
 }

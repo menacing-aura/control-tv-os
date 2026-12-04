@@ -111,6 +111,16 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
   // 0.7.0: the Kids profile keeps its own saved activity.
   let kidsActivity = normalizeActivity(saved.kidsActivity, true);
   let guestActivity = emptyActivity;
+  // 0.7.1: the Conake launcher arrives installed and pinned to Home once; after that it is an ordinary app.
+  let conakeSeeded = saved.conakeSeeded === true;
+  if (!conakeSeeded) {
+    mainActivity = normalizeActivity({
+      ...mainActivity,
+      installedApps: ['store-conake', ...mainActivity.installedApps],
+      pinned: ['store-conake', ...mainActivity.pinned],
+    }, true);
+    conakeSeeded = true;
+  }
   const listeners = new Set();
 
   function getActivity() {
@@ -124,7 +134,7 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
 
   function serialize() {
     return JSON.stringify({
-      schema, settings, profile,
+      schema, settings, profile, conakeSeeded,
       mainActivity: normalizeActivity(mainActivity, true),
       kidsActivity: normalizeActivity(kidsActivity, true),
     });
@@ -132,6 +142,9 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
 
   let current = snapshot();
   let persisted = serialize();
+  if (saved.conakeSeeded !== true && storage) {
+    try { storage.setItem(storageKey, persisted); } catch { /* storage unavailable: seed again next time */ }
+  }
 
   function publish(shouldPersist) {
     const previous = current;
