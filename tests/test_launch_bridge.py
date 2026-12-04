@@ -32,10 +32,12 @@ TERMINAL_MARKER = "control-os-terminal"
 # The tools control-terminal.sh needs, linked into a private bin directory so the tests decide
 # exactly which terminal emulators exist.
 BASE_TOOLS = ["bash", "env", "readlink", "dirname", "basename", "sed", "cut", "id", "getent", "mkdir", "sh", "cat"]
-ALL_APPS = ["store-apple-tv", "store-conake", "store-crunchyroll", "store-disney-plus", "store-hulu", "store-kick", "store-max",
-            "store-netflix", "store-paramount-plus", "store-peacock", "store-plex", "store-pluto-tv",
-            "store-prime-video", "store-soundcloud", "store-spotify", "store-tubi", "store-twitch",
-            "store-xfinity-stream", "store-youtube", "store-youtube-music"]
+ALL_APPS = ["store-apple-tv", "store-conake", "store-crunchyroll", "store-dailymotion", "store-disney-plus", "store-fubo",
+            "store-haystack-news", "store-hulu", "store-iheartradio", "store-kanopy", "store-kick", "store-max",
+            "store-netflix", "store-pandora", "store-paramount-plus", "store-pbs-kids", "store-peacock",
+            "store-plex", "store-pluto-tv", "store-prime-video", "store-retrocrush", "store-soundcloud",
+            "store-spotify", "store-tubi", "store-twitch", "store-xfinity-stream", "store-youtube",
+            "store-youtube-kids", "store-youtube-music"]
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -102,7 +104,12 @@ class DryRunBridge(unittest.TestCase):
                             ("store-disney-plus", "https://www.disneyplus.com/"), ("store-hulu", "https://www.hulu.com/welcome"),
                             ("store-plex", "https://app.plex.tv/desktop/"),
                             ("store-youtube-music", "https://music.youtube.com/"), ("store-kick", "https://kick.com/"),
-                            ("store-soundcloud", "https://soundcloud.com/")]:
+                            ("store-soundcloud", "https://soundcloud.com/"),
+                            ("store-retrocrush", "https://www.retrocrush.tv/"), ("store-pandora", "https://www.pandora.com/"),
+                            ("store-iheartradio", "https://www.iheart.com/"), ("store-pbs-kids", "https://pbskids.org/videos"),
+                            ("store-youtube-kids", "https://www.youtubekids.com/"), ("store-kanopy", "https://www.kanopy.com/"),
+                            ("store-fubo", "https://www.fubo.tv/welcome"), ("store-haystack-news", "https://www.haystack.tv/"),
+                            ("store-dailymotion", "https://www.dailymotion.com/")]:
             with self.subTest(app=app_id):
                 status, body, _ = self.bridge.request("POST", "/launch", {"id": app_id})
                 self.assertEqual(status, 200, body)

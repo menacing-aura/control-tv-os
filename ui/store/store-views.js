@@ -2,7 +2,7 @@ import { builtInApps } from '../core/app-registry.js';
 import { actionButton, actions, button, escapeHTML, panel } from '../components/markup.js';
 import { icon } from '../scripts/icons.js';
 import { pinButton, renderKeyboard } from '../scripts/views.js';
-import { getStoreApp, storeApps, storeCategories } from './catalog.js';
+import { getStoreApp, storeApps, storeCategories, streamingRows } from './catalog.js';
 
 const pages = [
   { id: 'discover', title: 'Discover' },
@@ -106,7 +106,8 @@ function discover(state) {
       <span class="store-hero-halo tone-${featured.tone}" aria-hidden="true"></span>
       <span class="store-hero-icon tone-${featured.tone}" aria-hidden="true">${icon(featured.icon)}</span>
     </section>
-    ${shelf('store-streaming-title', 'Streaming & Web', storeApps.filter((app) => app.streaming), state)}
+    ${streamingRows.map(({ id, title }) => shelf(id === 'video' ? 'store-streaming-title' : `store-streaming-${id}-title`, title,
+      storeApps.filter((app) => app.streaming && app.row === id), state)).join('')}
     ${storeCategories.map(({ id, title }) => shelf(`store-${id}-title`, title,
       storeApps.filter((app) => app.category === id && !app.streaming), state)).join('')}`;
 }

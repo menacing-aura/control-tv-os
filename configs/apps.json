@@ -132,6 +132,62 @@
       "url": "https://conake.com/",
       "mode": "kiosk",
       "notes": "Conake Studio's home on the web. No account or DRM needed."
+    },
+    "store-retrocrush": {
+      "name": "RetroCrush",
+      "url": "https://www.retrocrush.tv/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-pandora": {
+      "name": "Pandora",
+      "url": "https://www.pandora.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-iheartradio": {
+      "name": "iHeartRadio",
+      "url": "https://www.iheart.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-pbs-kids": {
+      "name": "PBS KIDS",
+      "url": "https://pbskids.org/videos",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-youtube-kids": {
+      "name": "YouTube Kids",
+      "url": "https://www.youtubekids.com/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-kanopy": {
+      "name": "Kanopy",
+      "url": "https://www.kanopy.com/",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-fubo": {
+      "name": "Fubo",
+      "url": "https://www.fubo.tv/welcome",
+      "mode": "kiosk",
+      "drm": true,
+      "notes": "Needs Widevine DRM. Google Chrome includes it; plain Chromium may not."
+    },
+    "store-haystack-news": {
+      "name": "Haystack News",
+      "url": "https://www.haystack.tv/",
+      "mode": "kiosk",
+      "notes": "No Widevine DRM needed for ordinary playback."
+    },
+    "store-dailymotion": {
+      "name": "Dailymotion",
+      "url": "https://www.dailymotion.com/",
+      "mode": "kiosk",
+      "notes": "Free to watch; no account or Widevine DRM needed."
     }
   }
 }
