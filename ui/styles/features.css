@@ -644,3 +644,4 @@
 /* While a side panel is open, toasts move to the left so they never cover it. */
 body:has(.overlay .side-panel:not([hidden])) .notifications { inset-inline: var(--gutter) auto; }
 :root[data-home-bg="starfield"] .os-bg { background: #060a14; }
+.kids-panel .action-button[aria-pressed="true"]::after { content: "Allowed"; }
