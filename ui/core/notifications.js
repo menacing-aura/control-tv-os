@@ -9,10 +9,16 @@ function animated(document) {
   return document.documentElement.dataset.motion !== 'off';
 }
 
-export function createNotifications({ container, volumeIndicator, timeout = 4200 }) {
+export const historyLimit = 30;
+
+export function createNotifications({ container, volumeIndicator, timeout = 4200, onLog }) {
   const document = container.ownerDocument;
   const visible = new Map();
+  // 0.7.0 Notification center: the last 30 toasts, newest first. A toast that updates in place
+  // within a few seconds (volume, a download) replaces its entry instead of adding one.
+  let history = [];
   let volumeTimer;
+  let fadeTimer;
 
   function element(tag, className) {
     const node = document.createElement(tag);
@@ -24,18 +30,24 @@ export function createNotifications({ container, volumeIndicator, timeout = 4200
   container.setAttribute('aria-atomic', 'false');
   container.setAttribute('aria-relevant', 'additions text');
 
+  // 0.7.0 robot HUD: a chamfered readout with a segmented bar for volume and brightness.
+  const segments = 20;
   const volumeHeading = element('div', 'volume-heading');
   const volumeIcon = element('span', 'volume-icon');
+  const volumeLabel = element('span', 'volume-label');
   const volumeValue = element('span', 'volume-value');
   const meter = element('div', 'volume-meter');
   const fill = element('span', 'volume-fill');
+  const cells = element('div', 'hud-cells');
+  for (let index = 0; index < segments; index += 1) cells.append(element('i', 'hud-cell'));
 
   volumeIcon.innerHTML = renderIcon('audio');
-  volumeHeading.append(volumeIcon, volumeValue);
+  volumeHeading.append(volumeIcon, volumeLabel, volumeValue);
   meter.setAttribute('aria-hidden', 'true');
-  meter.append(fill);
+  meter.append(fill, cells);
   volumeIndicator.setAttribute('role', 'status');
   volumeIndicator.setAttribute('aria-label', 'Volume');
+  volumeIndicator.classList.add('robot-hud');
   volumeIndicator.replaceChildren(volumeHeading, meter);
   volumeIndicator.hidden = true;
 
@@ -66,7 +78,17 @@ export function createNotifications({ container, volumeIndicator, timeout = 4200
     return { node, glyph, title, detail, bar: timer };
   }
 
+  function log(message, detail, icon, key) {
+    const now = Date.now();
+    const last = history[0];
+    const item = { title: message, detail, icon, key, at: now };
+    if (last && last.key === key && now - last.at < 6000) history = [item, ...history.slice(1)];
+    else history = [item, ...history].slice(0, historyLimit);
+    onLog?.(history);
+  }
+
   function notify(message, { detail = '', icon = 'info', key = message, timeout: duration = timeout } = {}) {
+    log(message, detail, icon, key);
     let entry = visible.get(key);
     const isNew = !entry;
 
@@ -96,24 +118,46 @@ export function createNotifications({ container, volumeIndicator, timeout = 4200
     entry.timer = setTimeout(() => dismiss(key), duration);
   }
 
-  function hideVolume() {
+  function hideVolume({ fade = false } = {}) {
     clearTimeout(volumeTimer);
-    volumeIndicator.hidden = true;
+    clearTimeout(fadeTimer);
+    volumeIndicator.classList.remove('is-shown');
+    if (fade && animated(document)) fadeTimer = setTimeout(() => { volumeIndicator.hidden = true; }, 320);
+    else volumeIndicator.hidden = true;
   }
 
-  function showVolume(volume, muted) {
-    const value = Number.isFinite(volume) ? Math.round(Math.max(0, Math.min(100, volume))) : 0;
+  function showLevel(kind, level, muted = false, min = 0) {
+    const value = Number.isFinite(level) ? Math.round(Math.max(0, Math.min(100, level))) : 0;
+    const brightness = kind === 'brightness';
+    if (volumeIndicator.dataset.kind !== kind) {
+      volumeIndicator.dataset.kind = kind;
+      volumeIcon.innerHTML = renderIcon(brightness ? 'brightness' : 'audio');
+      volumeLabel.textContent = brightness ? 'Brightness' : 'Volume';
+      volumeIndicator.setAttribute('aria-label', brightness ? 'Brightness' : 'Volume');
+    }
     volumeIndicator.dataset.muted = String(Boolean(muted));
+    clearTimeout(fadeTimer);
     volumeIndicator.hidden = false;
+    void volumeIndicator.offsetWidth; // eslint-disable-line no-void
+    volumeIndicator.classList.add('is-shown');
     volumeValue.textContent = muted ? 'Muted' : `${value}%`;
-    fill.style.width = muted ? '0%' : `${value}%`;
+    const share = muted ? 0 : (value - min) / (100 - min);
+    fill.style.width = `${Math.round(share * 100)}%`;
+    const lit = Math.round(share * segments);
+    [...cells.children].forEach((cell, index) => cell.classList.toggle('on', index < lit));
     clearTimeout(volumeTimer);
-    volumeTimer = setTimeout(hideVolume, volumeDuration);
+    volumeTimer = setTimeout(() => hideVolume({ fade: true }), volumeDuration);
   }
 
   return {
     notify,
-    showVolume,
+    showVolume: (volume, muted) => showLevel('volume', volume, muted),
+    showBrightness: (level) => showLevel('brightness', level, false, 0),
+    history: () => history,
+    clearHistory() {
+      history = [];
+      onLog?.(history);
+    },
     clear() {
       for (const key of visible.keys()) dismiss(key);
       hideVolume();

@@ -89,6 +89,13 @@ const drawings = {
   sudoku: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M9.2 3.5v17m5.6-17v17M3.5 9.2h17m-17 5.6h17"/><path d="M5.6 5.4h1.6l-1.2 2.4M16.6 16.6h1.6m-.8-1v2.4" stroke-width="1.2"/>',
   'world-clock': '<circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18" opacity=".45"/><path d="M12 7.5V12l3 2" stroke-width="2"/>',
   refresh: '<path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/>',
+  bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.8H5z"/><path d="M10 20.5a2 2 0 0 0 4 0M12 3.5v2"/>',
+  palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.8-.9 1.4-1.9-.5-1.1.2-2.1 1.4-2.1h1.7a4 4 0 0 0 4-4c0-5-3.8-9-8.5-9z"/><circle cx="7.8" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.3" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.8" r="1.2" fill="currentColor" stroke="none"/>',
+  moon: '<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/><path d="M16 3.5v3M14.5 5h3" stroke-width="1.3"/>',
+  sparkle: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5v4M16.5 17.5h4" stroke-width="1.3"/>',
+  kids: '<circle cx="12" cy="9" r="4.5"/><path d="M10.3 8.4h.01M13.7 8.4h.01M10.4 10.6a2.3 2.3 0 0 0 3.2 0" stroke-width="1.8"/><path d="M5.5 20.5a6.5 6.5 0 0 1 13 0M12 4.5c0-1 .8-1.8 1.8-1.8"/>',
+  sort: '<path d="M7 4.5v15M4 16.5l3 3 3-3M13.5 6h6M13.5 10.5h4.5M13.5 15h3"/>',
+  brightness: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
 };
 
 export function icon(name, className = '') {

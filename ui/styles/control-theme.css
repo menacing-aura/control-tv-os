@@ -17,7 +17,7 @@
   --accent-ink: #021219;
   --blue: #1d63f0;
   --blue-bright: #3d82ff;
-  --glow: #38e1ff;
+  --glow: var(--accent);
   --aurora-1: #1d63f0;
   --aurora-2: #0fb5d6;
   --aurora-3: #2a3cff;
@@ -68,8 +68,8 @@
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(0deg, #38e1ff12 0 1px, transparent 1px 3rem),
-    repeating-linear-gradient(90deg, #38e1ff12 0 1px, transparent 1px 3rem);
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 1px, transparent 1px 3rem),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 1px, transparent 1px 3rem);
   -webkit-mask: radial-gradient(70% 70% at 50% 45%, #000 20%, transparent 75%);
   mask: radial-gradient(70% 70% at 50% 45%, #000 20%, transparent 75%);
 }
@@ -87,7 +87,7 @@
   position: absolute;
   inline-size: 3rem;
   block-size: 3rem;
-  border: 0 solid #38e1ffb0;
+  border: 0 solid color-mix(in srgb, var(--accent) 69%, transparent);
 }
 .boot-frame i:nth-child(1) { inset: 0 auto auto 0; border-width: 3px 0 0 3px; }
 .boot-frame i:nth-child(2) { inset: 0 0 auto auto; border-width: 3px 3px 0 0; }
@@ -102,7 +102,7 @@
   translate: 0 -3rem;
 }
 
-.boot-visor { inline-size: 12rem; block-size: 12rem; overflow: visible; filter: drop-shadow(0 0 1.4rem #38e1ff40); }
+.boot-visor { inline-size: 12rem; block-size: 12rem; overflow: visible; filter: drop-shadow(0 0 1.4rem color-mix(in srgb, var(--accent) 25%, transparent)); }
 .boot-ring, .boot-housing, .boot-slit, .boot-eye, .boot-antenna { transform-box: view-box; transform-origin: 100px 100px; }
 .boot-logo .ctv-logo { display: block; inline-size: 26rem; block-size: auto; }
 
@@ -111,8 +111,8 @@
 .boot-bar > span {
   inline-size: 1.5rem;
   block-size: 0.42rem;
-  background: #38e1ff;
-  box-shadow: 0 0 0.6rem #38e1ff99;
+  background: var(--accent);
+  box-shadow: 0 0 0.6rem color-mix(in srgb, var(--accent) 60%, transparent);
   clip-path: polygon(0.25rem 0, 100% 0, calc(100% - 0.25rem) 100%, 0 100%);
 }
 
@@ -131,9 +131,9 @@
 }
 .boot-log li { display: flex; align-items: baseline; gap: 0.5rem; }
 .boot-log i { flex: 1; border-block-end: 1px dotted #9fb3cc66; }
-.boot-log b { color: #38e1ff; font-weight: 700; }
+.boot-log b { color: var(--accent); font-weight: 700; }
 .boot-log li:last-child { color: #f2f7ff; }
-.boot-log li:last-child b { color: #f2f7ff; text-shadow: 0 0 0.6rem #38e1ff; }
+.boot-log li:last-child b { color: #f2f7ff; text-shadow: 0 0 0.6rem var(--accent); }
 
 .boot-id {
   position: absolute;
@@ -214,8 +214,8 @@
 
 :root[data-theme="control"] .os-bg-veil {
   background:
-    repeating-linear-gradient(0deg, #38e1ff0f 0 1px, transparent 1px 3rem),
-    repeating-linear-gradient(90deg, #38e1ff0f 0 1px, transparent 1px 3rem),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 6%, transparent) 0 1px, transparent 1px 3rem),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, transparent) 0 1px, transparent 1px 3rem),
     radial-gradient(110% 80% at 50% 10%, transparent 30%, #070b11e0 100%),
     linear-gradient(180deg, #070b1199 0%, #070b11cc 60%, #070b11 100%);
 }
@@ -236,11 +236,11 @@
 
 :root[data-theme="control"] .top-bar {
   background: linear-gradient(180deg, #0a111b, #070b11);
-  box-shadow: 0 1px 0 #38e1ff1f, 0 0.8rem 2rem -1rem #000;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 12%, transparent), 0 0.8rem 2rem -1rem #000;
 }
 
 :root[data-theme="control"] .top-bar::after {
-  background: linear-gradient(90deg, transparent 0 var(--gutter), #38e1ff 0 calc(var(--gutter) + 6rem), #38e1ff40 calc(var(--gutter) + 6rem) 60%, #1d63f066 80%, transparent);
+  background: linear-gradient(90deg, transparent 0 var(--gutter), var(--accent) 0 calc(var(--gutter) + 6rem), color-mix(in srgb, var(--accent) 25%, transparent) calc(var(--gutter) + 6rem) 60%, #1d63f066 80%, transparent);
   block-size: 2px;
   opacity: 0.75;
 }
@@ -258,12 +258,12 @@
 
 :root[data-theme="control"] .nav-glider {
   --cut: 0.45rem;
-  --edge: #38e1ff99;
+  --edge: color-mix(in srgb, var(--accent) 60%, transparent);
   border-radius: 0;
-  border: 1px solid #38e1ff80;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
   clip-path: var(--chamfer);
-  background: var(--chamfer-lines), linear-gradient(180deg, #38e1ff24, #1d63f01f);
-  box-shadow: inset 0 -2px 0 var(--accent), inset 0 0 1rem #38e1ff1f;
+  background: var(--chamfer-lines), linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, transparent), #1d63f01f);
+  box-shadow: inset 0 -2px 0 var(--accent), inset 0 0 1rem color-mix(in srgb, var(--accent) 12%, transparent);
   transition: transform 0.24s var(--ease-servo), width 0.24s var(--ease-servo), opacity 0.15s ease;
 }
 
@@ -283,14 +283,14 @@
 
 :root[data-theme="control"] .remote-bar {
   background: #070b11;
-  border-block-start: 1px solid #38e1ff26;
+  border-block-start: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
   font-family: var(--hud);
   font-size: 0.7rem;
   letter-spacing: 0.04em;
   color: #a3b3c8;
 }
 
-:root[data-theme="control"] kbd { border-radius: 0; border-color: #38e1ff40; background: #38e1ff0d; color: #e8f6ff; }
+:root[data-theme="control"] kbd { border-radius: 0; border-color: color-mix(in srgb, var(--accent) 25%, transparent); background: color-mix(in srgb, var(--accent) 5%, transparent); color: #e8f6ff; }
 :root[data-theme="control"] .version > span { border-radius: 0; inline-size: 0.4rem; block-size: 0.4rem; background: var(--accent); box-shadow: 0 0 0.5rem var(--accent); }
 
 /* ---------- Shared chamfered surfaces ---------- */
@@ -299,7 +299,7 @@
   border-radius: 0;
   border-color: var(--edge);
   clip-path: var(--chamfer);
-  background: var(--chamfer-lines), linear-gradient(155deg, color-mix(in srgb, var(--tone, #38e1ff) 13%, #111a26) 0%, #0c121b 72%);
+  background: var(--chamfer-lines), linear-gradient(155deg, color-mix(in srgb, var(--tone, var(--accent)) 13%, #111a26) 0%, #0c121b 72%);
 }
 
 :root[data-theme="control"] :is(.action-button, .keyboard-key) {
@@ -317,7 +317,7 @@
   color: #fff;
   border-color: #8fe9ff;
   background: var(--chamfer-lines), linear-gradient(100deg, var(--blue) 0%, var(--blue-bright) 100%);
-  box-shadow: inset 0 0 0 1px #ffffff1f, inset 0 -3px 0 #38e1ff;
+  box-shadow: inset 0 0 0 1px #ffffff1f, inset 0 -3px 0 var(--accent);
   text-shadow: 0 1px 0 #0a2a6a80;
 }
 
@@ -338,7 +338,7 @@
   border-color: var(--edge);
   clip-path: var(--chamfer);
 }
-:root[data-theme="control"] .media-glyph { border-radius: 0; clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%); background: #050a12d0; border-color: #38e1ff66; }
+:root[data-theme="control"] .media-glyph { border-radius: 0; clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%); background: #050a12d0; border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 :root[data-theme="control"] .progress, :root[data-theme="control"] .progress > span { border-radius: 0; }
 :root[data-theme="control"] .progress > span { background: var(--accent); box-shadow: 0 0 0.5rem var(--accent); }
 
@@ -348,14 +348,14 @@
   --edge: var(--edge-hot);
   outline-color: transparent;
   border-color: var(--accent);
-  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 1.6rem #38e1ff26;
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 1.6rem color-mix(in srgb, var(--accent) 15%, transparent);
 }
-:root[data-theme="control"] .action-button.primary:focus { box-shadow: inset 0 0 0 2px #e9fbff, inset 0 -3px 0 #38e1ff, 0 0 0 0 transparent; }
+:root[data-theme="control"] .action-button.primary:focus { box-shadow: inset 0 0 0 2px #e9fbff, inset 0 -3px 0 var(--accent), 0 0 0 0 transparent; }
 :root[data-theme="control"] .media-card:focus { outline-color: transparent; }
 :root[data-theme="control"] .media-card:focus .media-image { --edge: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 :root[data-theme="control"] .media-card:focus .media-caption strong { color: #fff; }
 :root[data-theme="control"] .nav-item:focus { outline-offset: 0.12rem; border-radius: 0; }
-:root[data-theme="control"] .keyboard-key:focus { background: var(--chamfer-lines), #38e1ff2e; }
+:root[data-theme="control"] .keyboard-key:focus { background: var(--chamfer-lines), color-mix(in srgb, var(--accent) 18%, transparent); }
 
 /* Servo motion: quick, with a small overshoot, instead of the Classic spring. */
 :root[data-theme="control"] [data-focus] {
@@ -368,7 +368,7 @@
 /* The sweep becomes a scan line. */
 :root[data-theme="control"] :is(.app-card, .input-card, .quick-card, .setting-card, .feature-card, .bookmark-tile, .search-result)::before,
 :root[data-theme="control"] .media-image::before {
-  background: linear-gradient(180deg, transparent 0 46%, #38e1ff55 49%, #e9fbffaa 50%, #38e1ff55 51%, transparent 54%);
+  background: linear-gradient(180deg, transparent 0 46%, color-mix(in srgb, var(--accent) 33%, transparent) 49%, #e9fbffaa 50%, color-mix(in srgb, var(--accent) 33%, transparent) 51%, transparent 54%);
   translate: 0 -110%;
 }
 :root[data-theme="control"][data-motion="full"] :is(.app-card, .input-card, .quick-card, .setting-card, .feature-card, .bookmark-tile, .search-result):focus::before,
@@ -384,7 +384,7 @@
   border-radius: 0 !important;
   background: var(--brackets);
   box-shadow: none;
-  filter: drop-shadow(0 0 0.35rem #38e1ffcc);
+  filter: drop-shadow(0 0 0.35rem color-mix(in srgb, var(--accent) 80%, transparent));
   transition: transform 0.2s var(--ease-servo), width 0.2s var(--ease-servo), height 0.2s var(--ease-servo), opacity 0.12s ease;
 }
 :root[data-theme="control"] .focus-ring::after {
@@ -419,8 +419,8 @@
   block-size: auto;
   padding: 0.15rem 0.4rem;
   border-radius: 0;
-  background: #38e1ff1a;
-  box-shadow: inset 0 0 0 1px #38e1ff66;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
   color: var(--accent);
   font-family: var(--hud);
   font-size: 0.62em;
@@ -433,7 +433,7 @@
   flex: 1;
   block-size: 1px;
   margin-inline-start: 0.4rem;
-  background: linear-gradient(90deg, #38e1ff59, #1d63f022 50%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent), #1d63f022 50%, transparent);
 }
 
 :root[data-theme="control"] :is(.page-heading h1, .library-heading h1) {
@@ -447,9 +447,9 @@
 
 :root[data-theme="control"] .hero {
   --cut: 1.6rem;
-  --edge: #38e1ff40;
+  --edge: color-mix(in srgb, var(--accent) 25%, transparent);
   border-radius: 0;
-  border-color: #38e1ff38;
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
   clip-path: var(--chamfer);
   box-shadow: none;
   background: var(--chamfer-lines);
@@ -457,14 +457,14 @@
 
 :root[data-theme="control"] .hero::after {
   background:
-    linear-gradient(#38e1ffb0, #38e1ffb0) left 0.9rem top 0.9rem / 1.6rem 2px no-repeat,
-    linear-gradient(#38e1ffb0, #38e1ffb0) left 0.9rem top 0.9rem / 2px 1.6rem no-repeat,
-    linear-gradient(#38e1ffb0, #38e1ffb0) right 0.9rem top 0.9rem / 1.6rem 2px no-repeat,
-    linear-gradient(#38e1ffb0, #38e1ffb0) right 0.9rem top 0.9rem / 2px 1.6rem no-repeat,
-    linear-gradient(#38e1ffb0, #38e1ffb0) left 0.9rem bottom 0.9rem / 1.6rem 2px no-repeat,
-    linear-gradient(#38e1ffb0, #38e1ffb0) left 0.9rem bottom 0.9rem / 2px 1.6rem no-repeat,
-    linear-gradient(#38e1ffb0, #38e1ffb0) right 0.9rem bottom 0.9rem / 1.6rem 2px no-repeat,
-    linear-gradient(#38e1ffb0, #38e1ffb0) right 0.9rem bottom 0.9rem / 2px 1.6rem no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 69%, transparent), color-mix(in srgb, var(--accent) 69%, transparent)) left 0.9rem top 0.9rem / 1.6rem 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 69%, transparent), color-mix(in srgb, var(--accent) 69%, transparent)) left 0.9rem top 0.9rem / 2px 1.6rem no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 69%, transparent), color-mix(in srgb, var(--accent) 69%, transparent)) right 0.9rem top 0.9rem / 1.6rem 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 69%, transparent), color-mix(in srgb, var(--accent) 69%, transparent)) right 0.9rem top 0.9rem / 2px 1.6rem no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 69%, transparent), color-mix(in srgb, var(--accent) 69%, transparent)) left 0.9rem bottom 0.9rem / 1.6rem 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 69%, transparent), color-mix(in srgb, var(--accent) 69%, transparent)) left 0.9rem bottom 0.9rem / 2px 1.6rem no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 69%, transparent), color-mix(in srgb, var(--accent) 69%, transparent)) right 0.9rem bottom 0.9rem / 1.6rem 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 69%, transparent), color-mix(in srgb, var(--accent) 69%, transparent)) right 0.9rem bottom 0.9rem / 2px 1.6rem no-repeat,
     linear-gradient(90deg, #060b14f7 0%, #060b14e0 24%, #060b1499 44%, #060b1430 70%, #060b1466 100%),
     linear-gradient(0deg, #060b14a0, transparent 40%),
     repeating-linear-gradient(0deg, #00000033 0 1px, transparent 1px 3px),
@@ -475,7 +475,7 @@
   font-family: var(--hud);
   font-size: 0.74rem;
   letter-spacing: 0.22em;
-  text-shadow: 0 0 0.8rem #38e1ff99;
+  text-shadow: 0 0 0.8rem color-mix(in srgb, var(--accent) 60%, transparent);
 }
 :root[data-theme="control"] .hero-label > span { inline-size: 0.55rem; block-size: 0.55rem; border-radius: 0; box-shadow: 0 0 0.5rem var(--accent); }
 :root[data-theme="control"] .hero-label::before { content: "SYS //"; color: #7f97b5; text-shadow: none; }
@@ -495,7 +495,7 @@
   translate: 0 -50%;
   pointer-events: none;
 }
-:root[data-theme="control"] .robot-core svg { inline-size: 100%; block-size: auto; overflow: visible; filter: drop-shadow(0 0 1.2rem #38e1ff33); }
+:root[data-theme="control"] .robot-core svg { inline-size: 100%; block-size: auto; overflow: visible; filter: drop-shadow(0 0 1.2rem color-mix(in srgb, var(--accent) 20%, transparent)); }
 .core-ring, .core-eye { transform-box: view-box; transform-origin: 100px 100px; }
 :root[data-theme="control"] .core-eye { translate: calc(var(--look-x, 0) * 24px) calc(var(--look-y, 0) * 5px); }
 :root[data-theme="control"][data-motion="full"] .core-eye { transition: translate 0.24s var(--ease-servo); }
@@ -511,7 +511,7 @@ body:is(.modal-open, .standby, .app-expanded) .robot-core * { animation-play-sta
   gap: 0.15rem;
   padding: 0.35rem 0.8rem;
   background: #050a12c0;
-  box-shadow: inset 0 0 0 1px #38e1ff40;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
   clip-path: polygon(0.4rem 0, 100% 0, 100% calc(100% - 0.4rem), calc(100% - 0.4rem) 100%, 0 100%, 0 0.4rem);
   font-family: var(--hud);
   text-align: center;
@@ -523,13 +523,13 @@ body:is(.modal-open, .standby, .app-expanded) .robot-core * { animation-play-sta
 /* App Store hero. */
 :root[data-theme="control"] .store-hero-icon { border-radius: 0; clip-path: polygon(1rem 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%, 0 1rem); }
 :root[data-theme="control"] .store-hero-halo {
-  background: conic-gradient(from 0deg, transparent 0 20%, #38e1ffcc 30%, transparent 40% 60%, #1d63f0cc 70%, transparent 80%);
+  background: conic-gradient(from 0deg, transparent 0 20%, color-mix(in srgb, var(--accent) 80%, transparent) 30%, transparent 40% 60%, #1d63f0cc 70%, transparent 80%);
   -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%, #000 63%, transparent 64%);
   mask: radial-gradient(circle, transparent 60%, #000 61%, #000 63%, transparent 64%);
 }
 :root[data-theme="control"] .store-badge { border-radius: 0; font-family: var(--hud); letter-spacing: 0.06em; }
 :root[data-theme="control"] .store-progress-track, :root[data-theme="control"] .store-progress-track > span { border-radius: 0; }
-:root[data-theme="control"] .store-progress-track > span { background: repeating-linear-gradient(90deg, var(--accent) 0 0.6rem, #38e1ff55 0.6rem 0.75rem); }
+:root[data-theme="control"] .store-progress-track > span { background: repeating-linear-gradient(90deg, var(--accent) 0 0.6rem, color-mix(in srgb, var(--accent) 33%, transparent) 0.6rem 0.75rem); }
 
 /* ---------- Panels, overlays, toasts ---------- */
 
@@ -537,27 +537,27 @@ body:is(.modal-open, .standby, .app-expanded) .robot-core * { animation-play-sta
 
 :root[data-theme="control"] .panel, :root[data-theme="control"] .system-panel {
   --cut: 1.3rem;
-  --edge: #38e1ff59;
+  --edge: color-mix(in srgb, var(--accent) 35%, transparent);
   border-radius: 0;
-  border-color: #38e1ff3d;
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
   clip-path: var(--chamfer);
   background: var(--chamfer-lines), linear-gradient(180deg, #0f1825f2, #0a1019f5);
-  box-shadow: inset 0 2px 0 #38e1ffb0, inset 0 0 3rem #1d63f014;
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--accent) 69%, transparent), inset 0 0 3rem #1d63f014;
 }
 :root[data-theme="control"] .standby-panel { clip-path: none; background: transparent; box-shadow: none; }
 :root[data-theme="control"] .panel-header h2 { letter-spacing: -0.01em; }
 :root[data-theme="control"] .panel-header h2 .icon { color: var(--accent); }
 :root[data-theme="control"] .search-input-wrap { border-radius: 0; }
-:root[data-theme="control"] .panel .action-button[aria-pressed="true"] { --edge: var(--accent); border-color: #38e1ffaa; background: var(--chamfer-lines), #38e1ff26; color: #fff; }
-:root[data-theme="control"] .system-source[aria-pressed="true"] { --edge: var(--accent); border-color: #38e1ffaa; }
+:root[data-theme="control"] .panel .action-button[aria-pressed="true"] { --edge: var(--accent); border-color: color-mix(in srgb, var(--accent) 67%, transparent); background: var(--chamfer-lines), color-mix(in srgb, var(--accent) 15%, transparent); color: #fff; }
+:root[data-theme="control"] .system-source[aria-pressed="true"] { --edge: var(--accent); border-color: color-mix(in srgb, var(--accent) 67%, transparent); }
 
 :root[data-theme="control"] :is(.notification, .volume-indicator) {
   --cut: 0.7rem;
-  --edge: #38e1ff66;
+  --edge: color-mix(in srgb, var(--accent) 40%, transparent);
   border-radius: 0;
   clip-path: var(--chamfer);
   background: var(--chamfer-lines), #0b1320f5;
-  border-color: #38e1ff40;
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
   box-shadow: inset 0 0 2rem #1d63f014;
 }
 :root[data-theme="control"] .notification::before { background: var(--accent); inline-size: 0.22rem; }
@@ -565,7 +565,7 @@ body:is(.modal-open, .standby, .app-expanded) .robot-core * { animation-play-sta
 
 /* ---------- Store app internals that inherit the look ---------- */
 
-:root[data-theme="control"] .input-card[aria-pressed="true"] { --edge: #38e1ff99; border-color: #38e1ff8c; }
+:root[data-theme="control"] .input-card[aria-pressed="true"] { --edge: color-mix(in srgb, var(--accent) 60%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 :root[data-theme="control"] :is(.quick-card > .icon, .setting-icon) { color: var(--accent); }
 
 /* ---------- Accessibility ---------- */
@@ -607,19 +607,19 @@ body:is(.modal-open, .standby, .app-expanded) .robot-core * { animation-play-sta
   letter-spacing: 0.03em;
 }
 :root[data-theme="control"] .media-tab[aria-pressed="true"] {
-  --edge: #38e1ff99;
+  --edge: color-mix(in srgb, var(--accent) 60%, transparent);
   color: #fff;
-  border-color: #38e1ff80;
-  background: var(--chamfer-lines), linear-gradient(180deg, #38e1ff1f, #1d63f01a);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: var(--chamfer-lines), linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, transparent), #1d63f01a);
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 :root[data-theme="control"] .media-tab:focus { outline-color: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
 
 :root[data-theme="control"] :is(.store-detail-art, .streaming-stage) {
   --cut: 1.4rem;
-  --edge: #38e1ff4d;
+  --edge: color-mix(in srgb, var(--accent) 30%, transparent);
   border-radius: 0;
-  border-color: #38e1ff38;
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
   clip-path: var(--chamfer);
 }
 :root[data-theme="control"] .store-detail-art::after {
