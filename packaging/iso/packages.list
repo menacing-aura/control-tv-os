@@ -26,6 +26,7 @@ policykit-1
 
 # Boot splash (Control OS theme is added by customize.sh)
 plymouth
+plymouth-label
 
 # Bootloaders: BIOS + UEFI with Secure Boot (shim + Debian-signed GRUB). Used to build the ISO and
 # by the installer for the installed system.
@@ -95,3 +96,11 @@ chromium
 # Installer
 calamares
 calamares-settings-debian
+# Tools Calamares runs (Recommends only, so --no-install-recommends drops them): kpmcore lists
+# disks with sfdisk, the partition step formats with mkfs.ext4 and parted, and unpackfs copies
+# the live system with unsquashfs + rsync. Without them the installer finds no disks.
+fdisk
+e2fsprogs
+parted
+rsync
+squashfs-tools
