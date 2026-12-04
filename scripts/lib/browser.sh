@@ -1,4 +1,4 @@
-# shellcheck shell=bash disable=SC2034 # BROWSER_CMD, BROWSER_KIND, COMMON_FLAGS are read by the calling script
+# shellcheck shell=bash disable=SC2034 # BROWSER_CMD, BROWSER_KIND, COMMON_FLAGS, DISABLED_FEATURES are read by the calling script
 # Shared helpers for the Control OS launch scripts. Source this file; it defines functions only.
 
 # find_browser [drm]
@@ -75,21 +75,45 @@ profile_dir() {
 }
 
 # Flags shared by every full-screen window Control OS starts.
+# The browser's own prompts (first run, default browser, "Restore pages?", Translate, the search engine
+# choice screen) never belong on a TV. The managed policy installed at
+# /etc/chromium/policies/managed/control-os.json (configs/chromium-policy.json) turns off the rest:
+# "Save password?", autofill, sign-in, and sync. DISABLED_FEATURES is joined into one
+# --disable-features flag by features_flag, because Chromium only reads the last such flag.
 common_flags() {
   COMMON_FLAGS=(
     --no-first-run
     --no-default-browser-check
     --noerrdialogs
     --disable-session-crashed-bubble
+    --hide-crash-restore-bubble
     --disable-infobars
+    --disable-search-engine-choice-screen
     --autoplay-policy=no-user-gesture-required
     --check-for-update-interval=31536000
   )
+  DISABLED_FEATURES=(Translate TranslateUI)
   if [[ -n ${CONTROL_BROWSER_FLAGS:-} ]]; then
     local -a extra
     read -r -a extra <<<"$CONTROL_BROWSER_FLAGS"
     COMMON_FLAGS+=("${extra[@]}")
   fi
+}
+
+# features_flag: prints the single --disable-features flag for DISABLED_FEATURES (common_flags and
+# cursor_flags fill it).
+features_flag() {
+  local IFS=,
+  printf -- '--disable-features=%s\n' "${DISABLED_FEATURES[*]}"
+}
+
+# clean_exit <profile>: mark the last run of this profile as a clean exit, so a power cut or a crash
+# never brings up "Chromium didn't shut down correctly. Restore pages?" on the next start.
+clean_exit() {
+  local prefs=$1/Default/Preferences
+  [[ -f $prefs ]] || return 0
+  sed -i -e 's/"exited_cleanly":[[:space:]]*false/"exited_cleanly":true/g' \
+    -e 's/"exit_type":[[:space:]]*"[A-Za-z]*"/"exit_type":"Normal"/g' -- "$prefs" 2>/dev/null || true
 }
 
 # dry_run: true when CONTROL_LAUNCH_DRY_RUN=1, in which case scripts print commands instead of running them.
@@ -137,7 +161,8 @@ keymap_file() {
 # /usr/share), with a config.js written from Settings › Remote (<data_dir>/cursor.json, saved by the
 # launch bridge). CONTROL_CURSOR=0, or the cursor turned off in Settings › Remote, leaves it out.
 # Google Chrome 137 and later ignore --load-extension unless the DisableLoadExtensionCommandLineSwitch
-# feature is turned off, so that flag is added too; Chromium honours --load-extension as is.
+# feature is turned off, so it joins DISABLED_FEATURES (call common_flags first); Chromium honours
+# --load-extension as is.
 cursor_flags() {
   local root=$1 source dest prefs config
   CURSOR_FLAGS=()
@@ -174,6 +199,6 @@ PY
     printf '// Written by Control OS from Settings › Remote.\nwindow.__controlCursorConfig = %s;\n' "$config" >"$dest/config.js" || return 0
   fi
   CURSOR_FLAGS=("--load-extension=$dest")
-  [[ $BROWSER_KIND == chrome ]] && CURSOR_FLAGS+=(--disable-features=DisableLoadExtensionCommandLineSwitch)
+  [[ $BROWSER_KIND == chrome ]] && DISABLED_FEATURES+=(DisableLoadExtensionCommandLineSwitch)
   return 0
 }

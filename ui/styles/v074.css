@@ -81,3 +81,9 @@
 .whatsnew-panel .whatsnew-apps span { font-size: 0.74rem; }
 .whatsnew-panel .whatsnew-earlier { margin-block-start: 0.7rem; padding-block-start: 0.6rem; }
 .whatsnew-panel .whatsnew-chips li { padding: 0.16rem 0.5rem; font-size: 0.72rem; }
+
+/* 0.7.5: the Wi-Fi key is a text field drawn as dots, so the browser never treats Settings › Network
+   as a sign-in form (no "Save password?" bubble). Show on the keyboard switches data-masked. */
+.wifi-key-field[data-masked="true"] { -webkit-text-security: disc; text-security: disc; }
+.whatsnew-fixes { margin: 0 0 .6rem; }
+.whatsnew-fixes .whatsnew-apps { grid-template-columns: 1fr; }

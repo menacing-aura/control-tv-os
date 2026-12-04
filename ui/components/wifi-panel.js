@@ -111,10 +111,12 @@ export function createWifi({ notify, focus, currentNode }) {
       return;
     }
     join.innerHTML = `
-      <form id="wifi-form" class="search-field" data-focus-row>
+      <form id="wifi-form" class="search-field" autocomplete="off" data-focus-row>
         <div class="search-input-wrap">${icon('lock')}
-          <input type="password" id="wifi-password" aria-label="Password for ${escapeHTML(joining)}"
-            placeholder="Password for ${escapeHTML(joining)}" autocomplete="off" spellcheck="false" maxlength="63" data-focus>
+          <input type="text" id="wifi-password" class="wifi-key-field" name="control-wifi-key" data-masked="true"
+            aria-label="Password for ${escapeHTML(joining)}" placeholder="Password for ${escapeHTML(joining)}"
+            autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="63"
+            data-lpignore="true" data-1p-ignore data-form-type="other" data-focus>
         </div>
       </form>
       <div class="search-keyboard wifi-keyboard" aria-label="On-screen keyboard">${keyboard(layer)}</div>
@@ -192,15 +194,15 @@ export function createWifi({ notify, focus, currentNode }) {
       if (key === 'shift' || key === 'symbols') {
         layer = key === 'shift' ? (layer === 'upper' ? 'lower' : 'upper') : (layer === 'symbols' ? 'lower' : 'symbols');
         const value = input.value;
-        const type = input.type;
+        const masked = input.dataset.masked;
         renderJoin();
         const fresh = node().querySelector('#wifi-password');
         fresh.value = value;
-        fresh.type = type;
+        fresh.dataset.masked = masked;
         focus(node().querySelector(`[data-action="wifi-key"][data-id="${key}"]`));
         return;
       }
-      if (key === 'show') input.type = input.type === 'password' ? 'text' : 'password';
+      if (key === 'show') input.dataset.masked = input.dataset.masked === 'true' ? 'false' : 'true';
       else if (key === 'delete') input.value = [...input.value].slice(0, -1).join('');
       else if (input.value.length < 63) input.value += key === 'space' ? ' ' : key;
     },

@@ -401,6 +401,8 @@ Notes:
 
 ## 8. Kiosk and session setup
 
+**Browser pop-ups (0.7.5).** The package installs a Chromium managed policy at `/etc/chromium/policies/managed/control-os.json` (source: `configs/chromium-policy.json`, a dpkg conffile) that turns off "Save password?", leak checks, autofill, Translate, browser sign-in, sync, promotions, surveys, and the Privacy Sandbox prompt; check it at `chrome://policy`. A system image built some other way must copy that file to the same path. Google Chrome reads `/etc/opt/chrome/policies/managed/` instead; copy the file there too if Chrome runs the interface. Snap and Flatpak Chromium do not read `/etc/chromium`. The policy is machine-wide, so on a shared desktop it also applies to the everyday browser.
+
 1. Install the package (section 10) and a browser: Google Chrome for Netflix, Spotify, Prime Video, and Disney+ (Widevine DRM); Chromium is enough for everything else. Install `openbox` and `xdotool`.
 2. Create a dedicated user, for example `tv`, without admin rights.
 3. Log in automatically to the Control OS session. With LightDM:
@@ -451,7 +453,7 @@ Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the 
 
 ```sh
 packaging/build-deb.sh     # writes dist/control-os_<version>_all.deb; needs dpkg-deb and gzip, downloads nothing
-sudo apt install ./dist/control-os_0.7.4_all.deb
+sudo apt install ./dist/control-os_0.7.5_all.deb
 ```
 
 The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser, `xdotool | wmctrl`, and a terminal emulator (`xterm | x-terminal-emulator`, for the Terminal app), and suggests `openbox`. Devices that must not offer a system terminal can leave the terminal out and start the bridge with `--no-terminal` (or set `CONTROL_NO_TERMINAL=1` for the session); the Terminal app then offers only its sandboxed Control Shell. It installs:

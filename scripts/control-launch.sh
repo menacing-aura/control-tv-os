@@ -61,7 +61,7 @@ fi
 common_flags
 cursor_flags "$root"
 profile=$(profile_dir "$id")
-cmd=("${BROWSER_CMD[@]}" "--user-data-dir=$profile" "${COMMON_FLAGS[@]}" "${CURSOR_FLAGS[@]}")
+cmd=("${BROWSER_CMD[@]}" "--user-data-dir=$profile" "${COMMON_FLAGS[@]}" "$(features_flag)" "${CURSOR_FLAGS[@]}")
 [[ -n $agent ]] && cmd+=("--user-agent=$agent")
 if [[ $mode == kiosk ]]; then cmd+=(--kiosk "--app=$url")
 else cmd+=(--start-fullscreen "--app=$url")
@@ -72,6 +72,7 @@ if dry_run; then
   exit 0
 fi
 mkdir -p -- "$profile"
+clean_exit "$profile"
 # exec keeps this pid, so the record points at the browser (scripts/control-os-home.sh closes it).
 record_window "$id" "$profile"
 exec "${cmd[@]}"

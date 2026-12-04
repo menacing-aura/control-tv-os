@@ -153,7 +153,7 @@ browser=()
 if [[ $no_browser != 1 ]]; then
   common_flags
   profile=$(profile_dir control-os)
-  browser=("${BROWSER_CMD[@]}" "--user-data-dir=$profile" "${COMMON_FLAGS[@]}" --class=control-os)
+  browser=("${BROWSER_CMD[@]}" "--user-data-dir=$profile" "${COMMON_FLAGS[@]}" "$(features_flag)" --class=control-os)
   if ((windowed)); then browser+=(--start-maximized "--app=$url")
   else browser+=(--kiosk "--app=$url")
   fi
@@ -255,6 +255,7 @@ fi
 mkdir -p -- "$profile"
 crashes=()
 while true; do
+  clean_exit "$profile"
   spawn "${browser[@]}"
   browser_pid=$SPAWNED
   status=0

@@ -26,6 +26,8 @@ for page in "$here"/man/*.1; do
   grep -q "\"control-os $version\"" "$page" || die "$(basename -- "$page") does not show $version"
 done
 grep -q "\"version\": \"$version\"" "$root/extensions/remote-cursor/manifest.json" || die "the remote cursor extension is not $version"
+python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); sys.exit(0 if p.get("PasswordManagerEnabled") is False else 1)' \
+  "$root/configs/chromium-policy.json" 2>/dev/null || die "configs/chromium-policy.json must set PasswordManagerEnabled to false"
 if [[ $check_only == 1 ]]; then
   echo "build-deb: version $version is consistent"
   exit 0
@@ -64,6 +66,12 @@ find "$app" -name .gitkeep -delete
 find "$app" -type d -exec chmod 0755 {} +
 find "$app/ui" -type f -exec chmod 0644 {} +
 
+# Chromium managed policy: no "Save password?", autofill, Translate, sign-in, or sync prompts in the
+# kiosk windows (configs/chromium-policy.json). Debian and Linux Mint Chromium read this folder.
+policy=etc/chromium/policies/managed/control-os.json
+mkdir -p -- "$stage/$(dirname -- "$policy")"
+install -m 0644 -- "$root/configs/chromium-policy.json" "$stage/$policy"
+
 install -m 0755 -- "$here/bin/control-os" "$stage/usr/bin/control-os"
 install -m 0755 -- "$here/bin/control-os-launch" "$stage/usr/bin/control-os-launch"
 install -m 0755 -- "$here/bin/control-os-home" "$stage/usr/bin/control-os-home"
@@ -87,7 +95,8 @@ installed_size=$(du -sk --exclude=DEBIAN -- "$stage" | cut -f1)
 sed -e "s/@VERSION@/$version/" -e "s/@INSTALLED_SIZE@/$installed_size/" \
   "$here/debian/control.in" >"$stage/DEBIAN/control"
 (cd "$stage" && find usr -type f -print0 | sort -z | xargs -0 md5sum) >"$stage/DEBIAN/md5sums"
-chmod 0644 "$stage/DEBIAN/control" "$stage/DEBIAN/md5sums"
+printf '/%s\n' "$policy" >"$stage/DEBIAN/conffiles"
+chmod 0644 "$stage/DEBIAN/control" "$stage/DEBIAN/md5sums" "$stage/DEBIAN/conffiles"
 find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 
 mkdir -p -- "$dist"
