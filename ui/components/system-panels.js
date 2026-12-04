@@ -6,6 +6,11 @@ import { inputs, settingsCategories } from '../scripts/catalog.js';
 import { icon } from '../scripts/icons.js';
 import { logoLockup, logoMark } from '../scripts/brand.js';
 import { actionButton, actions, button, escapeHTML, panel } from './markup.js';
+import { accents } from '../core/prefs.js';
+import {
+  accentGroup, backgroundGroup, bedtimePanel, brightnessGroup, folderPanel, kidsAppsPanel, moveToFolderPanel,
+  newFolderPanel, notificationCenter, quickPanel, resolve, whatsNewPanel,
+} from './v07-panels.js';
 
 const controls = [
   { id: 'wifi', title: 'Wi-Fi', icon: 'wifi' },
@@ -42,9 +47,33 @@ function labelsFor(state) {
     timer: state.sleepLabel ? `${state.sleepLabel}.` : 'Timer is off.',
     'profile-main': profile === 'main' ? 'Active · History saved' : 'History saved in this browser',
     'profile-guest': profile === 'guest' ? 'Active · Guest Mode' : 'Temporary activity',
+    'profile-kids': profile === 'kids' ? 'Active · Kids' : 'Only apps a parent ticks',
+    ...prefLabels(state),
     ...Object.fromEntries(inputs.map(({ id, meta }) => [
       `source-${id}`, source?.id === id ? 'Selected in preview' : meta,
     ])),
+  };
+}
+
+const animationNames = { full: 'Full', reduced: 'Reduced', off: 'Off' };
+
+// 0.7.0 labels: Quick settings, brightness, and Bedtime mode.
+function prefLabels(state) {
+  const prefs = state.prefs;
+  if (!prefs) return {};
+  const bed = prefs.bedtime;
+  return {
+    brightness: `${prefs.brightness}%`,
+    'quick-animations': animationNames[state.settings.animations],
+    'quick-sleep': state.sleepLabel || 'Off',
+    'quick-accent': accents[prefs.accent].label,
+    'quick-eggs': state.settings.easterEggs ? 'On' : 'Off',
+    'quick-network': state.online ? 'Online · open details' : 'Offline · open details',
+    'quick-bedtime': bed.enabled ? `${bed.start}–${bed.end}${state.bedtimeActive ? ' · now' : ''}` : 'Off',
+    'bedtime-start': bed.start,
+    'bedtime-end': bed.end,
+    'bedtime-status': !bed.enabled ? 'Bedtime mode is off.'
+      : state.bedtimeActive ? `Active now, until ${bed.end}.` : `Next starts at ${bed.start}.`,
   };
 }
 
@@ -54,6 +83,7 @@ function boundText(values, key, classes = '') {
 
 function isPressed(state, key) {
   const [name, value] = key.split(':');
+  if (name.startsWith('pref.')) return String(resolve(state.prefs, name.slice(5))) === value;
   if (name === 'profile') return state.profile === value;
   if (name === 'input') return selectedInput(state) === value;
   return value === undefined ? state.settings[name] === true : state.settings[name] === value;
@@ -88,11 +118,13 @@ function account(state, values) {
   return detail('Profiles', 'profile', twoColumns([
     { id: 'main', title: 'Main Profile' },
     { id: 'guest', title: 'Guest' },
+    { id: 'kids', title: 'Kids' },
   ], ({ id, title }) => button(
     'profile-select', id, `${icon('profile', 'setting-icon')}
       <span><strong class="card-title">${title}</strong>${boundText(values, `profile-${id}`, 'card-meta')}</span>`,
     'setting-card system-profile', `${pressed(state, `profile:${id}`)} ${state.profile === id ? 'data-initial-focus' : ''}`,
-  )) + '<p class="panel-note">Guest activity clears when the session ends or the preview reloads.</p>',
+  )) + (state.profile === 'kids' ? '' : actions(actionButton('kids-apps', 'edit', 'Choose Kids apps', 'kids')))
+    + '<p class="panel-note">Guest activity clears when the session ends or the preview reloads. Kids apps and leaving Kids need the parental PIN.</p>',
   { width: 'wide-panel' });
 }
 
@@ -141,7 +173,8 @@ function display(state, values, includeAudio) {
     optionGroup('Theme', choice(state, 'theme', 'control', 'Control'), choice(state, 'theme', 'midnight', 'Classic'), choice(state, 'theme', 'dusk', 'Classic Dusk'))
     + optionGroup('Display mode', choice(state, 'displayMode', 'standard', 'Standard'), choice(state, 'displayMode', 'cinema', 'Cinema'))
     + animationGroup(state)
-    + (includeAudio ? volumeControls(state, values) : ''), { width: 'wide-panel' });
+    + (state.prefs ? accentGroup(state) + backgroundGroup(state) + brightnessGroup(state) : '')
+    + (includeAudio ? volumeControls(state, values) : ''), { width: 'guide-panel', kind: 'display-panel' });
 }
 
 function wireless(id, state, values) {
@@ -216,6 +249,7 @@ function settings(id, state, values) {
         toggle(state, 'highContrast', 'High contrast', ''))}
       ${animationGroup(state)}`, { width: 'wide-panel' });
   }
+  if (id === 'bedtime') return bedtimePanel(state);
   if (id === 'screensaver') {
     return detail('Screensaver', 'robot', `
       <p class="panel-copy">After a while with no remote presses, the robot core drifts across the screen with the clock, so a still picture never sits on the panel. Any button wakes it. With animations Reduced or Off it stays still.</p>
@@ -227,10 +261,11 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="about-logo" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</span>
-        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.6.1 Development Preview</p>
+        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.7.0 Development Preview</p>
         <p class="about-credit">© 2026 Conake Studios. All rights reserved.</p>
         <p class="about-credit">Control TV design by Conake Studio</p>
-      </div>`);
+      </div>
+      ${actions(actionButton('whats-new', '0.7.0', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
   }
 
   const item = settingsCategories.find(({ id: key }) => key === id);
@@ -381,6 +416,9 @@ function tileOptions(id, state) {
       actionButton('tile-open', id, 'Open', 'play', true, 'data-initial-focus'),
       actionButton('pin-toggle', id, index >= 0 ? 'Unpin from Home' : 'Pin to Home', 'pin', false, `aria-pressed="${index >= 0}"`),
     )}
+    ${tile.kind === 'app' && state.profile !== 'kids' && state.prefs ? actions(
+      actionButton('folder-pick', id, 'Move to folder', 'folder'),
+    ) : ''}
     ${index >= 0 ? actions(
       actionButton('pin-move', `left:${id}`, 'Move left', 'chevron-left', false, disabled(index === 0)),
       actionButton('pin-move', `right:${id}`, 'Move right', 'chevron-right', false, disabled(index === pinned.length - 1)),
@@ -392,7 +430,13 @@ export function renderSystemPanel(entry, state) {
   const values = labelsFor(state);
   const { type, id } = entry;
   const render = {
-    quick: () => center(values),
+    quick: () => (state.prefs ? quickPanel(state, values) : center(values)),
+    notifications: () => notificationCenter(state.notifications ?? []),
+    folder: () => folderPanel(state.prefs.folders.find(({ id: folderId }) => folderId === id)),
+    'folder-new': () => newFolderPanel(state.prefs),
+    'folder-move': () => moveToFolderPanel(id, state.prefs),
+    'kids-apps': () => kidsAppsPanel(state.kidsApps ?? [], state.allApps),
+    'whats-new': whatsNewPanel,
     profile: () => account(state, values),
     setting: () => settings(id, state, values),
     sleep: () => sleep(values),
@@ -422,5 +466,9 @@ export function syncSystemPanel(panelNode, _entry, state) {
   }
   for (const meter of panelNode.querySelectorAll('[data-system-meter]')) {
     if (meter.value !== state.settings.volume) meter.value = state.settings.volume;
+  }
+  for (const meter of panelNode.querySelectorAll('[data-pref-meter]')) {
+    const value = state.prefs?.[meter.dataset.prefMeter];
+    if (Number.isFinite(value) && meter.value !== value) meter.value = value;
   }
 }

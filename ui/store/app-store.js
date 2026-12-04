@@ -146,7 +146,7 @@ export function createAppStore({ store, notify, appData, focus, openApp = () => 
       on: (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...options, signal: events.signal }),
       load: (fallback = {}) => appData.get(app.id, fallback) ?? fallback,
       save: (value) => {
-        if (store.get().activity.installedApps.includes(app.id)) appData.set(app.id, value);
+        if (store.get().activity.installedApps.includes(app.id) || (store.get().profile === 'kids' && store.mainInstalled().includes(app.id))) appData.set(app.id, value);
       },
     };
     active = { app, events, root: context.root, instance: module.mount(context) ?? {} };

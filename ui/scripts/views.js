@@ -1,7 +1,9 @@
 import { getApp, isInstalled, listApps } from '../core/app-registry.js';
 import { storeApps } from '../store/catalog.js';
 import { actionButton, actions, button, escapeHTML, iconButton, panel } from '../components/markup.js';
-import { featured, inputs, quickControls, sections, settingsCategories } from './catalog.js';
+import { featured, inputs, kidsSettings, quickControls, sections, settingsCategories } from './catalog.js';
+import { folderTile, miniPlayer } from '../components/v07-panels.js';
+import { sorts } from '../core/prefs.js';
 import { icon } from './icons.js';
 import { logoLockup } from './brand.js';
 import { isNineTen } from '../core/easter-eggs.js';
@@ -14,7 +16,8 @@ export function renderHeader() {
     </nav>
     <div class="toolbar">
       ${iconButton('search', 'search', 'Search', 'search')}
-      ${iconButton('quick', 'quick', 'Control Center', 'quick')}
+      ${button('notifications', 'center', `${icon('bell')}<span class="notif-badge" id="notif-badge" hidden></span>`, 'icon-button bell-button', 'aria-label="Notifications" title="Notifications (N)"')}
+      ${iconButton('quick', 'quick', 'Quick settings', 'quick')}
       <div class="system-status">
         <span id="connection" class="status-icon" role="img">${icon('wifi')}</span>
         <span id="bluetooth-status" class="status-icon" role="img">${icon('bluetooth')}</span>
@@ -141,10 +144,11 @@ function block(id, title, cards, classes) {
 }
 
 // App rows hold seven cards each so arrow keys move between visible rows.
+let rowSize = 7;
 function appBlock(id, title, list) {
   const rows = [];
-  for (let start = 0; start < list.length; start += 7) {
-    rows.push(`<div class="card-row app-row" data-focus-row>${list.slice(start, start + 7).map(appCard).join('')}</div>`);
+  for (let start = 0; start < list.length; start += rowSize) {
+    rows.push(`<div class="card-row app-row" data-focus-row>${list.slice(start, start + rowSize).map(appCard).join('')}</div>`);
   }
   return `
     <section class="content-block" aria-labelledby="${id}">
@@ -197,11 +201,47 @@ function emptyRow(message, action, id, title, glyph) {
   return `<div class="empty-shelf"><p>${message}</p>${actionButton(action, id, title, glyph)}</div>`;
 }
 
+// 0.7.0 Apps tab: a sort row, folders first, then every app not in a folder.
+export function sortApps(apps, state) {
+  const { sort, usage } = state.prefs ?? { sort: 'az', usage: {} };
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  if (sort === 'recent') {
+    const order = state.activity.recentApps;
+    const rank = (id) => (order.includes(id) ? order.indexOf(id) : Infinity);
+    return [...apps].sort((a, b) => rank(a.id) - rank(b.id) || byName(a, b));
+  }
+  if (sort === 'most') return [...apps].sort((a, b) => (usage[b.id] ?? 0) - (usage[a.id] ?? 0) || byName(a, b));
+  return [...apps].sort(byName);
+}
+
+function appsTab(apps, state) {
+  const prefs = state.prefs;
+  if (!prefs) return appBlock('apps-title', 'All apps', apps);
+  const kids = state.profile === 'kids';
+  const filed = new Set(prefs.folders.flatMap((folder) => folder.apps));
+  const loose = sortApps(apps.filter(({ id }) => !filed.has(id)), state);
+  const controls = `<div class="apps-toolbar" data-focus-row role="toolbar" aria-label="Sort and folders">
+    <span class="apps-toolbar-label">${icon('sort')}Sort</span>
+    ${Object.entries(sorts).map(([id, label]) => button('apps-sort', id, `<span>${label}</span>`, 'action-button sort-choice',
+      `aria-pressed="${prefs.sort === id}"`)).join('')}
+    ${kids ? '' : button('folder-new', 'new', `${icon('folder')}<span>New folder</span>`, 'action-button',
+      prefs.folders.length >= 6 ? 'disabled aria-disabled="true"' : '')}
+    ${kids ? '' : '<span class="apps-toolbar-hint">Menu on an app: move to a folder</span>'}
+  </div>`;
+  const folders = prefs.folders.length && !kids ? `<section class="content-block" aria-labelledby="folders-title">
+      <div class="section-heading"><h2 id="folders-title">Folders</h2><p class="section-hint">${prefs.folders.length} of 6</p></div>
+      <div class="card-row app-row folder-shelf" data-focus-row>${prefs.folders.map(folderTile).join('')}</div>
+    </section>` : '';
+  return `${controls}${folders}${appBlock('apps-title', kids ? 'Your apps' : `All apps · ${sorts[prefs.sort]}`, loose)}`;
+}
+
 export function renderPage(sectionId, state, media) {
   const section = sections.find(({ id }) => id === sectionId);
   const apps = listApps();
+  // Kids tiles are bigger, so four to a row.
+  rowSize = state.profile === 'kids' ? 4 : 7;
   const recentApps = state.activity.recentApps.map(getApp).filter(Boolean);
-  const launcher = () => appBlock('apps-title', sectionId === 'apps' ? 'All apps' : 'Installed apps', apps);
+  const launcher = () => (sectionId === 'apps' ? appsTab(apps, state) : appBlock('apps-title', 'Installed apps', apps));
   const sources = () => block('inputs-title', sectionId === 'inputs' ? 'Available sources' : 'Inputs',
     inputs.map((input) => inputCard(input, state.selectedInput === input.id)), 'input-row');
 
@@ -215,7 +255,8 @@ export function renderPage(sectionId, state, media) {
       button('search', 'search', `${icon('search')}<strong>Search</strong>`, 'feature-card'),
       button('profile', 'profile', `${icon('profile')}<strong>Profiles</strong>`, 'feature-card'),
     ];
-    return `${hero()}
+    // The Now playing card sits after the hero in focus order (Down from Play), drawn in the corner.
+    return `${hero()}${miniPlayer(state.nowPlaying)}
       ${pinned.length ? mixedBlock('favorites-title', 'Favorites', pinned)
         : block('favorites-title', 'Favorites',
           [emptyRow('Press Menu on any app or title, then choose Pin to Home, to keep it here.', 'section', 'apps', 'Open Apps', 'pin')], '')}
@@ -243,11 +284,15 @@ export function renderPage(sectionId, state, media) {
       return block('gaming-title', 'Game Hub', apps.filter(({ entry }) => entry === 'games').map(appCard), 'app-row')
         + (games.length ? appBlock('installed-games-title', 'Installed games', games) : '') + sources();
     },
-    settings: () => `<div class="settings-grid" aria-label="Settings categories">
-      ${[0, 3, 6, 9].map((start) => `<div class="card-row settings-row" data-focus-row>
-        ${settingsCategories.slice(start, start + 3).map(settingCard).join('')}
+    settings: () => {
+      const list = visibleSettings(state);
+      const starts = Array.from({ length: Math.ceil(list.length / 3) }, (_, index) => index * 3);
+      return `<div class="settings-grid" aria-label="Settings categories">
+      ${starts.map((start) => `<div class="card-row settings-row" data-focus-row>
+        ${list.slice(start, start + 3).map(settingCard).join('')}
       </div>`).join('')}
-    </div>`,
+    </div>`;
+    },
   };
 
   return `${pageHeading(section)}${renderSection[sectionId]()}`;
@@ -268,7 +313,7 @@ function nineTenCard() {
     '<strong>21</strong><span>(nineteen, actually)</span><small>9 + 10</small>', 'search-egg-card', 'aria-label="9 plus 10 is 21, nineteen actually"')}</div>`;
 }
 
-export function searchResults(query, mediaItems, { eggs = true } = {}) {
+export function searchResults(query, mediaItems, { eggs = true, kids = false } = {}) {
   const phrase = query.trim().toLocaleLowerCase();
   if (eggs && isNineTen(phrase)) {
     return `<p class="search-summary" role="status">1 result for “${escapeHTML(query.trim())}”</p>${nineTenCard()}`;
@@ -276,9 +321,9 @@ export function searchResults(query, mediaItems, { eggs = true } = {}) {
   const searchItems = [
     ...mediaItems,
     ...listApps().map((app) => ({ ...app, title: app.name, kind: 'app' })),
-    ...storeApps.filter(({ id }) => !isInstalled(id)).map((app) => ({ ...app, title: app.name, kind: 'store-detail' })),
+    ...(kids ? [] : storeApps.filter(({ id }) => !isInstalled(id)).map((app) => ({ ...app, title: app.name, kind: 'store-detail' }))),
     ...inputs.map((item) => ({ ...item, kind: 'input' })),
-    ...settingsCategories.map((item) => ({ ...item, kind: 'setting' })),
+    ...settingsCategories.filter(({ id }) => !kids || kidsSettings.includes(id)).map((item) => ({ ...item, kind: 'setting' })),
   ];
   // Short queries match the start of a word in the name, aliases (Max for HBO Max), or category;
   // from three letters on, descriptions count too.
@@ -365,9 +410,15 @@ export function renderContentPanel(entry, media) {
       pinButton(item.id, entry.pinned))}`, { width: 'media-panel' });
 }
 
-export function renderSettingsMenu() {
-  const rows = [0, 2, 4, 6, 8, 10].map((start) => `<div class="card-row settings-panel-row" data-focus-row>
-    ${settingsCategories.slice(start, start + 2).map(settingCard).join('')}
+export function visibleSettings(state) {
+  return state?.profile === 'kids' ? settingsCategories.filter(({ id }) => kidsSettings.includes(id)) : settingsCategories;
+}
+
+export function renderSettingsMenu(state) {
+  const list = visibleSettings(state);
+  const starts = Array.from({ length: Math.ceil(list.length / 2) }, (_, index) => index * 2);
+  const rows = starts.map((start) => `<div class="card-row settings-panel-row" data-focus-row>
+    ${list.slice(start, start + 2).map(settingCard).join('')}
   </div>`).join('');
   return panel('Settings', `<div class="settings-grid">${rows}</div>`, { glyph: 'settings', width: 'wide-panel' });
 }

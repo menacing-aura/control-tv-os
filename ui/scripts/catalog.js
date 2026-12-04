@@ -46,6 +46,10 @@ export const settingsCategories = [
   { id: 'privacy', title: 'Privacy', description: 'Activity history and clearing recently used.', icon: 'privacy' },
   { id: 'parental', title: 'Parental controls', description: 'A PIN for chosen apps, the App Store, and Terminal.', icon: 'lock' },
   { id: 'screensaver', title: 'Screensaver', description: 'The robot core screensaver and when it starts.', icon: 'robot' },
+  { id: 'bedtime', title: 'Bedtime mode', description: 'Dim and warm the screen on a schedule.', icon: 'moon' },
   { id: 'system', title: 'System', description: 'Date, time, and general preferences.', icon: 'system' },
   { id: 'about', title: 'About Control OS', description: 'Control OS version information.', icon: 'info' },
 ];
+
+// Settings a Kids profile keeps (0.7.0).
+export const kidsSettings = Object.freeze(['display-sound', 'accessibility', 'screensaver', 'bedtime', 'about']);

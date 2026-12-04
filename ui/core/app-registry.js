@@ -92,6 +92,12 @@ export const builtInApps = Object.freeze(builtIns.map((record) => Object.freeze(
 })));
 
 let installedIds = () => [];
+// 0.7.0: the Kids profile narrows the list to the apps a parent ticked.
+let appFilter = null;
+
+export function useAppFilter(filter) {
+  appFilter = filter;
+}
 
 // The shell supplies the active profile's installed store apps.
 export function useInstalledApps(provider) {
@@ -102,8 +108,13 @@ export function installedApps() {
   return installedIds().map(getStoreApp).filter(Boolean);
 }
 
-export function listApps() {
+export function allApps() {
   return [...builtInApps, ...installedApps()];
+}
+
+export function listApps() {
+  const apps = allApps();
+  return appFilter ? apps.filter(appFilter) : apps;
 }
 
 export function isInstalled(id) {

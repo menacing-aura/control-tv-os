@@ -17,7 +17,7 @@ function updateButton(button, title, glyph) {
 
 export function createMedia({ store, notify, focus }) {
   const items = new Map(bundledMedia.map((item) => [item.id, item]));
-  const imports = new Map([['main', new Map()], ['guest', new Map()]]);
+  const imports = new Map([['main', new Map()], ['guest', new Map()], ['kids', new Map()]]);
   let player;
 
   function currentImports() {

@@ -106,12 +106,15 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
   const saved = read(storage);
   if (saved.settings && saved.schema !== schema) saved.settings = { ...saved.settings, theme: defaults.theme };
   let settings = normalizeSettings(saved.settings);
-  let profile = saved.profile === 'guest' ? 'guest' : 'main';
+  let profile = ['guest', 'kids'].includes(saved.profile) ? saved.profile : 'main';
   let mainActivity = normalizeActivity(saved.mainActivity, true);
+  // 0.7.0: the Kids profile keeps its own saved activity.
+  let kidsActivity = normalizeActivity(saved.kidsActivity, true);
   let guestActivity = emptyActivity;
   const listeners = new Set();
 
   function getActivity() {
+    if (profile === 'kids') return kidsActivity;
     return profile === 'main' ? mainActivity : guestActivity;
   }
 
@@ -120,7 +123,11 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
   }
 
   function serialize() {
-    return JSON.stringify({ schema, settings, profile, mainActivity: normalizeActivity(mainActivity, true) });
+    return JSON.stringify({
+      schema, settings, profile,
+      mainActivity: normalizeActivity(mainActivity, true),
+      kidsActivity: normalizeActivity(kidsActivity, true),
+    });
   }
 
   let current = snapshot();
@@ -160,8 +167,9 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
     if (JSON.stringify(next) === JSON.stringify(previous)) return current;
 
     if (profile === 'main') mainActivity = next;
+    else if (profile === 'kids') kidsActivity = next;
     else guestActivity = next;
-    return publish(profile === 'main');
+    return publish(profile !== 'guest');
   }
 
   return {
@@ -169,11 +177,13 @@ export function createSettingsStore({ storage = defaultStorage() } = {}) {
     updateSettings,
     updateActivity,
     selectProfile(next) {
-      if ((next !== 'main' && next !== 'guest') || next === profile) return current;
+      if (!['main', 'guest', 'kids'].includes(next) || next === profile) return current;
       guestActivity = emptyActivity;
       profile = next;
       return publish(true);
     },
+    // Store apps installed on the Main profile; Kids sees the ones a parent ticked.
+    mainInstalled: () => mainActivity.installedApps,
     recordApp(id) {
       const { recentApps } = getActivity();
       return updateActivity({ recentApps: [id, ...recentApps] });

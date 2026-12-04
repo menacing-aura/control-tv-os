@@ -2,7 +2,9 @@
 import { createMedia } from '../apps/media.js';
 import { appendKey, openBookmark, renderUtility, submitAddress, updatePractice } from '../apps/utility.js';
 import { renderSystemPanel, syncSystemPanel } from '../components/system-panels.js';
-import { getApp, useInstalledApps } from '../core/app-registry.js';
+import { allApps, getApp, useAppFilter, useInstalledApps } from '../core/app-registry.js';
+import { accents, activeBackground, createPrefs, inWindow, kidsBlocked, maxFolders, shiftTime } from '../core/prefs.js';
+import { whatsNew } from '../components/v07-panels.js';
 import { bridgeEndpoint, checkHomeRequest, exitSession } from '../core/launcher.js';
 import { currentKeymap, loadKeymap } from '../core/keymap.js';
 import { createMotion } from '../core/motion.js';
@@ -15,7 +17,7 @@ import { createAppData } from '../store/app-data.js';
 import { createAppStore } from '../store/app-store.js';
 import { createDigitSequence, eggsEnabled, nineTenToast, showTwentyOne } from '../core/easter-eggs.js';
 import { getStoreApp } from '../store/catalog.js';
-import { inputs, sections } from './catalog.js';
+import { inputs, kidsSettings, sections } from './catalog.js';
 import { createRemote } from './remote.js';
 import { pinButton, renderContentPanel, renderHeader, renderPage, renderSettingsMenu, robotCore, searchResults, syncHomeControls, tileFor } from './views.js';
 
@@ -28,12 +30,26 @@ const clockFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute
 
 const store = createSettingsStore();
 const parental = createParental();
-useInstalledApps(() => store.get().activity.installedApps);
+const prefs = createPrefs();
+const isKids = () => store.get().profile === 'kids';
+// Kids sees the Main profile's installed store apps, narrowed to the ones a parent ticked.
+useInstalledApps(() => (isKids() ? store.mainInstalled() : store.get().activity.installedApps));
+useAppFilter((app) => !isKids() || (!kidsBlocked.includes(app.id)
+  && (app.id === 'app-settings' || prefs.shared().kidsApps.includes(app.id))));
 const appData = createAppData({ getProfile: () => store.get().profile });
-const { notify, showVolume, clear: clearNotifications } = createNotifications({
+const {
+  notify, showVolume, showBrightness, clear: clearNotifications, history: notificationLog, clearHistory,
+} = createNotifications({
   container: document.querySelector('#notifications'),
   volumeIndicator: document.querySelector('#volume-indicator'),
+  onLog: () => syncBell(),
 });
+let unreadNotifications = 0;
+let nowPlaying = null;
+let bedtimeActive = false;
+let folderPending = null;
+const currentPrefs = () => prefs.get(store.get().profile);
+const updatePrefs = (patch) => prefs.update(store.get().profile, patch);
 
 const history = [];
 let route = { type: 'section', id: store.get().activity.lastSection };
@@ -85,7 +101,7 @@ const overlays = createOverlays({
     if (entry.type === 'details') {
       return renderContentPanel({ ...entry, pinned: store.get().activity.pinned.includes(entry.id) }, media);
     }
-    if (entry.type === 'settings-menu') return renderSettingsMenu();
+    if (entry.type === 'settings-menu') return renderSettingsMenu(viewState());
     if (entry.type === 'store-uninstall') return appStore.renderUninstall(entry.id);
     return renderSystemPanel(entry, viewState());
   },
@@ -110,6 +126,12 @@ function viewState() {
     parental: parental.config(),
     pinTarget: pinState?.target ?? '',
     tile: tileState,
+    prefs: currentPrefs(),
+    notifications: notificationLog(),
+    nowPlaying: route.type === 'section' && route.id === 'home' ? nowPlaying : null,
+    kidsApps: prefs.shared().kidsApps,
+    allApps: isKids() ? [] : allApps(),
+    bedtimeActive,
   };
 }
 
@@ -216,6 +238,7 @@ function navigate(next, { trigger, nav = false } = {}) {
     route.query = view.querySelector('#store-query').value;
     route.keyboardOpen = Boolean(view.querySelector('#store-keyboard:not([hidden])'));
   }
+  captureNowPlaying();
   const previous = { route, anchor, scroll: scrollY, frames: overlays.take() };
   if (history.length === 24) history.shift();
   history.push(previous);
@@ -243,6 +266,7 @@ function goBack() {
   }
   if (route.type === 'player' && media.exitFullscreen?.()) return;
   if (route.type === 'app' && appStore.back()) return;
+  captureNowPlaying();
   if (route.type === 'player') media.unmountPlayer();
 
   let previous = history.pop();
@@ -264,6 +288,7 @@ function launchApp(id, trigger) {
   if (!app) return;
   if (navigate({ type: 'app', id, category: libraryEntries[app.entry] }, { trigger }) === false) return;
   store.recordApp(id);
+  countUse(id);
   notify(`${app.name} opened`, { icon: app.icon, key: 'app' });
 }
 
@@ -313,6 +338,8 @@ function syncIndicators() {
   profileName.textContent = name;
   profileName.parentElement.setAttribute('aria-label', `Profiles · ${name}`);
   profileName.parentElement.classList.toggle('guest-active', profile === 'guest');
+  if (profile === 'kids') profileName.textContent = 'Kids';
+  applyPrefs();
   const root = document.documentElement;
   root.dataset.theme = settings.theme;
   root.dataset.display = settings.displayMode;
@@ -343,6 +370,7 @@ function refreshClock() {
       icon: 'clock', key: 'sleep-warning', timeout: 12_000,
     });
   }
+  checkBedtime(now);
   const label = getSleepLabel();
   if (label === lastSleepLabel) return;
   lastSleepLabel = label;
@@ -422,10 +450,19 @@ async function leaveSession() {
   notify('Could not exit Control OS', { detail: 'Press Ctrl+Shift+Q to close it', icon: 'power', key: 'power' });
 }
 
+// Volume is a Control OS level: the launch bridge has no system mixer call yet, so the robot HUD
+// shows it and the built-in players follow it.
 function adjustVolume(delta) {
   const { volume } = store.get().settings;
   const next = store.updateSettings({ volume: volume + delta }).settings;
   if (next.volume === volume) showVolume(next.volume, next.muted);
+}
+
+// Brightness dims the Control OS picture (an overlay); it does not touch the TV backlight.
+function adjustBrightness(delta) {
+  const level = currentPrefs().brightness;
+  const next = updatePrefs({ brightness: level + delta }).brightness;
+  showBrightness(next);
 }
 
 function toggleSetting(id) {
@@ -461,7 +498,7 @@ function confirmUninstall(id) {
 
 function updateSearch(input) {
   const panel = input.closest('[role="dialog"]');
-  panel.querySelector('#search-results').innerHTML = searchResults(input.value, media.searchItems(), { eggs: eggsEnabled(store.get().settings) });
+  panel.querySelector('#search-results').innerHTML = searchResults(input.value, media.searchItems(), { eggs: eggsEnabled(store.get().settings), kids: isKids() });
 }
 
 // Search has two columns. Left and Right at a column's edge cross to the other column, and
@@ -554,6 +591,7 @@ function goHome() {
     remote.focus(navButtons.find(({ dataset }) => dataset.id === 'home'));
     return;
   }
+  captureNowPlaying();
   if (route.type === 'player') media.unmountPlayer();
   overlays.take();
   history.length = 0;
@@ -639,7 +677,7 @@ function mediaKey(action) {
   return false;
 }
 
-const repeatable = new Set(['volumeUp', 'volumeDown', 'channelUp', 'channelDown', 'fastForward', 'rewind']);
+const repeatable = new Set(['volumeUp', 'volumeDown', 'brightnessUp', 'brightnessDown', 'channelUp', 'channelDown', 'fastForward', 'rewind']);
 
 // Every remote action other than moving focus, selecting, and Back. Returns true when handled.
 function handleAction(action, event) {
@@ -652,8 +690,14 @@ function handleAction(action, event) {
   switch (action) {
     case 'home': goHome(); return true;
     case 'menu':
-      if (!overlays.current() && openTileOptions()) return true;
+      // Q always opens Quick settings; the Menu button opens a focused tile's options first.
+      if (event.key !== 'q' && event.key !== 'Q' && !overlays.current() && openTileOptions()) return true;
       openQuick(); return true;
+    case 'notifications':
+      if (inStoreApp()) return false;
+      openNotifications(); return true;
+    case 'brightnessUp': adjustBrightness(10); return true;
+    case 'brightnessDown': adjustBrightness(-10); return true;
     case 'search': openSearch(); return true;
     case 'info': showInfo(); return true;
     case 'volumeUp': adjustVolume(10); return true;
@@ -784,6 +828,15 @@ function submitPin() {
     }
     const { next, options } = pinState;
     pinState = null;
+    if (next?.type === 'profile') {
+      overlays.close();
+      selectProfile(next.id, null, { verified: true });
+      return;
+    }
+    if (next?.type === 'kids-apps') {
+      overlays.replace('kids-apps', 'kids');
+      return;
+    }
     overlays.close();
     notify('Unlocked', { detail: 'Locked apps stay open until you press Home.', icon: 'lock', key: 'parental' });
     if (next.type === 'app' && getApp(next.id)) {
@@ -800,8 +853,15 @@ function submitPin() {
       return;
     }
     const first = !parental.enabled();
+    const forKids = pinState.next?.type === 'kids-apps';
     parental.setPin(digits);
     parental.unlock();
+    if (forKids) {
+      pinState = null;
+      overlays.replace('kids-apps', 'kids');
+      notify('Parental controls on', { detail: 'Now tick the apps Kids can open.', icon: 'lock', key: 'parental' });
+      return;
+    }
     openParentalPanel();
     notify(first ? 'Parental controls on' : 'PIN changed', { detail: first ? 'App Store and Terminal are locked.' : '', icon: 'lock', key: 'parental' });
   }
@@ -828,9 +888,14 @@ function toggleParental(id) {
   remote.focus(frame.node.querySelector(`[data-action="parental-toggle"][data-id="${CSS.escape(id)}"]`));
 }
 
-function selectProfile(id) {
-  if (!['main', 'guest'].includes(id)) return;
+function selectProfile(id, _trigger, { verified = false } = {}) {
+  if (!['main', 'guest', 'kids'].includes(id)) return;
   if (id === store.get().profile) return goBack();
+  // Leaving Kids needs the parental PIN when one is set.
+  if (isKids() && parental.enabled() && !parental.isUnlocked() && !verified) {
+    requestPin('unlock', { next: { type: 'profile', id }, target: 'Leave the Kids profile' });
+    return;
+  }
 
   if (route.type === 'player') media.unmountPlayer();
   if (store.get().profile === 'guest') {
@@ -841,14 +906,305 @@ function selectProfile(id) {
   clearNotifications();
   overlays.take();
   history.length = 0;
+  // Entering Kids ends a parental unlock, so leaving it asks for the PIN again.
+  if (id === 'kids') parental.relock();
   store.selectProfile(id);
+  prefs.resetGuest();
+  nowPlaying = null;
+  unreadNotifications = 0;
+  clearHistory();
   route = { type: 'section', id: store.get().activity.lastSection };
   renderRoute();
   motion.enter(view, 'fade');
   window.scrollTo(0, 0);
   remote.focus(topBar.querySelector('[data-action="profile"]'));
-  notify(id === 'guest' ? 'Guest Mode' : 'Main Profile active', { icon: 'profile', key: 'profile' });
+  notify({ guest: 'Guest Mode', kids: 'Kids profile active', main: 'Main Profile active' }[id], {
+    detail: id === 'kids' ? 'Only the apps a parent ticked. Leaving Kids asks for the PIN.' : '', icon: id === 'kids' ? 'kids' : 'profile', key: 'profile',
+  });
 }
+
+// ---------- 0.7.0 ----------
+
+function inStoreApp() {
+  return route.type === 'player' || (route.type === 'app' && Boolean(getApp(route.id)?.store));
+}
+
+// Notification center: the bell in the top bar shows how many arrived since it was last opened.
+function syncBell() {
+  const badge = document.querySelector('#notif-badge');
+  if (!badge) return;
+  const open = overlays.all().some(({ type }) => type === 'notifications');
+  if (open) {
+    unreadNotifications = 0;
+    const frame = overlays.all().find(({ type }) => type === 'notifications');
+    if (frame && frame === overlays.current()) {
+      const focused = document.activeElement?.dataset?.action;
+      const replaced = overlays.replace('notifications', 'center');
+      if (focused) remote.focus(replaced.node.querySelector(`[data-action="${focused}"]`));
+    }
+  } else unreadNotifications = Math.min(99, unreadNotifications + 1);
+  badge.hidden = !unreadNotifications;
+  badge.textContent = unreadNotifications > 9 ? '9+' : String(unreadNotifications);
+}
+
+function openNotifications(trigger = document.activeElement) {
+  if (overlays.current()?.type === 'notifications') return goBack();
+  if (overlays.current()?.type === 'standby') return;
+  unreadNotifications = 0;
+  const badge = document.querySelector('#notif-badge');
+  if (badge) badge.hidden = true;
+  overlays.open('notifications', 'center', trigger);
+}
+
+// Accent color, Home background, brightness, Bedtime tint, and the Kids look, per profile.
+const tint = document.createElement('div');
+tint.className = 'screen-tint';
+tint.setAttribute('aria-hidden', 'true');
+tint.innerHTML = '<i class="tint-dim"></i><i class="tint-warm"></i>';
+document.body.append(tint);
+
+function applyPrefs() {
+  const current = currentPrefs();
+  const root = document.documentElement;
+  const accent = accents[current.accent];
+  if (current.accent === 'cyan') {
+    root.style.removeProperty('--accent');
+    root.style.removeProperty('--accent-ink');
+    delete root.dataset.accent;
+  } else {
+    root.style.setProperty('--accent', accent.color);
+    root.style.setProperty('--accent-ink', accent.ink);
+    root.dataset.accent = current.accent;
+  }
+  root.dataset.homeBg = activeBackground(current);
+  root.dataset.profile = store.get().profile;
+  root.toggleAttribute('data-bedtime', bedtimeActive);
+  const dim = (100 - current.brightness) / 100 * 0.75 + (bedtimeActive ? 0.14 : 0);
+  tint.style.setProperty('--dim', Math.min(0.8, dim).toFixed(3));
+}
+
+function checkBedtime(now = new Date()) {
+  const { bedtime } = currentPrefs();
+  const active = bedtime.enabled && inWindow(bedtime, now);
+  if (active === bedtimeActive) return;
+  bedtimeActive = active;
+  applyPrefs();
+  syncPanels();
+  if (active) {
+    let detail = `Dimmed and warmed until ${bedtime.end}.`;
+    if (bedtime.autoSleep && !store.get().settings.sleepUntil) {
+      store.updateSettings({ sleepUntil: Date.now() + 60 * 60_000 });
+      detail = `Sleep timer set for 60 minutes. Until ${bedtime.end}.`;
+    }
+    notify('Bedtime mode on', { detail, icon: 'moon', key: 'bedtime' });
+  } else notify('Bedtime mode off', { detail: 'Screen back to normal.', icon: 'moon', key: 'bedtime' });
+}
+
+// Mini player: what was playing when someone left for Home. Control OS cannot see or control
+// streaming sites in their own windows, so the card says so and Resume just reopens the app.
+function captureNowPlaying() {
+  let next = null;
+  if (route.type === 'player') {
+    const element = view.querySelector('video, audio');
+    const item = media.getItem(route.id);
+    if (item && element && (!element.paused || element.dataset.playRequest)) {
+      next = { kind: 'media', id: route.id, title: item.title, note: 'Paused when you left · Resume continues' };
+    }
+  } else if (route.type === 'app') {
+    const app = getApp(route.id);
+    const root = app?.store ? view.querySelector('.store-app') : null;
+    if (root) {
+      const element = root.querySelector('audio, video');
+      const stream = root.querySelector('[data-stream-state]')?.dataset.streamState;
+      const ambient = root.querySelector('[data-action="ambient-toggle"]');
+      if (element && !element.paused) next = { note: 'Paused when you left · Resume reopens it' };
+      else if (['opening', 'native', 'window'].includes(stream)) next = { note: 'In its own window · not controlled here' };
+      else if (ambient && /pause/i.test(ambient.textContent)) next = { note: 'Visualizer · Resume reopens it' };
+      if (next) Object.assign(next, { kind: 'app', id: app.id, title: app.name });
+    }
+  }
+  if (next) nowPlaying = next;
+}
+
+function countUse(id) {
+  const usage = { ...currentPrefs().usage };
+  usage[id] = (usage[id] ?? 0) + 1;
+  updatePrefs({ usage });
+}
+
+function showWhatsNewOnce() {
+  if (prefs.shared().whatsNew === whatsNew.version) return;
+  prefs.updateShared({ whatsNew: whatsNew.version });
+  if (!overlays.current()) overlays.open('whats-new', whatsNew.version, document.activeElement);
+}
+
+function rerenderApps(focusAction, focusId) {
+  if (route.type !== 'section' || route.id !== 'apps') return;
+  renderRoute();
+  const target = focusAction && view.querySelector(`[data-action="${focusAction}"]${focusId ? `[data-id="${CSS.escape(focusId)}"]` : ''}`);
+  if (!overlays.current()) {
+    if (!remote.focus(target)) focusCurrentView();
+  }
+}
+
+function setPref(path, value) {
+  const [head, tail] = path.split('.');
+  if (tail) updatePrefs({ [head]: { ...currentPrefs()[head], [tail]: value } });
+  else updatePrefs({ [head]: value });
+}
+
+const quickCycles = {
+  animations() {
+    const order = ['full', 'reduced', 'off'];
+    chooseSetting(`animations:${order[(order.indexOf(store.get().settings.animations) + 1) % order.length]}`);
+  },
+  sleep() {
+    const steps = [0, 15, 30, 60, 90];
+    const left = Math.ceil(Math.max(0, store.get().settings.sleepUntil - Date.now()) / 60_000);
+    const index = steps.findIndex((minutes) => minutes >= left && minutes > 0);
+    const next = left ? steps[(index + 1) % steps.length] ?? 0 : 15;
+    store.updateSettings({ sleepUntil: next ? Date.now() + next * 60_000 : 0 });
+    notify(next ? 'Sleep timer enabled' : 'Sleep timer turned off', { detail: next ? `${next} minutes` : '', icon: 'clock', key: 'sleep' });
+    lastSleepLabel = null;
+    refreshClock();
+  },
+  accent() {
+    const order = Object.keys(accents);
+    const next = order[(order.indexOf(currentPrefs().accent) + 1) % order.length];
+    setPref('accent', next);
+    notify('Accent color', { detail: accents[next].label, icon: 'palette', key: 'accent' });
+  },
+  easterEggs: () => toggleSetting('easterEggs'),
+  network: (trigger) => overlays.open('setting', 'network', trigger),
+  bedtime() {
+    const enabled = !currentPrefs().bedtime.enabled;
+    setPref('bedtime.enabled', enabled);
+    notify(enabled ? 'Bedtime mode scheduled' : 'Bedtime mode off', {
+      detail: enabled ? `${currentPrefs().bedtime.start}–${currentPrefs().bedtime.end}` : '', icon: 'moon', key: 'bedtime-set',
+    });
+    checkBedtime();
+  },
+};
+
+function openKidsApps(trigger) {
+  if (isKids()) return;
+  if (!parental.enabled()) {
+    requestPin('create', { next: { type: 'kids-apps' } }, trigger);
+    return;
+  }
+  if (!parental.isUnlocked()) {
+    requestPin('unlock', { next: { type: 'kids-apps' }, target: 'Kids apps' }, trigger);
+    return;
+  }
+  overlays.open('kids-apps', 'kids', trigger);
+}
+
+function v07Actions() {
+  return {
+    notifications: (_, trigger) => openNotifications(trigger),
+    'notif-clear'() {
+      clearHistory();
+      overlays.replace('notifications', 'center');
+    },
+    'pref-choice'(id) {
+      const [path, value] = id.split(':');
+      const current = path.split('.').reduce((item, key) => item?.[key], currentPrefs());
+      if (String(current) === value) return;
+      setPref(path, value);
+      if (path === 'accent') notify('Accent color', { detail: accents[value]?.label, icon: 'palette', key: 'accent' });
+      if (path === 'background') notify('Home background', { detail: overlays.current()?.node.querySelector(`[data-id="${CSS.escape(id)}"] span`)?.textContent, icon: 'display', key: 'background' });
+    },
+    'pref-toggle'(path) {
+      const current = path.split('.').reduce((item, key) => item?.[key], currentPrefs());
+      setPref(path, !current);
+      if (path.startsWith('bedtime')) checkBedtime();
+    },
+    'adjust-brightness': (id) => adjustBrightness(Number(id)),
+    'bedtime-shift'(id) {
+      const [key, step] = id.split(':');
+      const bedtime = currentPrefs().bedtime;
+      setPref(`bedtime.${key}`, shiftTime(bedtime[key], Number(step)));
+      checkBedtime();
+    },
+    'quick-cycle': (id, trigger) => quickCycles[id]?.(trigger),
+    'apps-sort'(id) {
+      updatePrefs({ sort: id });
+      rerenderApps('apps-sort', id);
+    },
+    'folder-new': (_, trigger) => {
+      if (overlays.current()?.type === 'folder-move') overlays.replace('folder-new', 'new');
+      else {
+        folderPending = null;
+        overlays.open('folder-new', 'new', trigger);
+      }
+    },
+    'folder-create'(name) {
+      const { folders } = currentPrefs();
+      if (folders.length >= maxFolders || folders.some((folder) => folder.name === name)) return;
+      const id = `f${Date.now().toString(36)}`;
+      const pending = folderPending;
+      folderPending = null;
+      updatePrefs({ folders: [...folders.map((folder) => ({ ...folder, apps: folder.apps.filter((app) => app !== pending) })),
+        { id, name, apps: pending ? [pending] : [] }] });
+      notify('Folder created', { detail: name, icon: 'folder', key: 'folder' });
+      overlays.take();
+      tileState = null;
+      rerenderApps('folder-open', id);
+    },
+    'folder-open': (id, trigger) => overlays.open('folder', id, trigger),
+    'folder-delete'(id) {
+      const folder = currentPrefs().folders.find((item) => item.id === id);
+      updatePrefs({ folders: currentPrefs().folders.filter((item) => item.id !== id) });
+      goBack();
+      notify('Folder deleted', { detail: `${folder?.name ?? 'Folder'} · its apps are back in All apps`, icon: 'trash', key: 'folder' });
+      rerenderApps('apps-sort', currentPrefs().sort);
+    },
+    'folder-pick'(id) {
+      folderPending = id;
+      overlays.replace('folder-move', id);
+    },
+    'folder-move'(value) {
+      const [folderId, appId] = value.split(':');
+      const folders = currentPrefs().folders.map((folder) => ({
+        ...folder,
+        apps: folder.id === folderId ? [...folder.apps.filter((app) => app !== appId), appId] : folder.apps.filter((app) => app !== appId),
+      }));
+      folderPending = null;
+      updatePrefs({ folders });
+      const name = folders.find(({ id }) => id === folderId)?.name;
+      notify(name ? `Moved to ${name}` : 'Removed from folder', { detail: getApp(appId)?.name, icon: 'folder', key: 'folder' });
+      overlays.take();
+      tileState = null;
+      rerenderApps(name ? 'folder-open' : 'app', name ? folderId : appId);
+    },
+    'kids-apps': (_, trigger) => openKidsApps(trigger),
+    'kids-toggle'(id) {
+      const allowed = prefs.shared().kidsApps;
+      prefs.updateShared({ kidsApps: allowed.includes(id) ? allowed.filter((app) => app !== id) : [...allowed, id] });
+      const frame = overlays.replace('kids-apps', 'kids');
+      remote.focus(frame.node.querySelector(`[data-action="kids-toggle"][data-id="${CSS.escape(id)}"]`));
+    },
+    'whats-new': (_, trigger) => overlays.open('whats-new', whatsNew.version, trigger),
+    'mini-resume'() {
+      const target = nowPlaying;
+      nowPlaying = null;
+      if (!target) return;
+      if (target.kind === 'media') openMedia(target.id, view.querySelector('.mini-resume'));
+      else launchApp(target.id, view.querySelector('.mini-resume'));
+    },
+    'mini-dismiss'() {
+      nowPlaying = null;
+      view.querySelector('.mini-player')?.remove();
+      focusCurrentView({ nav: true });
+      notify('Now playing dismissed', { icon: 'close', key: 'mini' });
+    },
+  };
+}
+
+prefs.subscribe(() => {
+  applyPrefs();
+  syncPanels();
+});
 
 const actions = {
   section: selectSection,
@@ -935,7 +1291,15 @@ const actions = {
 for (const type of ['search', 'profile', 'details', 'input', 'setting']) {
   actions[type] = (id, trigger) => overlays.open(type, id, trigger);
 }
-actions.setting = (id, trigger) => (id === 'parental' ? openParental(trigger) : overlays.open('setting', id, trigger));
+actions.setting = (id, trigger) => {
+  if (isKids() && !kidsSettings.includes(id)) {
+    notify('Not on the Kids profile', { detail: 'Ask a parent to switch profiles.', icon: 'lock', key: 'kids' });
+    return;
+  }
+  if (id === 'parental') openParental(trigger);
+  else overlays.open('setting', id, trigger);
+};
+Object.assign(actions, v07Actions());
 
 document.addEventListener('click', ({ target }) => {
   const button = target.closest('[data-action]');
@@ -1031,6 +1395,7 @@ scheduleSleep();
 motion.boot({ onReveal: () => {
   motion.enter(view, 'intro');
   showRemoteTip();
+  showWhatsNewOnce();
 } });
 
 // A one-time tip on the first start, so nobody is stuck without knowing the Home key.
