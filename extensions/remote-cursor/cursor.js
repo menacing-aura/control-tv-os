@@ -363,15 +363,21 @@ function start() {
     if (box.bottom > top - 16 || box.top < 0) target.scrollIntoView({ block: 'center', behavior: motion() === 'full' ? 'smooth' : 'instant' });
   }
 
-  function closeKeyboard(refocus = true) {
+  // handBack: Back, Close and Enter give the remote back to the cursor (the field loses focus, so the
+  // arrows move the cursor again). A real key keeps the field focused so typing carries on there.
+  function closeKeyboard(handBack = true) {
     if (!kb.open) return;
+    const target = kb.target;
     kb.open = false;
     kbBox.classList.remove('show');
     kbBox.classList.add('hidden');
     root.removeAttribute('data-control-keyboard');
-    if (refocus && kb.target?.isConnected) kb.target.focus({ preventScroll: true });
     kb.target = null;
     render();
+    if (handBack && target?.isConnected && deepActive() === target) {
+      target.blur();
+      toast('Cursor mode · press <b>OK</b> on a field to type again', 1400);
+    }
   }
 
   // Types through the browser's editing commands so the page sees real beforeinput/input events,
@@ -419,7 +425,7 @@ function start() {
       if (target.isContentEditable) { try { document.execCommand('insertParagraph', false); } catch { insert('\n'); } } else insert('\n');
       return;
     }
-    closeKeyboard(true);
+    closeKeyboard(false);
     const init = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
     const allowed = target.dispatchEvent(new KeyboardEvent('keydown', init));
     target.dispatchEvent(new KeyboardEvent('keypress', init));
@@ -428,6 +434,7 @@ function start() {
       if (typeof target.form.requestSubmit === 'function') target.form.requestSubmit();
       else target.form.submit();
     }
+    if (target.isConnected && deepActive() === target) target.blur();
   }
 
   function pressKey(row = kb.row, col = kb.col) {
