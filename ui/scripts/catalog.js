@@ -51,6 +51,10 @@ export const settingsCategories = [
   { id: 'screensaver', title: 'Screensaver', description: 'The robot core screensaver and when it starts.', icon: 'robot' },
   { id: 'bedtime', title: 'Bedtime mode', description: 'Dim and warm the screen on a schedule.', icon: 'moon' },
   { id: 'system', title: 'System', description: 'Date, time, and general preferences.', icon: 'system' },
+  // 0.8.0 system panels (ui/core/hub.js); "hub:<feature>" opens that feature's panel.
+  { id: 'hub:phone-remote', title: 'Phone remote', description: 'Control the TV and type from your phone.', icon: 'remote' },
+  { id: 'hub:voice', title: 'Voice Assistant', description: 'Say or type "open YouTube" or "volume 30".', icon: 'audio' },
+  { id: 'hub:android', title: 'Android apps', description: 'Install and open Android apps where this TV supports them.', icon: 'apps' },
   { id: 'about', title: 'About Control OS', description: 'Control OS version information.', icon: 'info' },
 ];
 

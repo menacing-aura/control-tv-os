@@ -26,6 +26,10 @@ import {
 import { todayRow } from '../components/v074-panels.js';
 import { inputs, kidsSettings, sections } from './catalog.js';
 import { createRemote } from './remote.js';
+import { createHub, sys } from '../core/hub.js';
+import { createRemoteListener, features080, runVoiceCommand } from '../components/hub-080.js';
+import { searchExtras } from '../components/universal-search.js';
+import { storeApps } from '../store/catalog.js';
 import {
   pinButton, renderContentPanel, renderHeader, renderPage, renderSettingsMenu, robotCore, searchResults, setKeyboardLayout, syncHomeControls, tileFor,
 } from './views.js';
@@ -122,6 +126,7 @@ const overlays = createOverlays({
     }
     if (entry.type === 'settings-menu') return renderSettingsMenu(viewState());
     if (entry.type === 'store-uninstall') return appStore.renderUninstall(entry.id);
+    if (entry.type === 'hub') return hub.render(entry.id);
     return renderSystemPanel(entry, viewState());
   },
   remember: rememberFocus,
@@ -131,10 +136,103 @@ const overlays = createOverlays({
   mounted: (entry) => {
     if (entry.type === 'search') updateSearch(entry.node.querySelector('#search-query'));
     if (entry.node?.querySelector('[data-wifi-list]')) wifi.mounted();
+    if (entry.type === 'hub') void hub.mounted(entry.id);
   },
 });
 // Settings › Network: real Wi-Fi through the launch bridge on a Control OS device.
 const wifi = createWifi({ notify: (...args) => notify(...args), focus: (node) => remote.focus(node), currentNode: () => overlays.current()?.node });
+
+// ---------- 0.8: system panels (ui/core/hub.js) ----------
+// What the system panels, voice commands, and the phone remote may do in the interface.
+const hubHost = {
+  apps: () => [...allApps(), ...storeApps.filter(({ id }) => !allApps().some((app) => app.id === id))]
+    .map(({ id, name, keywords }) => ({ id, name, keywords })),
+  titles: () => media.searchItems().map(({ id, title }) => ({ id, title })),
+  launchApp(id) {
+    if (getApp(id)) launchApp(id);
+    else if (storeApps.some((app) => app.id === id)) openStorePage(`detail:${id}`);
+  },
+  openMedia: (id) => openMedia(id),
+  setVolume(value) {
+    const { volume } = store.get().settings;
+    adjustVolume(value - volume);
+  },
+  adjustVolume: (delta) => adjustVolume(delta),
+  setMuted(muted) { if (store.get().settings.muted !== muted) toggleSetting('muted'); },
+  setBrightness(value) { adjustBrightness(value - currentPrefs().brightness); },
+  setSleep(minutes) {
+    store.updateSettings({ sleepUntil: minutes ? Date.now() + minutes * 60_000 : 0 });
+    scheduleSleep();
+    notify(minutes ? 'Sleep timer enabled' : 'Sleep timer turned off', { detail: minutes ? `${minutes} minutes` : '', icon: 'clock', key: 'sleep' });
+  },
+  goHome: () => goHome(),
+  openSearch(query = '') {
+    openSearch();
+    const input = overlays.current()?.node.querySelector('#search-query');
+    if (input) {
+      input.value = query;
+      updateSearch(input);
+    }
+  },
+  resume() {
+    const recent = store.get().activity.recentMedia[0];
+    if (!recent || !media.getItem(recent)) return false;
+    openMedia(recent);
+    return true;
+  },
+  screensaver: () => { overlays.take(); screensaver.show(); },
+  mediaKey: (action) => mediaKey(action),
+  close: () => { if (overlays.current()) goBack(); },
+  runCommand(text) {
+    const reply = runVoiceCommand(text, hubHost);
+    notify('Voice', { detail: reply, icon: 'audio', key: 'voice' });
+    return reply;
+  },
+  remoteChanged: () => phoneListener.wake(),
+  openHub: (id, trigger) => overlays.open('hub', id, trigger),
+  openFile(file, trigger) {
+    hub.context('viewer').set({ file });
+    if (overlays.current()?.type === 'hub' || overlays.current()?.type === 'search') overlays.replace('hub', 'viewer');
+    else overlays.open('hub', 'viewer', trigger);
+  },
+};
+const hub = createHub({
+  features: [...features080],
+  notify: (...args) => notify(...args),
+  focus: (node) => remote.focus(node),
+  currentNode: () => overlays.current()?.node,
+  host: hubHost,
+});
+
+// Phone remote presses arrive as events; they move focus and press buttons like the TV remote does.
+const phoneKeys = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', back: 'Escape' };
+function phoneKey(key) {
+  wakeFromIdle();
+  if (phoneKeys[key]) {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: phoneKeys[key], bubbles: true, cancelable: true }));
+    return;
+  }
+  if (key === 'ok') {
+    const current = document.activeElement;
+    if (current instanceof HTMLElement && current !== document.body) current.click();
+    else remote.focusFirst();
+    return;
+  }
+  handleAction(key, { repeat: false, key: '', preventDefault() {} });
+}
+const phoneListener = createRemoteListener({
+  handle(event) {
+    if (event.type === 'key') phoneKey(event.value);
+    else if (event.type === 'command') hubHost.runCommand(event.value);
+    else if (event.type === 'paired') {
+      notify('Phone remote paired', { detail: event.value, icon: 'remote', key: 'phone-remote' });
+      if (overlays.current()?.type === 'hub' && overlays.current().id === 'phone-remote') void hub.mounted('phone-remote');
+    }
+    else phoneText?.(event);
+  },
+});
+let phoneText = null;
+phoneListener.start();
 
 let tileState = null;
 
@@ -545,7 +643,10 @@ function confirmUninstall(id) {
 
 function updateSearch(input) {
   const panel = input.closest('[role="dialog"]');
-  panel.querySelector('#search-results').innerHTML = searchResults(input.value, media.searchItems(), { eggs: eggsEnabled(store.get().settings), kids: isKids() });
+  const results = panel.querySelector('#search-results');
+  results.innerHTML = searchResults(input.value, media.searchItems(), { eggs: eggsEnabled(store.get().settings), kids: isKids() });
+  // 0.8.0 Universal Search: files on this TV and the web join the apps, titles, and settings.
+  searchExtras.update(results, input.value, { kids: isKids() });
 }
 
 // Search has two columns. Left and Right at a column's edge cross to the other column, and
@@ -1656,7 +1757,36 @@ actions.setting = (id, trigger) => {
   if (id === 'parental') openParental(trigger);
   else overlays.open('setting', id, trigger);
 };
-Object.assign(actions, v07Actions(), v074Actions(), wifi.actions);
+Object.assign(actions, v07Actions(), v074Actions(), wifi.actions, hub.actions, {
+  'hub-open': (id, trigger) => {
+    if (isKids()) {
+      notify('Not on the Kids profile', { detail: 'Ask a parent to switch profiles.', icon: 'lock', key: 'kids' });
+      return;
+    }
+    overlays.open('hub', id, trigger);
+  },
+  'search-web'(query) {
+    if (isKids()) return;
+    void openWebPage(`https://duckduckgo.com/?q=${encodeURIComponent(query)}`).then((result) => {
+      notify('Searching the web', { detail: query, icon: 'globe', key: 'search-web' });
+      return result;
+    });
+  },
+  'search-file'(path, trigger) {
+    const file = searchExtras.file(path);
+    if (file) hubHost.openFile(file, trigger);
+  },
+});
+const openSetting = actions.setting;
+actions.setting = (id, trigger) => {
+  if (id?.startsWith('hub:') && hub.has(id.slice(4))) {
+    if (isKids() && !kidsSettings.includes(id)) {
+      notify('Not on the Kids profile', { detail: 'Ask a parent to switch profiles.', icon: 'lock', key: 'kids' });
+      return;
+    }
+    overlays.open('hub', id.slice(4), trigger);
+  } else openSetting(id, trigger);
+};
 
 document.addEventListener('click', ({ target }) => {
   const button = target.closest('[data-action]');
@@ -1688,6 +1818,9 @@ document.addEventListener('submit', (event) => {
   } else if (event.target.id === 'store-search-form') {
     event.preventDefault();
     remote.focus(view.querySelector('#store-results [data-focus]'));
+  } else if (event.target.dataset?.hubSubmit) {
+    event.preventDefault();
+    void hub.run(event.target.dataset.hubSubmit);
   } else if (event.target.id === 'wifi-form') {
     event.preventDefault();
     wifi.submit();

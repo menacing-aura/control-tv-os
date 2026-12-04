@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Control Remote</title>
+<style>
+  :root { --bg:#05080d; --panel:#0c131d; --line:#1d2a3a; --cyan:#3ee8ff; --text:#e8f4ff; --dim:#8aa0b8; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% 0%, #0d2233, var(--bg) 60%); color:var(--text);
+    font:16px/1.4 system-ui, sans-serif; display:flex; flex-direction:column; align-items:center; padding:18px 14px 32px; }
+  h1 { font-size:13px; letter-spacing:.3em; text-transform:uppercase; color:var(--cyan); margin:4px 0 14px; }
+  h1 span { color:var(--dim); }
+  .card { width:100%; max-width:380px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
+  button { font:inherit; color:var(--text); background:#111c29; border:1px solid var(--line); border-radius:14px; padding:14px 0; min-height:52px; }
+  button:active { background:#173246; border-color:var(--cyan); }
+  .row { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:10px; }
+  .pad { display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 72px); gap:8px; }
+  .pad .ok { border-radius:50%; border:2px solid var(--cyan); box-shadow:0 0 18px #3ee8ff55; font-weight:700; letter-spacing:.1em; }
+  input { width:100%; font:inherit; color:var(--text); background:#081019; border:1px solid var(--line); border-radius:12px; padding:13px; }
+  label { display:block; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin:0 0 8px; }
+  .status { min-height:20px; font-size:13px; color:var(--dim); text-align:center; }
+  .two { display:grid; grid-template-columns:1fr auto; gap:8px; }
+  .two button { padding:0 18px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<h1>Control <span>// Remote</span></h1>
+
+<section class="card" id="pair">
+  <label for="code">Pairing code on the TV</label>
+  <div class="two"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button id="pair-go">Pair</button></div>
+</section>
+
+<section class="card" id="remote" hidden>
+  <div class="pad">
+    <span></span><button data-key="up" aria-label="Up">▲</button><span></span>
+    <button data-key="left" aria-label="Left">◀</button><button class="ok" data-key="ok">OK</button><button data-key="right" aria-label="Right">▶</button>
+    <span></span><button data-key="down" aria-label="Down">▼</button><span></span>
+  </div>
+  <div class="row"><button data-key="back">Back</button><button data-key="home">Home</button><button data-key="menu">Menu</button></div>
+  <div class="row"><button data-key="volumeDown">Vol −</button><button data-key="mute">Mute</button><button data-key="volumeUp">Vol +</button></div>
+  <div class="row"><button data-key="rewind">⏪</button><button data-key="playPause">⏯</button><button data-key="fastForward">⏩</button></div>
+  <div class="row"><button data-key="search">Search</button><button data-key="info">Info</button><button data-key="recent">Recent</button></div>
+</section>
+
+<section class="card" id="command-card" hidden>
+  <label for="command">Say or type a command</label>
+  <div class="two"><input id="command" placeholder="open YouTube · volume 30" autocomplete="off"><button id="command-go">Go</button></div>
+  <div class="row" style="grid-template-columns:1fr"><button id="speak" hidden>🎤 Speak a command</button></div>
+</section>
+
+<p class="status" id="status" role="status"></p>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const store = window.localStorage;
+  let token = store.getItem('control-remote-token') || '';
+  const status = (text) => { $('status').textContent = text; };
+  async function call(path, body) {
+    const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+    const result = await response.json().catch(() => ({}));
+    if (response.status === 401) { token = ''; store.removeItem('control-remote-token'); show(); }
+    return result;
+  }
+  function show() {
+    const paired = Boolean(token);
+    $('pair').hidden = paired;
+    for (const id of ['remote', 'command-card']) $(id).hidden = !paired;
+  }
+  async function pair(code) {
+    const result = await call('/api/pair', { code, name: (navigator.userAgentData?.platform || 'Phone').slice(0, 40) });
+    if (result.ok) { token = result.token; store.setItem('control-remote-token', token); status('Paired. This phone is now a remote.'); }
+    else status(result.error || 'Could not pair');
+    show();
+  }
+  const send = (type, value) => call('/api/send', { type, value }).then((r) => { if (!r.ok && r.error) status(r.error); }).catch(() => status('The TV did not answer.'));
+  document.addEventListener('click', (event) => {
+    const key = event.target.closest('[data-key]')?.dataset.key;
+    if (key) { navigator.vibrate?.(12); send('key', key); }
+  });
+  $('pair-go').onclick = () => pair($('code').value.trim());
+  $('command-go').onclick = () => { const v = $('command').value.trim(); if (v) { send('command', v); $('command').value = ''; } };
+  $('command').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('command-go').click(); });
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (Speech) {
+    $('speak').hidden = false;
+    $('speak').onclick = () => {
+      const recognition = new Speech();
+      recognition.onresult = (e) => { const text = e.results[0][0].transcript; status(`“${text}”`); send('command', text); };
+      recognition.onerror = () => status('Speech is not available on this phone. Type the command instead.');
+      recognition.start();
+    };
+  }
+  const fromLink = (location.hash.match(/pair=(\d{6})/) || [])[1];
+  history.replaceState(null, '', location.pathname);
+  fetch('/api/info', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()).then((info) => {
+    if (!info.paired) { token = ''; store.removeItem('control-remote-token'); }
+    show();
+    if (!token && fromLink) pair(fromLink);
+  }).catch(() => { show(); status('The TV did not answer.'); });
+})();
+</script>
+</body>
+</html>

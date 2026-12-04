@@ -287,11 +287,11 @@ function settings(id, state, values) {
   if (id === 'about') {
     return detail('About Control OS', 'info', `
       <div class="about"><span class="about-logo" role="img" aria-label="Control TV by Conake Studio">${logoLockup()}</span>
-        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.7.5 Development Preview</p>
+        <strong>Control OS</strong><p>Conake Control</p><p>Version 0.8.0 Development Preview</p>
         <p class="about-credit">© 2026 Conake Studios. All rights reserved.</p>
         <p class="about-credit">Control TV design by Conake Studio</p>
       </div>
-      ${actions(actionButton('whats-new', '0.7.5', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
+      ${actions(actionButton('whats-new', '0.8.0', "What's New", 'sparkle', true, 'data-initial-focus'), actionButton('close', 'done', 'Done', 'check'))}`);
   }
 
   const item = settingsCategories.find(({ id: key }) => key === id);

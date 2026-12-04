@@ -220,7 +220,11 @@ export function bedtimePanel(state) {
 // 0.7.5 fixes come first, then 0.7.4 (nine launchers and twenty TV features); 0.7.0–0.7.3 follow as a
 // row of chips. A new version opens this screen once after the update (ui/scripts/app.js).
 export const whatsNew = Object.freeze({
-  version: '0.7.5',
+  version: '0.8.0',
+  // 0.8: each update adds five system features; the newest release is listed first.
+  releases: [
+    { version: '0.8.0', items: [["App Store, upgraded", "Categories, Updates, Android, and age ratings."], ["Android apps", "Install .apk files where this TV supports them."], ["Universal Search", "Files on the TV and the web join the results."], ["Voice Assistant", "Say \u201copen YouTube\u201d or \u201cvolume 30\u201d."], ["Phone remote", "Your phone becomes a remote. Settings \u203a Phone remote."]] },],
+  fixesVersion: '0.7.5',
   fixes: [
     ['No more browser pop-ups when joining Wi-Fi', 'No "Save password?", Translate, sign-in, or "Restore pages?" bubbles over Control OS.'],
   ],
@@ -275,7 +279,11 @@ export const whatsNew = Object.freeze({
 export function whatsNewPanel() {
   const { latest } = whatsNew;
   return panel(`What's new in ${whatsNew.version}`, `
-    <section class="whatsnew-fixes" aria-label="Fixed in ${whatsNew.version}">
+    ${whatsNew.releases.map(({ version, items }) => `<section class="whatsnew-fixes whatsnew-release" aria-label="New in ${version}">
+      <h3>New in ${version}</h3>
+      <ul class="whatsnew-apps">${items.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ul>
+    </section>`).join('')}
+    <section class="whatsnew-fixes" aria-label="Fixed in ${whatsNew.fixesVersion}">
       <ul class="whatsnew-apps">${whatsNew.fixes.map(([name, text]) => `<li><strong>${escapeHTML(name)}</strong><span>${escapeHTML(text)}</span></li>`).join('')}</ul>
     </section>
     <div class="whatsnew-cols whatsnew-latest">

@@ -5,6 +5,23 @@ import { installControls, statusLabel, storeSearchResults, storeView, uninstallP
 import { pageHeading } from '../scripts/views.js';
 
 const tick = 120;
+// 0.8.0: the app version this TV last opened, so the store can list apps that changed with an update.
+const versionsKey = 'control-os.store-versions.v1';
+function readVersions() {
+  try {
+    const value = JSON.parse(globalThis.localStorage?.getItem(versionsKey) ?? '{}');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+function writeVersions(values) {
+  try {
+    globalThis.localStorage?.setItem(versionsKey, JSON.stringify(values));
+  } catch {
+    // Private mode: versions are not remembered.
+  }
+}
 
 // openApp, goHome, and exit let an app move around Control OS (Terminal's open, home, and exit).
 export function createAppStore({ store, notify, appData, focus, openApp = () => {}, goHome = () => {}, exit = () => {} }) {
@@ -19,6 +36,7 @@ export function createAppStore({ store, notify, appData, focus, openApp = () => 
       pinned: activity.pinned,
       guest: profile === 'guest',
       downloads: new Map([...downloads].map(([id, { progress }]) => [id, progress])),
+      versions: readVersions(),
     };
   }
 
@@ -72,6 +90,7 @@ export function createAppStore({ store, notify, appData, focus, openApp = () => 
     downloads.delete(id);
     const app = getStoreApp(id);
     store.installApp(id);
+    writeVersions({ ...readVersions(), [id]: app.version });
     sync(id);
     notify(`${app.name} installed`, { detail: 'Added to Apps', icon: 'download', key: `install-${id}` });
   }
@@ -107,6 +126,9 @@ export function createAppStore({ store, notify, appData, focus, openApp = () => 
     if (active?.app.id === id) unmountApp();
     store.uninstallApp(id);
     appData.remove(id);
+    const versions = readVersions();
+    delete versions[id];
+    writeVersions(versions);
     notify(`${app.name} uninstalled`, { detail: 'Removed from this profile', icon: 'trash', key: `install-${id}` });
     return true;
   }
@@ -131,6 +153,7 @@ export function createAppStore({ store, notify, appData, focus, openApp = () => 
 
   function mountApp(root, app) {
     unmountApp();
+    if (readVersions()[app.id] !== app.version) writeVersions({ ...readVersions(), [app.id]: app.version });
     const module = appModules[app.module];
     const events = new AbortController();
     const context = {

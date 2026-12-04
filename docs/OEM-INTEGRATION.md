@@ -453,7 +453,7 @@ Keep the version string in `VERSION`, the footer in `ui/index.html`, About, the 
 
 ```sh
 packaging/build-deb.sh     # writes dist/control-os_<version>_all.deb; needs dpkg-deb and gzip, downloads nothing
-sudo apt install ./dist/control-os_0.7.5_all.deb
+sudo apt install ./dist/control-os_0.8.0_all.deb
 ```
 
 The package is architecture `all`, depends on `python3`, recommends a Chromium-based browser, `xdotool | wmctrl`, and a terminal emulator (`xterm | x-terminal-emulator`, for the Terminal app), and suggests `openbox`. Devices that must not offer a system terminal can leave the terminal out and start the bridge with `--no-terminal` (or set `CONTROL_NO_TERMINAL=1` for the session); the Terminal app then offers only its sandboxed Control Shell. It installs:
@@ -500,6 +500,19 @@ Security model:
 - The interface talks to the bridge only when it is itself served from `127.0.0.1` or `localhost` with a `?bridge=` port.
 
 Tests: `python3 -m unittest discover -s tests -v` (standard library; no browser starts).
+
+## 11a. System services (0.8)
+
+<!-- system services -->
+The launch bridge answers `GET /sys/<name>` and `POST /sys/<name>` for the services below (`scripts/controlsys/<name>.py`). Each one runs fixed programs with separate arguments (no shell) and reports `available: false` with a reason when a program or the hardware is missing, so the interface can say so instead of pretending.
+
+| Service | Runs | Packages |
+| --- | --- | --- |
+| `android` | `waydroid status`, `waydroid app list/install/launch/remove`, `waydroid session start/stop`; opens apps in `cage` on X11 | Waydroid (waydro.id, not in Debian), Suggests: cage |
+| `remote` | Opt-in LAN server (`CONTROL_REMOTE_PORT`, default 8790; `CONTROL_REMOTE_HOST`, default 0.0.0.0) serving `ui/phone/remote.html`; pairing code, `qrencode -t SVG`; `GET /sys/remote?since=N` hands key/text/command events to the interface | Recommends: qrencode |
+| `search` | Walks the media folders (`~/Videos`, `~/Music`, `~/Pictures`, `~/Downloads`, `~/Documents`, `/media/$USER`, mounted shares, `CONTROL_MEDIA_ROOTS`) for matching names; `GET /sys/file?path=` serves a file from those folders only | none |
+| `voice` | `arecord -l`, `arecord -d N -r 16000`, then `pocketsphinx single` (5.x) or `pocketsphinx_continuous -infile` (Debian 12) | Recommends: alsa-utils, pocketsphinx, pocketsphinx-en-us |
+<!-- end system services -->
 
 ## 12. Testing checklist
 

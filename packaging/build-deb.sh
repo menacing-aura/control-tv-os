@@ -57,6 +57,11 @@ for script in control-os-session.sh control-os-xsession.sh control-launch.sh con
   install -m 0755 -- "$root/scripts/$script" "$app/scripts/$script"
 done
 install -m 0644 -- "$root/scripts/lib/browser.sh" "$app/scripts/lib/browser.sh"
+# 0.8 system services behind the bridge's /sys/<name> routes.
+mkdir -p -- "$app/scripts/controlsys"
+for module in "$root"/scripts/controlsys/*.py; do
+  install -m 0644 -- "$module" "$app/scripts/controlsys/$(basename -- "$module")"
+done
 # The remote cursor extension; ui/core/remote-cursor.js links to its cursor.js.
 mkdir -p -- "$app/extensions/remote-cursor"
 for file in manifest.json config.js cursor.js; do

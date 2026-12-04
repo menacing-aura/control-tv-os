@@ -1014,6 +1014,21 @@ export const storeApps = Object.freeze(records.map((record) => Object.freeze({
   store: true,
 })));
 
+// 0.8.0 App Store: age ratings (Parental controls › Ratings uses them) and the store's category pages.
+// Kids, learning, and the built-in games and tools are for everyone; streaming services, which carry
+// their own mature titles behind their own profiles, are rated Teen.
+export const ratings = Object.freeze({ E: 'Everyone', T: 'Teen', M: 'Mature' });
+export function ratingOf(app) {
+  if (!app) return 'E';
+  if (app.rating) return app.rating;
+  if (!app.streaming || app.row === 'kids' || app.row === 'learn') return 'E';
+  return 'T';
+}
+export const storeCategoryPages = Object.freeze([
+  ...streamingRows.map(({ id, title }) => ({ id: `row-${id}`, title, match: (app) => app.streaming && app.row === id })),
+  ...storeCategories.map(({ id, title }) => ({ id, title, match: (app) => !app.streaming && app.category === id })),
+]);
+
 export function getStoreApp(id) {
   return storeApps.find((app) => app.id === id);
 }

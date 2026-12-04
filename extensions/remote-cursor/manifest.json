@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Control OS Remote Cursor",
   "short_name": "Remote Cursor",
-  "version": "0.7.5",
+  "version": "0.8.0",
   "description": "A TV remote cursor for web pages: arrows move, OK clicks, hold OK to scroll, Menu or C turns it off, and OK on a text field opens an on-screen keyboard. Part of Conake Control.",
   "author": "Conake Studios",
   "content_scripts": [

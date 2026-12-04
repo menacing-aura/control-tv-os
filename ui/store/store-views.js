@@ -2,14 +2,23 @@ import { builtInApps } from '../core/app-registry.js';
 import { actionButton, actions, button, escapeHTML, panel } from '../components/markup.js';
 import { icon } from '../scripts/icons.js';
 import { pinButton, renderKeyboard } from '../scripts/views.js';
-import { getStoreApp, storeApps, storeCategories, streamingRows } from './catalog.js';
+import { getStoreApp, ratingOf, ratings, storeApps, storeCategories, storeCategoryPages, streamingRows } from './catalog.js';
 import { newAppsVersion } from '../core/extras.js';
 
 const pages = [
   { id: 'discover', title: 'Discover' },
+  { id: 'categories', title: 'Categories' },
   { id: 'installed', title: 'My Apps' },
+  { id: 'updates', title: 'Updates' },
+  { id: 'android', title: 'Android' },
   { id: 'search', title: 'Search' },
 ];
+
+// 0.8.0: store apps ship with Control OS, so an app's update arrives with a system update. The store
+// remembers which version of each app this TV last opened and lists the ones that changed since.
+export function updatesFor(state) {
+  return state.installed.map(getStoreApp).filter((app) => app && (state.versions?.[app.id] ?? '1.0') !== app.version);
+}
 
 // 0.7.4 App info: whether this device plays Widevine DRM, and how often and when each app was opened.
 const info = { widevine: null, usage: {}, opened: {} };
@@ -74,7 +83,8 @@ export function installControls(app, state, { initial = false, details = false }
       </div>
       ${actionButton('store-cancel', app.id, 'Cancel', 'close', false, focus)}`;
   } else if (state.installed.includes(app.id)) {
-    body = actionButton('store-open', app.id, 'Open', 'chevron-right', true, focus)
+    const updated = (state.versions?.[app.id] ?? '1.0') !== app.version;
+    body = actionButton('store-open', app.id, updated ? `Open · updated to ${app.version}` : 'Open', 'chevron-right', true, focus)
       + (details ? actionButton('store-uninstall', app.id, 'Uninstall', 'trash') : '');
   } else {
     body = actionButton('store-install', app.id, details ? `Install · ${app.size}` : 'Install', 'download', true, focus);
@@ -120,6 +130,37 @@ function discover(state) {
       storeApps.filter((app) => app.streaming && app.row === id), state)).join('')}
     ${storeCategories.map(({ id, title }) => shelf(`store-${id}-title`, title,
       storeApps.filter((app) => app.category === id && !app.streaming), state)).join('')}`;
+}
+
+function categories(state, selected) {
+  const current = storeCategoryPages.find(({ id }) => id === selected) ?? storeCategoryPages[0];
+  const chips = storeCategoryPages.map(({ id, title, match }) => button('store-page', `categories:${id}`,
+    `${escapeHTML(title)} <small>${storeApps.filter(match).length}</small>`, 'media-tab store-chip',
+    `aria-pressed="${id === current.id}" ${id === current.id ? 'data-initial-focus' : ''}`));
+  const rows = [];
+  for (let start = 0; start < chips.length; start += 6) rows.push(`<div class="library-tabs store-chips" data-focus-row>${chips.slice(start, start + 6).join('')}</div>`);
+  return `${rows.join('')}${shelf('store-category-title', current.title, storeApps.filter(current.match), state)}`;
+}
+
+function updates(state) {
+  const list = updatesFor(state);
+  return `<section class="content-block" aria-labelledby="store-updates-title">
+      <div class="section-heading"><h2 id="store-updates-title">Updates</h2></div>
+      <div class="empty-shelf" data-focus-row><p>${list.length
+        ? `${list.length} installed app${list.length === 1 ? ' was' : 's were'} updated with the latest Control OS update. Open an app to start using its new version.`
+        : 'All your apps are up to date. Apps update together with Control OS: Settings › System updates checks for new versions.'}</p>
+        ${actionButton('hub-open', 'updates', 'System updates', 'download', !list.length)}</div>
+    </section>
+    ${list.length ? shelf('store-updated-title', 'Updated apps', list, state) : ''}`;
+}
+
+function androidPage() {
+  return `<section class="content-block" aria-labelledby="store-android-title">
+      <div class="section-heading"><h2 id="store-android-title">Android apps</h2></div>
+      <div class="empty-shelf" data-focus-row><p>Android apps (.apk) can run next to Control OS apps through a compatibility layer when this TV supports it.
+        Control OS checks your hardware, lists installed Android apps, and installs .apk files from Downloads or a USB drive.</p>
+        ${actionButton('hub-open', 'android', 'Open Android apps', 'apps', true, 'data-initial-focus')}</div>
+    </section>`;
 }
 
 function installed(state) {
@@ -171,6 +212,7 @@ function facts(app, state) {
     ['Version', app.version],
     ['Size', app.system ? 'Included' : app.size],
     ['Category', categoryTitle(app.category)],
+    ['Rating', ratings[ratingOf(app)]],
     ...(app.launch ? [['Opens', app.launch.label]] : []),
     ...(app.streaming ? [['DRM', app.drm ? `Widevine · ${info.widevine === null ? 'checking this device' : info.widevine ? 'available here' : 'not found here'}` : 'Not needed']] : []),
     ['Opened', info.usage[app.id] ? `${info.usage[app.id]} time${info.usage[app.id] === 1 ? '' : 's'}${info.opened[app.id] ? ` · last ${openedFormat.format(info.opened[app.id])}` : ''}` : 'Never'],
@@ -208,6 +250,9 @@ export function storeView(route, state) {
   const body = {
     discover: () => discover(state),
     installed: () => installed(state),
+    categories: () => categories(state, id),
+    updates: () => updates(state),
+    android: androidPage,
     search: () => search(state, route),
     detail: () => detail(storeRecord(id), state),
   }[current]();

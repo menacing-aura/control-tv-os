@@ -1,3 +1,28 @@
+control-os (0.8.0) unstable; urgency=medium
+
+  * App Store: Categories, Updates, and Android tabs; age ratings
+    (Everyone/Teen) in details; installed app versions are remembered so
+    updated apps are listed.
+  * Android apps (Settings > Android apps): Waydroid detection (binder,
+    session, cage or Wayland display), list/open/remove apps, install .apk
+    files from the media folders; honest unsupported state. Suggests:
+    cage.
+  * Universal Search: files on the TV through GET /sys/search and a Search
+    the web row (DuckDuckGo); files open in a viewer served by GET
+    /sys/file with HTTP Range.
+  * Voice Assistant: offline command parser (ui/core/voice-commands.js);
+    microphone listening with arecord + PocketSphinx through POST
+    /sys/voice. Recommends: alsa-utils, pocketsphinx, pocketsphinx-en-us.
+  * Phone remote: opt-in LAN server on port 8790
+    (scripts/controlsys/remote.py) with six-digit pairing, QR code
+    (qrencode), hashed tokens, lockout after five wrong codes; keys and
+    commands reach the interface through the 127.0.0.1 bridge. Recommends:
+    qrencode.
+  * Launch bridge: /sys/<name> routes for the new system services
+    (scripts/controlsys).
+
+ -- menacing-aura <320008532+menacing-aura@users.noreply.github.com>  Fri, 04 Dec 2026 18:00:00 -0500
+
 control-os (0.7.5) unstable; urgency=medium
 
   * No more browser pop-ups when joining Wi-Fi: ship a Chromium managed

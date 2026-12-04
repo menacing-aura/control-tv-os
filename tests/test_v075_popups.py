@@ -128,10 +128,10 @@ class WifiField(unittest.TestCase):
 
 
 class Version(unittest.TestCase):
-    def test_version_is_075_everywhere(self):
-        self.assertEqual(VERSION, "0.7.5")
+    def test_version_is_consistent_everywhere(self):
+        self.assertRegex(VERSION, r"^0\.[7-9]\.\d+$")
         panels = (ROOT / "ui" / "components" / "v07-panels.js").read_text(encoding="utf-8")
-        self.assertIn("version: '0.7.5'", panels)
+        self.assertIn(f"version: '{VERSION}'", panels)
         self.assertIn("No more browser pop-ups when joining Wi-Fi", panels)
         result = subprocess.run(["bash", "packaging/build-deb.sh", "--check"], cwd=ROOT, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)

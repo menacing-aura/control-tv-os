@@ -1,4 +1,4 @@
-.TH CONTROL-OS 1 "December 2026" "control-os 0.7.5" "User Commands"
+.TH CONTROL-OS 1 "December 2026" "control-os 0.8.0" "User Commands"
 .SH NAME
 control-os \- start the Control OS TV interface
 .SH SYNOPSIS
@@ -40,6 +40,13 @@ streaming, Browser, and Terminal windows; see
 A TV maker can remap buttons with a keymap file; see
 .B FILES
 and docs/OEM-INTEGRATION.md in the source.
+.SH SYSTEM SERVICES
+The launch bridge also runs the Control OS system services under
+.BR /sys/ \fIname\fR
+(scripts/controlsys): Android apps through Waydroid, Universal Search of the media folders,
+offline voice commands (arecord and PocketSphinx), and the phone remote. The phone remote is off
+until it is turned on in Settings; then it listens on the local network on port 8790
+(\fBCONTROL_REMOTE_PORT\fR) and accepts only phones that typed the pairing code.
 .SH TERMINAL
 The Terminal app from the App Store opens the system's terminal emulator full screen with
 your own login shell, through the launch bridge's fixed

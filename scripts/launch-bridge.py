@@ -26,6 +26,13 @@ scripts/control-terminal.sh. It listens on 127.0.0.1 only and accepts these requ
                         password (8-63 characters, or none for open and saved networks) are passed
                         to nmcli as separate arguments; no shell is involved. The password is never
                         logged or returned.
+    GET  /sys/<name>?...   POST /sys/<name> {json}
+                        Control OS system services (0.8): Android apps, phone remote, voice, search,
+                        casting, Bluetooth, Wi-Fi tools, HDMI-CEC, storage, backups, updates, files,
+                        network shares, and more. Each lives in scripts/controlsys/<name>.py and
+                        documents what it runs; GET /health lists the names.
+    GET  /sys/file?path=... plays or shows a file from the media folders (Videos, Music, Pictures,
+                        Downloads, USB drives, mounted shares) with HTTP Range; never another path.
     POST /exit     {}   only with --allow-exit: asks the Control OS session that started the
                         bridge (its parent process) to end, by sending it SIGUSR1
 
@@ -46,11 +53,12 @@ $XDG_CONFIG_HOME/control-os/keymap.json (~/.config), and configs/keymap.json tha
 
 Set CONTROL_BRIDGE_DRY_RUN=1 to report the browser command without starting a browser
 (POST /exit still ends the session).
-Python 3.8+ standard library only.
+Python 3.9+ standard library only.
 """
 
 import argparse
 import json
+import mimetypes
 import os
 import re
 import signal
@@ -59,7 +67,11 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import parse_qs, urlsplit, urlunsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import controlsys  # noqa: E402 - the /sys/<name> system services (scripts/controlsys)
+from controlsys.common import inside_roots  # noqa: E402
 
 HOST = "127.0.0.1"  # Fixed on purpose: the bridge must never be reachable from the network.
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,6 +82,7 @@ CONFIG = Path(os.environ.get("CONTROL_APPS_CONFIG", ROOT / "configs" / "apps.jso
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 MAX_BODY = 4096
+MAX_SYS_BODY = 4 * 1024 * 1024  # Backup & Restore imports a whole setup through POST /sys/backup.
 MAX_KEYMAP = 65536
 MAX_URL = 2048
 WEB_SCHEMES = ("http", "https")
@@ -378,6 +391,8 @@ class Handler(BaseHTTPRequestHandler):
     home_lock = threading.Lock()
 
     def log_message(self, format, *args):  # noqa: A002 - matches the base class signature
+        if args and isinstance(args[0], str) and "/sys/remote?since=" in args[0]:
+            return  # The interface polls the phone remote several times a second; keep the log readable.
         sys.stderr.write("launch-bridge: %s\n" % (format % args))
 
     # Reject requests whose Host is not this machine, which blocks DNS rebinding.
@@ -430,6 +445,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         if not self.guard():
             return
+        if self.path.startswith("/sys/file?"):
+            self.send_file()
+            return
+        if self.path.startswith("/sys/"):
+            self.system("GET")
+            return
         if self.path == "/home":
             self.send_json(200, {"ok": True, "home": Handler.home_count})
             return
@@ -459,10 +480,17 @@ class Handler(BaseHTTPRequestHandler):
             "canTerminal": self.allow_terminal and terminal_available() is not None,
             "cursor": True,
             "canWifi": nmcli_path() is not None,
+            "system": controlsys.names(),
         })
 
     def do_POST(self):  # noqa: N802
         if not self.guard():
+            return
+        if self.path.startswith("/sys/"):
+            if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
+                self.send_json(415, {"ok": False, "error": "expected application/json"})
+                return
+            self.system("POST")
             return
         if self.path not in ("/launch", "/browse", "/exit", "/home", "/terminal", "/cursor", "/wifi"):
             self.send_json(404, {"ok": False, "error": "not found"})
@@ -532,6 +560,70 @@ class Handler(BaseHTTPRequestHandler):
         if self.dry_run:
             response["command"] = output
         self.send_json(200, response)
+
+    def system(self, method):
+        parts = urlsplit(self.path)
+        name = parts.path[len("/sys/"):]
+        payload = None
+        if method == "POST":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                length = -1
+            if length <= 0 or length > MAX_SYS_BODY:
+                self.send_json(400, {"ok": False, "error": "invalid body"})
+                return
+            try:
+                payload = json.loads(self.rfile.read(length))
+            except (ValueError, UnicodeDecodeError):
+                self.send_json(400, {"ok": False, "error": "invalid json"})
+                return
+        status, response = controlsys.handle(method, name, parse_qs(parts.query), payload)
+        self.send_json(status, response)
+
+    def send_file(self):
+        """GET /sys/file?path=... plays a file from the media folders in the interface (Range supported)."""
+        raw = (parse_qs(urlsplit(self.path).query).get("path") or [""])[0]
+        path = inside_roots(raw)
+        if path is None or not path.is_file():
+            self.send_json(404, {"ok": False, "error": "not found"})
+            return
+        size = path.stat().st_size
+        start, end = 0, size - 1
+        ranged = self.headers.get("Range", "")
+        match = re.match(r"^bytes=(\d*)-(\d*)$", ranged.strip())
+        if match and (match.group(1) or match.group(2)):
+            if match.group(1):
+                start = int(match.group(1))
+                end = min(int(match.group(2)), size - 1) if match.group(2) else size - 1
+            else:
+                start = max(0, size - int(match.group(2)))
+            if start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.end_headers()
+                return
+        kind = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        self.send_response(206 if match else 200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if match:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        with open(path, "rb") as handle:
+            handle.seek(start)
+            remaining = end - start + 1
+            while remaining > 0:
+                chunk = handle.read(min(65536, remaining))
+                if not chunk:
+                    break
+                try:
+                    self.wfile.write(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+                remaining -= len(chunk)
 
     def browse(self, payload):
         raw = payload.get("url") if isinstance(payload, dict) else None
@@ -615,6 +707,7 @@ def main():
     parent = os.getppid()
     Handler.exit_pid = parent if args.allow_exit and parent > 1 else None
     server = ThreadingHTTPServer((HOST, args.port), Handler)
+    controlsys.start()
     mode = " (dry run)" if Handler.dry_run else ""
     sys.stderr.write(f"launch-bridge: listening on http://{HOST}:{args.port}{mode}\n")
     try:

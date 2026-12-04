@@ -104,3 +104,8 @@ e2fsprogs
 parted
 rsync
 squashfs-tools
+
+# 0.8.0 system services: phone remote QR codes, offline voice commands
+qrencode
+pocketsphinx
+pocketsphinx-en-us

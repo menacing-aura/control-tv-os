@@ -1,0 +1,35 @@
+/* 0.8 system panels (ui/core/hub.js): Android apps, Phone remote, Voice, and the rest. Control theme:
+   dark glass, cyan signal lines, mono labels. */
+.hub-panel { inline-size: min(100%, 44rem); max-block-size: 88vh; overflow-y: auto; }
+.hub-panel.hub-panel-wide { inline-size: min(100%, 64rem); }
+.hub-body { display: grid; gap: 0.7rem; }
+.hub-row { flex-wrap: wrap; gap: 0.6rem; }
+.hub-heading { margin: 0.6rem 0 0; font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.72; }
+.hub-note { margin: 0; }
+.hub-small { font-size: 0.82rem; opacity: 0.7; }
+.hub-label { margin: 0; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.7; }
+.hub-big { margin: 0.2rem 0 0.8rem; font-size: 1.35rem; font-family: ui-monospace, monospace; word-break: break-all; }
+.hub-code { margin: 0.2rem 0 0.6rem; font-size: 2.6rem; font-family: ui-monospace, monospace; letter-spacing: 0.32em; color: var(--accent, #38e1ff); }
+.hub-heard { margin: 0; font-size: 1.3rem; font-style: italic; }
+.hub-pair { display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: center; }
+.hub-qr { inline-size: 11rem; padding: 0.5rem; background: #fff; border-radius: 0.6rem; }
+.hub-qr svg { display: block; inline-size: 100%; block-size: auto; }
+.hub-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; margin: 0; }
+.hub-stat { padding: 0.55rem 0.75rem; border: 1px solid rgb(62 232 255 / 0.22); border-radius: 0.6rem; background: rgb(8 16 25 / 0.6); }
+.hub-stat dt { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.65; }
+.hub-stat dd { margin: 0.15rem 0 0; font-size: 1.05rem; font-family: ui-monospace, monospace; }
+.hub-unavailable { padding: 0.9rem 1rem; border: 1px dashed rgb(255 196 92 / 0.55); border-radius: 0.7rem; background: rgb(40 28 6 / 0.35); }
+.hub-unavailable strong { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: #ffc45c; }
+.hub-unavailable p { margin: 0.35rem 0 0; }
+.hub-card { flex: 1 1 18rem; text-align: start; }
+.hub-card-glyph { display: inline-grid; place-items: center; inline-size: 0.8rem; }
+.hub-dot { inline-size: 0.55rem; block-size: 0.55rem; border-radius: 50%; background: var(--accent, #38e1ff); box-shadow: 0 0 0.6rem currentColor; }
+.hub-card[aria-pressed="true"] .hub-dot { background: #6bff9e; }
+.hub-field { margin: 0; }
+.hub-form { margin: 0; }
+.hub-media { display: block; inline-size: 100%; max-block-size: 62vh; border-radius: 0.6rem; background: #000; object-fit: contain; }
+.hub-audio { inline-size: 100%; }
+.hub-meter { block-size: 0.5rem; border-radius: 1rem; background: rgb(62 232 255 / 0.15); overflow: hidden; }
+.hub-meter > span { display: block; block-size: 100%; background: linear-gradient(90deg, #3ee8ff, #6bff9e); }
+.store-chips { flex-wrap: wrap; margin-block-end: 0.6rem; }
+.store-chip small { opacity: 0.6; margin-inline-start: 0.3rem; }

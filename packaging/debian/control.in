@@ -4,8 +4,9 @@ Architecture: all
 Maintainer: menacing-aura <320008532+menacing-aura@users.noreply.github.com>
 Installed-Size: @INSTALLED_SIZE@
 Depends: python3
-Recommends: google-chrome-stable | chromium | chromium-browser, xdotool | wmctrl, xterm | x-terminal-emulator, network-manager
-Suggests: openbox, libnotify-bin
+Recommends: google-chrome-stable | chromium | chromium-browser, xdotool | wmctrl, xterm | x-terminal-emulator, network-manager,
+ alsa-utils, pocketsphinx, pocketsphinx-en-us, qrencode
+Suggests: openbox, libnotify-bin, cage
 Section: video
 Priority: optional
 Homepage: https://github.com/menacing-aura/control-tv-os

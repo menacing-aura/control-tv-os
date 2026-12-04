@@ -1,6 +1,6 @@
 # Control OS
 
-Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.7.5 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
+Control OS is a fast, modern TV operating system designed for media, gaming, smart controls, and a clean remote-first experience. The v0.8.0 Development Preview runs in a browser and includes the launcher, Media Center, App Store (60 apps), Weather and Most used on Home, a remote cursor with an on-screen keyboard for web pages, settings, Main/Guest/Kids profiles with Kids screen time, Quick settings, a notification center, accessibility features (spoken focus, color filters, bold focus ring), and full TV-remote support.
 
 **Guides:** [Remote and keyboard guide](docs/REMOTE.md) (every button) · [Integration guide for TV makers](docs/OEM-INTEGRATION.md) (remotes, keymaps, Home button, kiosk, branding, packaging, bridge API).
 
@@ -72,6 +72,14 @@ Search has two columns: the on-screen keyboard on the left and results grouped b
 | Game Hub | Practice remote navigation or open the simulated input selector. |
 | App Store | Browse, install, open, and uninstall apps from the Control OS catalog. |
 | Settings | Manage display, audio, accessibility, and preview device preferences. |
+
+## New in 0.8.0
+
+- **App Store, upgraded.** New Categories, Updates, and Android tabs. Every app shows an age rating (Everyone or Teen) that Parental controls can use, details list size, version, rating, and use, and the store remembers which version of each app you opened so the Updates tab lists apps that changed with a Control OS update. Install, uninstall, and open work as before.
+- **Android apps.** Settings › Android apps installs .apk files from Downloads or a USB drive and opens, lists, and removes Android apps through Waydroid when the TV has it and its kernel supports binder. Without that, the page says plainly that Android apps are not supported on this hardware.
+- **Universal Search.** Search now finds files on the TV (Videos, Music, Pictures, Downloads, USB drives, network shares) and offers a Search the web row, next to apps, titles, App Store apps, settings, and inputs. Videos, music, and pictures open right on the TV.
+- **Voice Assistant.** Say or type "open YouTube", "volume 30", "play my movie", "sleep in 30 minutes", or "search nature". Speech is recognized on the TV itself with a USB or remote microphone; typed commands and the phone remote's command box work everywhere.
+- **Phone remote.** Turn it on in Settings › Phone remote, open the address on your phone (or scan the QR code), and type the pairing code. Your phone becomes a touch remote with a D-pad, OK, Back, Home, volume, and playback buttons, plus a command box.
 
 ## New in 0.7.5
 
@@ -345,14 +353,14 @@ See [docs/FLASHING.md](docs/FLASHING.md) for flashing, boot keys, safe graphics,
 Control OS ships as a Debian package for Linux Mint, Ubuntu, and Debian. Build it from the repository (needs `dpkg-deb`; nothing is downloaded):
 
 ```sh
-packaging/build-deb.sh            # writes dist/control-os_0.7.5_all.deb
+packaging/build-deb.sh            # writes dist/control-os_0.8.0_all.deb
 packaging/build-deb.sh --check    # only checks the version in every place, builds nothing
 ```
 
 Install it, with a browser if you do not have one yet. Netflix needs **Google Chrome**, which includes Widevine DRM; Chromium is enough for everything else.
 
 ```sh
-sudo apt install ./dist/control-os_0.7.5_all.deb
+sudo apt install ./dist/control-os_0.8.0_all.deb
 ```
 
 The package puts the interface and scripts in `/usr/share/control-os`, and adds `control-os`, `control-os-launch`, `control-os-home`, an application menu entry, and a login-screen session. For the Home button to work over streaming apps in the TV session, also install `openbox` and `xdotool` (`sudo apt install openbox xdotool`). The Terminal app uses your system's terminal emulator; the package recommends `xterm` when none is installed. Browser profiles and logs are kept per user in `~/.local/share/control-os` (or `$XDG_DATA_HOME/control-os`).
